@@ -3,13 +3,13 @@
 priv type FileRead
 
 ///|
-extern "js" fn read_file(path : String) -> FileRead =
-  #| (path) => {
+extern "js" fn read_file(path : String, max_mib : Int32) -> FileRead =
+  #| (path, maxMiB) => {
   #|   const fs = process.getBuiltinModule('node:fs');
-  #|   const limit = 2 * 1024 * 1024;
+  #|   const limit = maxMiB * 1024 * 1024;
   #|   try {
   #|     const info = fs.statSync(path);
-  #|     if (!info.isFile() || info.size > limit) return {error: "expected a regular file of at most 2 MiB"};
+  #|     if (!info.isFile() || info.size > limit) return {error: "expected a regular file of at most " + maxMiB + " MiB"};
   #|     const fd = fs.openSync(path, 'r');
   #|     try {
   #|       const buffer = Buffer.alloc(info.size + 1);
@@ -46,7 +46,7 @@ extern "js" fn stderr(message : String) -> Unit =
 ///|
 let help : String = "ros2-qos-preflight " +
   @preflight.version +
-  "\nUsage:\n  node qos-preflight.js check --old OLD.json --new NEW.json --plan PLAN.json [--json]\n  node qos-preflight.js compare --old OLD.json --new NEW.json --plan PLAN.json --against ALTERNATIVE.json [--json]\n  node qos-preflight.js suggest --old OLD.json --new NEW.json --plan PLAN.json [--json]\nExit: 0 supported checks pass; 1 fail; 2 uncertain; 64 invalid input."
+  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json]\nCommands: check, compare (--against ALTERNATIVE.json), suggest, verify (--observed STAGES.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
 
 ///|
 suberror CliError {
@@ -60,8 +60,8 @@ impl Show for CliError with fn output(self, logger) {
 }
 
 ///|
-fn input(path : String) -> String raise CliError {
-  let file = read_file(path)
+fn input(path : String, max_mib~ : Int32 = 2) -> String raise CliError {
+  let file = read_file(path, max_mib)
   let error = file.error()
   if error != "" {
     raise CliError("cannot read " + path + ": " + error)
@@ -83,7 +83,9 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   let required = match command {
     "check" | "suggest" => ["--old", "--new", "--plan"]
     "compare" => ["--old", "--new", "--plan", "--against"]
-    _ => raise CliError("expected check, compare or suggest (see --help)")
+    "verify" => ["--old", "--new", "--plan", "--observed"]
+    _ =>
+      raise CliError("expected check, compare, suggest or verify (see --help)")
   }
   let paths : Map[String, String] = Map([])
   let mut json = false
@@ -116,6 +118,8 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   let report = match command {
     "compare" => @preflight.compare(old, new, plan, input(paths["--against"]))
     "suggest" => @preflight.suggest(old, new, plan)
+    "verify" =>
+      @preflight.verify(old, new, plan, input(paths["--observed"], max_mib=16))
     _ => @preflight.analyze(old, new, plan)
   }
   if json {

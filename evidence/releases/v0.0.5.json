@@ -1,0 +1,36 @@
+{
+  "version": "v0.0.5",
+  "compiler": "v1.0.0-rc1+3c0520448 (2026-11-26)",
+  "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+  "node": "v24.13.0",
+  "cli_sha256": "cd3e0315391ca53bee90dd46da5f37b8b6d793ddba0b9dc6c2605371f3e4a2a4",
+  "source_sha256": {
+    "cmd/qos-preflight/main.mbt": "00dd700775b9cf022b8d45f350fc26acaa031230594c7b2f4c47ad66545fa7a2",
+    "cmd/qos-preflight/moon.pkg": "fb6daca15643cd54bdfa3dcdaf3725e7d9b7ef5274f7df567a22bc6471bec0f4",
+    "compare.mbt": "2a046e3661bccad17d44c084c16bf9e667469eebfcf3f2f5f7d9a5c47bccaac0",
+    "deployment.mbt": "732b8b2adf44bf6b0db41867e5db20441f443e6b3cae7dc862495104dd54c111",
+    "input.mbt": "16ec2359c0b5a6545d93b5e70cd1892d6f77934362b5a135c7e55f0014d26967",
+    "moon.mod": "ad8bbde4675a4e44033e04deb0e204f13bdc7407b06d6468b03b59b375e37133",
+    "moon.pkg": "0c9c8b5768ee43ba43fead81e79b877ec73f2ab9742f23fc18d5c816775b3272",
+    "replay.mbt": "2a7340c1727f584bc10c60c18819c6b579d17a8619d84e44e24d69dd11dfd1b0",
+    "scripts/acceptance.py": "838ffe95a939c1296e0655888f9b89b9245207821cd7772340ff2f38f3d773f7",
+    "scripts/bundle_observed.py": "2374129314e1ea29d27e93592faf0feaa9fb919c1bdc94bf7bcd5baef9724591",
+    "scripts/package_release.py": "3930bc6407f278ed469e88b3292091dcd1f065aeb201ea6ac0aa976ba20f4760",
+    "scripts/ros_acceptance.py": "a259cef88c33370b73e70d42234caf1c3020affbede253267169f5915fda1d9a",
+    "scripts/ros_capture.py": "8a667f3bb8d2fa246547c5be3b511f11c94d52468fedb8629671e70fe9226100",
+    "suggest.mbt": "1168b0816a29fefbbaef88f5548081c14ae4ab1b355e71bc6c065de99ad07135",
+    "verify.mbt": "bbc50a5e096f7340e4df06798c9881e82702c0a75f0c240ff0421b51f35aae97",
+    "version.mbt": "94bdc227c3be2323d7c2a2a1a9c5c2d08dccaf04a199f27e7b497bda9ef31a68"
+  },
+  "local_checks": [
+    "moon check --target js --deny-warn",
+    "MoonBit JS release build",
+    "offline acceptance",
+    "clean ZIP consumer"
+  ],
+  "archive": {
+    "file": "qos-preflight-0.0.5.zip",
+    "sha256": "ccf5f5d14a6bfab598e64dda2c2be198a556f70b3eb2dcd81932bd1119394449",
+    "entries": 39
+  }
+}

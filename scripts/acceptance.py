@@ -37,7 +37,7 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
     report = json.loads(result.stdout)
     assert report["exit_code"] == expected and not result.stderr, result
     schemas = {"check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1",
-               "suggest": "ros2-qos-suggestion/v1"}
+               "suggest": "ros2-qos-suggestion/v1", "verify": "ros2-qos-verification/v1"}
     assert report["schema"] == schemas[operation]
     return report
 
@@ -210,11 +210,62 @@ def run_suite(cli, work):
     budget = run_cli(cli, work, crowded, crowded, bad, 2, operation="suggest")
     assert budget["reason"] == "pair_budget" and budget["metrics"]["pair_checks"] == 50000
 
+    observed = example("camera-observed")
+    matched = run_cli(cli, work, old, new, good, 0, operation="verify", extra={"--observed": observed})
+    assert matched["status"] == "match" and matched["first_drift"] is None
+    for stage in observed["stages"]:
+        endpoint(stage["snapshot"], 0)["gid"] = "unrelated-runtime-identity"
+    assert run_cli(cli, work, old, new, good, 0, operation="verify", extra={"--observed": observed}) == matched
+
+    # A replay can be known-bad and still be an accurate forecast.
+    bad_observed = copy.deepcopy(observed)
+    mixed_actual = copy.deepcopy(old)
+    mixed_actual["units"][1] = copy.deepcopy(new["units"][1])
+    bad_observed["stages"][1]["snapshot"] = mixed_actual
+    assert run_cli(cli, work, old, new, bad, 0, operation="verify",
+                   extra={"--observed": bad_observed})["status"] == "match"
+
+    drift = copy.deepcopy(observed)
+    endpoint(drift["stages"][1]["snapshot"], 0)["reliability"] = "BEST_EFFORT"
+    changed = run_cli(cli, work, old, new, good, 1, operation="verify", extra={"--observed": drift})
+    assert changed["first_drift"] == 1
+    assert changed["stages"][1]["differences"] == [{
+        "severity": "drift", "code": "endpoint_changed", "unit": "camera", "endpoint": "output",
+        "field": "reliability", "expected": "RELIABLE", "observed": "BEST_EFFORT",
+    }]
+    endpoint(drift["stages"][1]["snapshot"], 0)["reliability"] = "SYSTEM_DEFAULT"
+    assert run_cli(cli, work, old, new, good, 2, operation="verify",
+                   extra={"--observed": drift})["first_unknown"] == 1
+    drift["stages"][1]["snapshot"]["units"][0]["endpoints"] = []
+    absent_now = run_cli(cli, work, old, new, good, 1, operation="verify", extra={"--observed": drift})
+    assert absent_now["stages"][1]["differences"][0]["code"] == "endpoint_missing"
+    drift["stages"][1]["snapshot"]["complete"] = False
+    assert run_cli(cli, work, old, new, good, 2, operation="verify",
+                   extra={"--observed": drift})["first_unknown"] == 1
+    drift["stages"][1]["snapshot"]["environment"]["domain_id"] += 1
+    changed_env = run_cli(cli, work, old, new, good, 1, operation="verify", extra={"--observed": drift})
+    assert changed_env["stages"][1]["differences"][0]["code"] == "environment_changed"
+
+    restart_observed = copy.deepcopy(observed)
+    offline_actual = copy.deepcopy(old)
+    offline_actual["units"][0]["endpoints"] = []
+    restart_observed["stages"].insert(1, {"index": 1, "snapshot": offline_actual})
+    for i, stage in enumerate(restart_observed["stages"]):
+        stage["index"] = i
+    assert run_cli(cli, work, old, new, restart, 0, operation="verify",
+                   extra={"--observed": restart_observed})["status"] == "match"
+    assert "exactly one" in run_cli(cli, work, old, new, good, 64, operation="verify",
+        extra={"--observed": dict(observed, stages=observed["stages"][:2])})
+    observed["stages"][0]["index"] = 1
+    assert "stage index 0" in run_cli(cli, work, old, new, good, 64, operation="verify",
+                                     extra={"--observed": observed})
+
     evidence = {"schema": "ros2-qos-offline-acceptance/v1", "status": "pass",
                 "oracle": "explicit independent expectations; no live ROS in this suite",
                 "explicit_profile_pairs": 16, "bad_order": bad_result, "good_order": good_result,
                 "explicit_restart": gap, "comparison": a_vs_b,
-                "suggested_order": proposed, "unsatisfiable_order": blocked}
+                "suggested_order": proposed, "unsatisfiable_order": blocked,
+                "matching_observations": matched, "captured_drift": changed}
     return evidence
 
 def main():

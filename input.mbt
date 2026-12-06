@@ -202,7 +202,12 @@ fn parse_endpoint(value : Json, path : String) -> Endpoint raise InputError {
 
 ///|
 fn parse_snapshot(text : String, path : String) -> Snapshot raise InputError {
-  let fields = object(parse_document(text, path), path)
+  decode_snapshot(parse_document(text, path), path)
+}
+
+///|
+fn decode_snapshot(value : Json, path : String) -> Snapshot raise InputError {
+  let fields = object(value, path)
   check_schema(fields, "ros2-qos-snapshot/v1", path)
   let complete = match field(fields, "complete", path) {
     True => true

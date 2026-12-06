@@ -1,0 +1,143 @@
+{
+  "schema": "ros2-qos-observations/v1",
+  "stages": [
+    {
+      "index": 0,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "example-stage-0",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 84,
+          "config_id": "qos-preflight/example-v1"
+        },
+        "units": [
+          {
+            "id": "camera",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/camera",
+                "direction": "publisher",
+                "topic": "/demo/scan",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "consumer",
+            "endpoints": [
+              {
+                "id": "input",
+                "node": "/consumer",
+                "direction": "subscription",
+                "topic": "/demo/scan",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "example-stage-1",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 84,
+          "config_id": "qos-preflight/example-v1"
+        },
+        "units": [
+          {
+            "id": "camera",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/camera",
+                "direction": "publisher",
+                "topic": "/demo/scan",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "consumer",
+            "endpoints": [
+              {
+                "id": "input",
+                "node": "/consumer",
+                "direction": "subscription",
+                "topic": "/demo/scan",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "example-stage-2",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 84,
+          "config_id": "qos-preflight/example-v1"
+        },
+        "units": [
+          {
+            "id": "camera",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/camera",
+                "direction": "publisher",
+                "topic": "/demo/scan",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "consumer",
+            "endpoints": [
+              {
+                "id": "input",
+                "node": "/consumer",
+                "direction": "subscription",
+                "topic": "/demo/scan",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

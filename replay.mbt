@@ -114,6 +114,16 @@ fn known_hash(value : String?) -> String? {
 }
 
 ///|
+fn environment_json(value : Environment) -> Json {
+  Json::object({
+    "distro": @json.to_json(value.distro),
+    "rmw": @json.to_json(value.rmw),
+    "domain_id": @json.to_json(value.domain_id),
+    "config_id": @json.to_json(value.config_id),
+  })
+}
+
+///|
 fn pair_issues(
   publisher : ActiveEndpoint,
   subscription : ActiveEndpoint,
@@ -660,12 +670,7 @@ fn replay(
       "scope": @json.to_json(
         "stable states; same Jazzy/Fast DDS environment; reliability and durability only",
       ),
-      "environment": Json::object({
-        "distro": @json.to_json(old.environment.distro),
-        "rmw": @json.to_json(old.environment.rmw),
-        "domain_id": @json.to_json(old.environment.domain_id),
-        "config_id": @json.to_json(old.environment.config_id),
-      }),
+      "environment": environment_json(old.environment),
       "old_source": @json.to_json(old.source),
       "new_source": @json.to_json(new.source),
       "first_failure": nullable(first_failure),
