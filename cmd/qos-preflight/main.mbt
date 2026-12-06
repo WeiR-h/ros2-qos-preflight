@@ -59,7 +59,7 @@ extern "js" fn stderr(message : String) -> Unit =
 ///|
 let help : String = "ros2-qos-preflight " +
   @preflight.version +
-  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json]\nCommands: check, compare (--against ALTERNATIVE.json), suggest, verify (--observed STAGES.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
+  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json]\nCommands: check, compare (--against ALTERNATIVE.json), suggest, verify (--observed STAGES.json), gate (--stage N --observed SNAPSHOT.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
 
 ///|
 suberror CliError {
@@ -97,10 +97,13 @@ fn run(args : ArrayView[String]) -> Int32 raise {
     "check" | "suggest" => ["--old", "--new", "--plan"]
     "compare" => ["--old", "--new", "--plan", "--against"]
     "verify" => ["--old", "--new", "--plan", "--observed"]
+    "gate" => ["--old", "--new", "--plan", "--observed", "--stage"]
     _ =>
-      raise CliError("expected check, compare, suggest or verify (see --help)")
+      raise CliError(
+        "expected check, compare, suggest, verify or gate (see --help)",
+      )
   }
-  let paths : Map[String, String] = Map([])
+  let options : Map[String, String] = Map([])
   let mut json = false
   let mut i = 1
   while i < args.length() {
@@ -109,12 +112,12 @@ fn run(args : ArrayView[String]) -> Int32 raise {
       json = true
       i += 1
     } else if required.contains(arg) {
-      if paths.contains(arg) ||
+      if options.contains(arg) ||
         i + 1 >= args.length() ||
         args[i + 1].has_prefix("--") {
         raise CliError("missing or duplicate argument for " + arg)
       }
-      paths[arg] = args[i + 1]
+      options[arg] = args[i + 1]
       i += 2
     } else {
       raise CliError("unexpected or duplicate argument " + arg)
@@ -123,13 +126,16 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   let files : Map[String, FileRead] = Map([])
   let hashes : Map[String, Json] = Map([])
   for flag in required {
-    if !paths.contains(flag) {
+    if !options.contains(flag) {
       raise CliError(command + " is missing " + flag)
     }
   }
   for flag in required {
-    let limit = if flag == "--observed" { 16 } else { 2 }
-    let file = input(paths[flag], limit)
+    if flag == "--stage" {
+      continue
+    }
+    let limit = if command == "verify" && flag == "--observed" { 16 } else { 2 }
+    let file = input(options[flag], limit)
     files[flag] = file
     hashes[flag[2:].to_owned()] = Json::string(file.hash())
   }
@@ -140,6 +146,16 @@ fn run(args : ArrayView[String]) -> Int32 raise {
     "compare" => @preflight.compare(old, new, plan, files["--against"].text())
     "suggest" => @preflight.suggest(old, new, plan)
     "verify" => @preflight.verify(old, new, plan, files["--observed"].text())
+    "gate" => {
+      let value = options["--stage"]
+      let stage = @string.parse_int(value[:]) catch {
+        _ => raise CliError("--stage must be a non-negative integer")
+      }
+      guard stage >= 0 && value == stage.to_string() else {
+        raise CliError("--stage must be a non-negative integer")
+      }
+      @preflight.gate(old, new, plan, files["--observed"].text(), stage)
+    }
     _ => @preflight.analyze(old, new, plan)
   }
   if json {

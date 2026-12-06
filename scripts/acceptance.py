@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def example(name):
     return json.loads((ROOT / "examples" / (name + ".json")).read_text(encoding="utf-8"))
 
-def run_cli(cli, directory, before, after, plan, expected, *, text=False, operation="check", extra=None):
+def run_cli(cli, directory, before, after, plan, expected, *, text=False, operation="check", extra=None, stage=None):
     paths = []
     for name, document in zip(("旧 snapshot", "新 snapshot", "升级 plan"), (before, after, plan)):
         path = directory / (name + ".json")
@@ -21,6 +21,8 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
         paths.append(str(path))
     old, new, order = paths
     command = ["node", str(cli), operation, "--old", old, "--new", new, "--plan", order]
+    if stage is not None:
+        command.extend(["--stage", str(stage)])
     documents = dict(zip(("old", "new", "plan"), paths))
     for index, (flag, data) in enumerate((extra or {}).items()):
         path = directory / f"extra input {index}.json"
@@ -40,7 +42,8 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
     report = json.loads(result.stdout)
     assert report["exit_code"] == expected and not result.stderr, result
     schemas = {"check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1",
-               "suggest": "ros2-qos-suggestion/v1", "verify": "ros2-qos-verification/v1"}
+               "suggest": "ros2-qos-suggestion/v1", "verify": "ros2-qos-verification/v1",
+               "gate": "ros2-qos-gate/v1"}
     assert report["schema"] == schemas[operation]
     assert report["input_sha256"] == {key: hashlib.sha256(Path(path).read_bytes()).hexdigest()
                                       for key, path in documents.items()}
@@ -314,6 +317,18 @@ def run_suite(cli, work):
     assert "stage index 0" in run_cli(cli, work, old, new, good, 64, operation="verify",
                                      extra={"--observed": observed})
 
+    assert run_cli(cli, work, old, new, bad, 0, operation="gate", stage=0,
+                   extra={"--observed": old})["stage"] == 0
+    incomplete = dict(old, complete=False)
+    uncertain_gate = run_cli(cli, work, old, new, good, 2, operation="gate", stage=0,
+                             extra={"--observed": incomplete})
+    assert (uncertain_gate["graph_status"], uncertain_gate["planned"]["status"]) == ("unknown", "pass")
+    for invalid_stage in (-1, 3, "00", "1.5", "256000000000"):
+        assert "stage" in run_cli(cli, work, old, new, good, 64, operation="gate", stage=invalid_stage,
+                                  extra={"--observed": old})
+    assert "missing --stage" in run_cli(cli, work, old, new, good, 64, operation="gate",
+                                         extra={"--observed": old})
+
     evidence = {"schema": "ros2-qos-offline-acceptance/v1", "status": "pass",
                 "oracle": "explicit independent expectations; no live ROS in this suite",
                 "explicit_profile_pairs": 16, "bad_order": bad_result, "good_order": good_result,
@@ -351,9 +366,25 @@ def archived_ros_case(cli):
     assert live_confirmed["status"] == "match"
     wrong_order = check("verify", recommended, 1, "original-observed.json")
     assert wrong_order["first_drift"] == 1
+    old_doc, new_doc = example("four-unit/old"), example("four-unit/new")
+    original_doc, recommended_doc = example("four-unit/original-plan"), example("four-unit/recommended-plan")
+    original_stage = example("four-unit/original-observed")["stages"][1]["snapshot"]
+    recommended_stage = example("four-unit/recommended-observed")["stages"][1]["snapshot"]
+    with TemporaryDirectory(prefix="qos-gate-case-") as directory:
+        work = Path(directory)
+        cases = [
+            (recommended_doc, recommended_stage, 0, "match", "pass"),
+            (recommended_doc, original_stage, 1, "drift", "pass"),
+            (original_doc, original_stage, 1, "match", "fail"),
+        ]
+        for plan_doc, stage_doc, code, graph, qos in cases:
+            gate = run_cli(cli, work, old_doc, new_doc, plan_doc, code, operation="gate", stage=1,
+                           extra={"--observed": stage_doc})
+            assert (gate["stage"], gate["graph_status"], gate["planned"]["status"]) == (1, graph, qos)
     return {"verified_original_exact_bytes": original_report["input_sha256"],
             "verified_recommended_exact_bytes": live_confirmed["input_sha256"],
-            "wrong_order_first_drift": wrong_order["first_drift"]}
+            "wrong_order_first_drift": wrong_order["first_drift"],
+            "stage_one_gate_cases": len(cases)}
 
 
 def main():

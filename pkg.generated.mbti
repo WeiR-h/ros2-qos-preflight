@@ -10,6 +10,8 @@ pub fn analyze(String, String, String) -> Report raise InputError
 
 pub fn compare(String, String, String, String) -> Report raise InputError
 
+pub fn gate(String, String, String, String, Int32) -> Report raise InputError
+
 pub fn suggest(String, String, String) -> Report raise InputError
 
 pub fn verify(String, String, String, String) -> Report raise InputError

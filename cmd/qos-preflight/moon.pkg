@@ -1,6 +1,7 @@
 import {
   "WeiR-h/ros2-qos-preflight" @preflight,
   "moonbitlang/core/env",
+  "moonbitlang/core/string",
 }
 
 pkgtype(kind: "executable")

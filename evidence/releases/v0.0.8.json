@@ -1,0 +1,37 @@
+{
+  "version": "v0.0.8",
+  "compiler": "v1.0.0-rc1+3c0520448 (2026-11-26)",
+  "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+  "node": "v24.13.0",
+  "cli_sha256": "4bebb17808eb76a4c565709548e56d777129e73ebc989445d4d335648374be65",
+  "source_sha256": {
+    "cmd/qos-preflight/main.mbt": "8acbb5d56f8d3aaaadc755989fe839c8de8eefcd328ff808011e35ad41e6d76a",
+    "cmd/qos-preflight/moon.pkg": "9d4dce2635c0b0d7a1418ef8ea2236bd4466a7f6d71ab320978531547c3b5a7b",
+    "compare.mbt": "2a046e3661bccad17d44c084c16bf9e667469eebfcf3f2f5f7d9a5c47bccaac0",
+    "deployment.mbt": "732b8b2adf44bf6b0db41867e5db20441f443e6b3cae7dc862495104dd54c111",
+    "input.mbt": "3ba0c4e2c69050bab95fae8868f33964749d95be8d5370711395806b82da896d",
+    "moon.mod": "302d408f44bbe676b23e6bdd1d952208f1f63c246c6057efbae68f0c809e11d2",
+    "moon.pkg": "0c9c8b5768ee43ba43fead81e79b877ec73f2ab9742f23fc18d5c816775b3272",
+    "replay.mbt": "d256df427a6e8a13814c05759324d5e491326b5445003909ec186e71273b34fc",
+    "scripts/acceptance.py": "0901670a798702b4e695517d6864ffc87f1d157df5ffe06216357b2027a02c5d",
+    "scripts/bundle_observed.py": "2374129314e1ea29d27e93592faf0feaa9fb919c1bdc94bf7bcd5baef9724591",
+    "scripts/package_release.py": "96bbf1cfe4c1ac9fba905ef5746227bcdff9548432efdfccb4ef439a6e651bc8",
+    "scripts/release_ros_case.py": "9885f49d7a915da4713d9a9893d255a27ea56621cf3c6fcc974218f9e3a47cff",
+    "scripts/ros_acceptance.py": "a259cef88c33370b73e70d42234caf1c3020affbede253267169f5915fda1d9a",
+    "scripts/ros_capture.py": "8a667f3bb8d2fa246547c5be3b511f11c94d52468fedb8629671e70fe9226100",
+    "suggest.mbt": "1168b0816a29fefbbaef88f5548081c14ae4ab1b355e71bc6c065de99ad07135",
+    "verify.mbt": "bd7321782d39d1f9421dfa3979595fa58a31015bc51bd26c69d5fc5bd7f0c728",
+    "version.mbt": "ce2ecf0f706838a202329687dde0a17314b79da29552d80207521c93cd79acd3"
+  },
+  "local_checks": [
+    "moon check --target js --deny-warn",
+    "MoonBit JS release build",
+    "offline acceptance",
+    "clean ZIP consumer"
+  ],
+  "archive": {
+    "file": "qos-preflight-0.0.8.zip",
+    "sha256": "11f2d6f10b3540152258b931d905d17f549396ca8d67b25b989e008f74a3dc14",
+    "entries": 55
+  }
+}

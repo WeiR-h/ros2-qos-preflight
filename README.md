@@ -51,6 +51,14 @@ node dist/qos-preflight.js verify --old examples/old.json --new examples/new.jso
 | 2 | 无明确硬冲突，但出现待核实的类型哈希、QoS 或图覆盖 |
 | 64 | 读取失败、JSON 或计划无效、环境不符，或输入超出预算 |
 
+部署过程中可用 `gate` 核查当前阶段，无需等待整份观测汇总。将采集器输出的单份快照交给 `--observed`，并用 `--stage` 指定实际执行到的阶段。
+
+```text
+node dist/qos-preflight.js gate --old examples/old.json --new examples/new.json --plan examples/camera-first.json --stage 1 --observed state-1.json --json
+```
+
+退出 0 需要实采图一致且该阶段的计划 QoS 通过。JSON 保留 `graph_status`、`graph_differences` 和 `planned` 两类依据。整条计划仍可预先用 `check` 回放。
+
 ## 输入与报告
 
 - 快照 `ros2-qos-snapshot/v1` 提供 `source`、`complete`、`environment` 和 `units`。两版的 distro、RMW、domain_id 和由操作者指定的 config_id 必须一致。请把快照和配置连同报告存档。

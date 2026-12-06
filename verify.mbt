@@ -247,12 +247,12 @@ fn snapshot_differences(
   observed : Snapshot,
   units : Array[String],
   state : Array[Generation],
-  index : Int32,
+  path : String,
 ) -> Array[Difference] raise InputError {
   if units.length() != observed.units.length() ||
     units.any(fn(id) { !observed.units.contains(id) }) {
     fail(
-      "observed.stages[\{index}].snapshot.units",
+      path + ".units",
       "observed snapshot must list the same unit IDs, including offline units",
     )
   }
@@ -338,7 +338,7 @@ pub fn verify(
       captured,
       deployment.units,
       state,
-      i,
+      "observed.stages[\{i}].snapshot",
     )
     discrepancies += findings.length()
     if discrepancies > 20000 {
@@ -402,6 +402,114 @@ pub fn verify(
       "first_drift": nullable(first_drift),
       "first_unknown": nullable(first_unknown),
       "stages": Json::array(stages),
+    }),
+  }
+}
+
+///|
+/// Check one captured stage before proceeding with a rollout.
+pub fn gate(
+  old_text : String,
+  new_text : String,
+  plan_text : String,
+  observed_text : String,
+  stage : Int32,
+) -> Report raise InputError {
+  let old = parse_snapshot(old_text, "old")
+  let new = parse_snapshot(new_text, "new")
+  let plan = parse_plan(plan_text)
+  let deployment = prepare(old, new, plan)
+  guard stage >= 0 && stage < deployment.states.length() else {
+    fail(
+      "stage",
+      "expected a stage between 0 and \{deployment.states.length() - 1}",
+    )
+  }
+  let captured = parse_snapshot(observed_text, "observed")
+  let state = deployment.states[stage]
+  let differences = snapshot_differences(
+    old,
+    new,
+    captured,
+    deployment.units,
+    state,
+    "observed",
+  )
+  let graph_code = if differences.any(fn(d) { d.severity == "drift" }) {
+    1
+  } else if !differences.is_empty() {
+    2
+  } else {
+    0
+  }
+  let graph_status = match graph_code {
+    0 => "match"
+    1 => "drift"
+    _ => "unknown"
+  }
+  let action = if stage == 0 { None } else { Some(plan.actions[stage - 1]) }
+  let planned = assess_step(
+    old,
+    new,
+    deployment.units,
+    state,
+    plan.required,
+    stage,
+    action,
+    50000,
+  ) catch {
+    PairLimit =>
+      fail(
+        "plan", "stage exceeds the 50000-pair analysis budget; narrow the scope",
+      )
+  }
+  let qos = step_status(planned)
+  let code = if graph_code == 1 || qos == "fail" {
+    1
+  } else if graph_code == 2 || qos == "unknown" {
+    2
+  } else {
+    0
+  }
+  let body = StringBuilder()
+  body.write_string(
+    "ROS 2 rollout gate S\{stage}: \{verdict(code)} (graph=\{graph_status}, planned QoS=\{qos})\n",
+  )
+  for i, finding in differences {
+    if i >= 5 {
+      body.write_string("  ... use --json for all differences\n")
+      break
+    }
+    body.write_string("  " + discrepancy_label(finding) + "\n")
+  }
+  let first = first_issue(
+    planned,
+    if qos == "fail" {
+      "failure"
+    } else {
+      "unknown"
+    },
+  )
+  match first {
+    Some(issue) => body.write_string("  " + explain(issue) + "\n")
+    None => ()
+  }
+  {
+    code,
+    summary: body.to_string(),
+    data: Json::object({
+      "schema": @json.to_json("ros2-qos-gate/v1"),
+      "tool_version": @json.to_json(version),
+      "scope": @json.to_json(
+        "one captured stable state; observed graph and planned reliability/durability",
+      ),
+      "status": @json.to_json(verdict(code)),
+      "exit_code": @json.to_json(code),
+      "stage": @json.to_json(stage),
+      "graph_status": @json.to_json(graph_status),
+      "observed_source": @json.to_json(captured.source),
+      "graph_differences": Json::array(differences.map(discrepancy_json)),
+      "planned": step_json(planned, None),
     }),
   }
 }
