@@ -4,6 +4,8 @@
 
 [下载独立运行包](https://github.com/WeiR-h/ros2-qos-preflight/releases) · [Mooncakes 包文档](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md)
 
+[12 月项目申报说明](docs/december-application.md) · [四节点实测复验](docs/four-unit-case.md)
+
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
 ## 快速复现
@@ -67,6 +69,7 @@ node dist/qos-preflight.js gate --old examples/old.json --new examples/new.json 
 - 计划 `ros2-qos-plan/v1` 的 `steps` 包含两版都有的所有单元，各一次。阶段 S0 为全旧，每一步替换指定单元的完整端点集，最后为全新。`required` 可选，以 `unit` 和 `endpoint` 指定必须持续得到供给的订阅者，还可填 `publisher_unit` 要求指定单元提供。没有声明的业务依赖不会由同主题名推断。
 - 每条 `required` 可设置 `min_publisher_units`（默认 1）。设为 2 时，必须有两个不同部署单元能向该订阅供给。报告给出 `confirmed_publisher_units` 和 `unresolved_publisher_units`；同一单元的多个端点只算一个单元。未知策略可能补足门槛时返回待核实。指定 `publisher_unit` 时门槛只能为 1。
 - 计划 `ros2-qos-plan/v2` 使用形如 `{"kind":"stop","unit":"camera"}` 的动作。允许直接 `replace`，或先 `stop` 进入 `offline`、再 `start` 新版。每个单元最终必须到达新版。见 [显式停机示例](examples/restart-camera.json)。每步的 `introduced` 和 `resolved` 相对上一状态，S0 的这两个列表为空。
+- 两种计划可以设置 `precedence`，例如 `[{"before":"camera","after":"consumer"}]`。`camera` 必须已到达新版，才能开始替换或停止 `consumer`。计划本身须满足这些先后要求。对比要求两份计划的先后约束相同，搜索只评估满足约束的顺序。
 - `first_failure`、`first_qos_mismatch`、`first_required_loss` 和 `first_unknown` 是阶段编号或 `null`。`first_new_failure` 跳过 S0 同一条既有问题；所有阶段仍保留全部诊断。多份备用发布源可以让业务订阅保持 `matched`，但明确的端点对冲突仍让本次检查返回 1。
 - 输入限制为单文件 2 MiB、每份 128 个单元和 512 个端点、v2 计划最多 256 步，以及整份报告 50,000 次同主题端点比较。真实图请先选定业务关键主题。
 

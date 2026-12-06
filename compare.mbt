@@ -68,6 +68,11 @@ pub fn compare(
       "against.required", "both plans must declare the same required subscriptions and publisher constraints",
     )
   }
+  if primary.precedence != alternative.precedence {
+    fail(
+      "against.precedence", "both plans must declare the same precedence constraints",
+    )
+  }
   let left = replay(old, new, primary, prepare(old, new, primary))
   let right = replay(
     old,

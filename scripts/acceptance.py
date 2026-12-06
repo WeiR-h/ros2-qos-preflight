@@ -99,6 +99,27 @@ def publisher_redundancy(cli, work, old, new, bad):
             "confirmed_units_by_stage": [stage["confirmed_publisher_units"] for stage in stages],
             "reordered_units": planned["steps"]}
 
+def precedence_constraints(cli, work, old, new, bad, good):
+    camera_first = {"before": "camera", "after": "consumer"}
+    consumer_first = {"before": "consumer", "after": "camera"}
+    assert "precedence requires camera" in run_cli(
+        cli, work, old, new, dict(bad, precedence=[camera_first]), 64)
+    assert run_cli(cli, work, old, new, dict(good, precedence=[camera_first]), 0)["status"] == "pass"
+    for rules in ([camera_first, camera_first], [dict(camera_first, after="camera")],
+                  [dict(camera_first, before="unknown-unit")], [camera_first, consumer_first]):
+        assert "precedence" in run_cli(cli, work, old, new, dict(good, precedence=rules), 64)
+    stopped = {"schema": "ros2-qos-plan/v2", "precedence": [camera_first], "steps": [
+        {"kind": "stop", "unit": "consumer"}, {"kind": "replace", "unit": "camera"},
+        {"kind": "start", "unit": "consumer"},
+    ]}
+    assert "precedence requires camera" in run_cli(cli, work, old, new, stopped, 64)
+    constrained = dict(bad, precedence=[consumer_first])
+    blocked = run_cli(cli, work, old, new, constrained, 1, operation="suggest")
+    assert blocked["reason"] == "no_order_without_known_failure" and blocked["recommended_plan"] is None
+    assert "precedence" in run_cli(cli, work, old, new, constrained, 64, operation="compare",
+                                   extra={"--against": bad})
+    return {"original_order_search_result": blocked["reason"]}
+
 def run_suite(cli, work):
     old, new = example("old"), example("new")
     bad, good = example("consumer-first"), example("camera-first")
@@ -335,7 +356,8 @@ def run_suite(cli, work):
                 "explicit_restart": gap, "comparison": a_vs_b,
                 "suggested_order": proposed, "unsatisfiable_order": blocked,
                 "matching_observations": matched, "captured_drift": changed,
-                "publisher_redundancy": publisher_redundancy(cli, work, old, new, bad)}
+                "publisher_redundancy": publisher_redundancy(cli, work, old, new, bad),
+                "deployment_precedence": precedence_constraints(cli, work, old, new, bad, good)}
     return evidence
 
 def archived_ros_case(cli):
@@ -381,10 +403,23 @@ def archived_ros_case(cli):
             gate = run_cli(cli, work, old_doc, new_doc, plan_doc, code, operation="gate", stage=1,
                            extra={"--observed": stage_doc})
             assert (gate["stage"], gate["graph_status"], gate["planned"]["status"]) == (1, graph, qos)
+        impossible = dict(original_doc, precedence=[{"before": "display", "after": "map"}])
+        blocked = run_cli(cli, work, old_doc, new_doc, impossible, 1, operation="suggest")
+        assert blocked["reason"] == "no_order_without_known_failure"
+        rules = [{"before": "display", "after": "recorder"}, {"before": "planner", "after": "recorder"}]
+        permitted = dict(original_doc, precedence=rules)
+        suggestion = run_cli(cli, work, old_doc, new_doc, permitted, 0, operation="suggest")
+        plan = suggestion["recommended_plan"]
+        assert plan["precedence"] == rules
+        assert plan["steps"] == ["map", "planner", "display", "recorder"]
+        reversed_rules = dict(plan, precedence=list(reversed(rules)))
+        assert run_cli(cli, work, old_doc, new_doc, plan, 0, operation="compare",
+                       extra={"--against": reversed_rules})["first_effect_difference"] is None
     return {"verified_original_exact_bytes": original_report["input_sha256"],
             "verified_recommended_exact_bytes": live_confirmed["input_sha256"],
             "wrong_order_first_drift": wrong_order["first_drift"],
-            "stage_one_gate_cases": len(cases)}
+            "stage_one_gate_cases": len(cases),
+            "constrained_orders": {"blocked": blocked["reason"], "allowed": plan["steps"]}}
 
 
 def main():

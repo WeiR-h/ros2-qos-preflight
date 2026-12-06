@@ -101,6 +101,17 @@ fn prepare(
   for index, id in units {
     positions[id] = index
   }
+  for rule in plan.precedence {
+    if !positions.contains(rule.before) ||
+      !positions.contains(rule.after) ||
+      !new.units.contains(rule.before) ||
+      !new.units.contains(rule.after) {
+      fail(
+        path + ".precedence",
+        "unknown unit in \{rule.before} before \{rule.after}",
+      )
+    }
+  }
   let states = [Array::make(units.length(), Old)]
   for i, action in plan.actions {
     let location = "\{path}.steps[\{i}]"
@@ -114,6 +125,14 @@ fn prepare(
       )
     }
     let next = states[i].copy()
+    for rule in plan.precedence {
+      if rule.after == action.unit && next[positions[rule.before]] != New {
+        fail(
+          location,
+          "precedence requires \{rule.before} to be new before changing \{rule.after}",
+        )
+      }
+    }
     next[position] = update_generation(next[position], action, location)
     states.push(next)
   }

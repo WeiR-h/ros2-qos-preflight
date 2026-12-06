@@ -16,6 +16,7 @@ priv struct Search {
   new : Snapshot
   units : Array[String]
   order : Array[Int32]
+  prerequisites : Array[Int32]
   required : Array[Requirement]
   // The QoS result depends on which units are new, independent of path.
   cache : Array[StateResult?]
@@ -146,7 +147,8 @@ fn Search::find_route(
     let mask = queue[cursor]
     cursor += 1
     for position in self.order {
-      if mask_has(mask, position) {
+      let required = self.prerequisites[position]
+      if mask_has(mask, position) || (mask & required) != required {
         continue
       }
       let next = mask | (1 << position)
@@ -199,7 +201,7 @@ fn suggestion_report(
     "candidate_passes" =>
       "The recommended order was replayed with the same scope and checks."
     "no_order_without_known_failure" =>
-      "Every single-replacement order encounters a confirmed failure in this scope."
+      "Every single-replacement order allowed by the plan constraints encounters a confirmed failure in this scope."
     "unresolved_qos" =>
       "An order avoids known failures, but uncertainty prevents a verified recommendation."
     "unit_limit" =>
@@ -269,11 +271,17 @@ pub fn suggest(
   for i, unit in deployment.units {
     positions[unit] = i
   }
+  let prerequisites = Array::make(deployment.units.length(), 0)
+  for rule in plan.precedence {
+    let index = positions[rule.after]
+    prerequisites[index] = prerequisites[index] | (1 << positions[rule.before])
+  }
   let search : Search = {
     old,
     new,
     units: deployment.units,
     order: initial.map(fn(id) { positions[id] }),
+    prerequisites,
     required: plan.required,
     cache: Array::make(1 << deployment.units.length(), None),
     rejections: [],
@@ -300,22 +308,33 @@ pub fn suggest(
     let candidate : Plan = {
       actions: order.map(fn(unit) { { kind: Replace, unit, } }),
       required: plan.required,
+      precedence: plan.precedence,
     }
     let run = replay(old, new, candidate, prepare(old, new, candidate))
     if run.report.code != 0 {
       fail("suggest", "the candidate did not pass replay")
     }
-    let recommendation = Json::object({
+    let fields = {
       "schema": @json.to_json("ros2-qos-plan/v1"),
       "steps": @json.to_json(order),
       "required": Json::array(plan.required.map(requirement_json)),
-    })
+    }
+    if !plan.precedence.is_empty() {
+      fields["precedence"] = Json::array(
+        plan.precedence.map(fn(rule) {
+          Json::object({
+            "before": @json.to_json(rule.before),
+            "after": @json.to_json(rule.after),
+          })
+        }),
+      )
+    }
     return suggestion_report(
       0,
       "candidate_passes",
       initial,
       Some(search),
-      recommendation,
+      Json::object(fields),
       run.report.data,
     )
   }

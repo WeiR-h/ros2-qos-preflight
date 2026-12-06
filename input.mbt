@@ -55,9 +55,17 @@ priv struct Requirement {
 }
 
 ///|
+#derive(Eq)
+priv struct Precedence {
+  before : String
+  after : String
+}
+
+///|
 priv struct Plan {
   actions : Array[Action]
   required : Array[Requirement]
+  precedence : Array[Precedence]
 }
 
 ///|
@@ -282,7 +290,7 @@ fn parse_plan(text : String, path~ : String = "plan") -> Plan raise InputError {
     "ros2-qos-plan/v2" => false
     _ => fail(path + ".schema", "expected ros2-qos-plan/v1 or ros2-qos-plan/v2")
   }
-  keys_allowed(fields, ["schema", "steps", "required"], path)
+  keys_allowed(fields, ["schema", "steps", "required", "precedence"], path)
   let actions = []
   let raw = list(field(fields, "steps", path), path + ".steps")
   let max = if legacy { 128 } else { 256 }
@@ -357,7 +365,46 @@ fn parse_plan(text : String, path~ : String = "plan") -> Plan raise InputError {
       a.unit.compare(b.unit)
     }
   })
-  { actions, required, }
+  let precedence = match fields.get("precedence") {
+    None => []
+    Some(value) => parse_precedence(value, path + ".precedence")
+  }
+  { actions, required, precedence, }
+}
+
+///|
+fn parse_precedence(
+  value : Json,
+  path : String,
+) -> Array[Precedence] raise InputError {
+  let entries = list(value, path)
+  if entries.length() > 256 {
+    fail(path, "plan exceeds 256 precedence constraints")
+  }
+  let result = []
+  let seen : Map[(String, String), Bool] = Map([])
+  for i, entry in entries {
+    let location = "\{path}[\{i}]"
+    let fields = object(entry, location)
+    keys_allowed(fields, ["before", "after"], location)
+    let before = required_text(fields, "before", location)
+    let after = required_text(fields, "after", location)
+    if before == after || seen.contains((before, after)) {
+      fail(
+        location, "precedence may not repeat or refer to the same unit twice",
+      )
+    }
+    seen[(before, after)] = true
+    result.push({ before, after, })
+  }
+  result.sort_by(fn(a, b) {
+    if a.before == b.before {
+      a.after.compare(b.after)
+    } else {
+      a.before.compare(b.before)
+    }
+  })
+  result
 }
 
 ///|
