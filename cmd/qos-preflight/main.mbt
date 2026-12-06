@@ -46,7 +46,7 @@ extern "js" fn stderr(message : String) -> Unit =
 ///|
 let help : String = "ros2-qos-preflight " +
   @preflight.version +
-  "\nUsage: node qos-preflight.js check --old OLD.json --new NEW.json --plan PLAN.json [--json]\nExit: 0 supported checks pass; 1 fail; 2 uncertain; 64 invalid input."
+  "\nUsage:\n  node qos-preflight.js check --old OLD.json --new NEW.json --plan PLAN.json [--json]\n  node qos-preflight.js compare --old OLD.json --new NEW.json --plan PLAN.json --against ALTERNATIVE.json [--json]\nExit: 0 supported checks pass; 1 fail; 2 uncertain; 64 invalid input."
 
 ///|
 suberror CliError {
@@ -79,8 +79,11 @@ fn run(args : ArrayView[String]) -> Int32 raise {
     println("ros2-qos-preflight " + @preflight.version)
     return 0
   }
-  if args.is_empty() || args[0] != "check" {
-    raise CliError("expected the check command (see --help)")
+  let command = if args.is_empty() { "" } else { args[0] }
+  let required = match command {
+    "check" => ["--old", "--new", "--plan"]
+    "compare" => ["--old", "--new", "--plan", "--against"]
+    _ => raise CliError("expected check or compare (see --help)")
   }
   let paths : Map[String, String] = Map([])
   let mut json = false
@@ -90,7 +93,7 @@ fn run(args : ArrayView[String]) -> Int32 raise {
     if arg == "--json" && !json {
       json = true
       i += 1
-    } else if arg == "--old" || arg == "--new" || arg == "--plan" {
+    } else if required.contains(arg) {
       if paths.contains(arg) ||
         i + 1 >= args.length() ||
         args[i + 1].has_prefix("--") {
@@ -102,14 +105,19 @@ fn run(args : ArrayView[String]) -> Int32 raise {
       raise CliError("unexpected or duplicate argument " + arg)
     }
   }
-  if paths.length() != 3 {
-    raise CliError("check requires --old, --new and --plan")
+  for flag in required {
+    if !paths.contains(flag) {
+      raise CliError(command + " is missing " + flag)
+    }
   }
-  let report = @preflight.analyze(
-    input(paths["--old"]),
-    input(paths["--new"]),
-    input(paths["--plan"]),
-  )
+  let old = input(paths["--old"])
+  let new = input(paths["--new"])
+  let plan = input(paths["--plan"])
+  let report = if command == "check" {
+    @preflight.analyze(old, new, plan)
+  } else {
+    @preflight.compare(old, new, plan, input(paths["--against"]))
+  }
   if json {
     println(report.data.stringify(indent=2))
   } else {

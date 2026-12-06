@@ -46,6 +46,7 @@ priv struct Snapshot {
 }
 
 ///|
+#derive(Eq)
 priv struct Requirement {
   unit : String
   endpoint : String
@@ -326,6 +327,13 @@ fn parse_plan(text : String, path~ : String = "plan") -> Plan raise InputError {
       }
     }
   }
+  required.sort_by(fn(a, b) {
+    if a.unit == b.unit {
+      a.endpoint.compare(b.endpoint)
+    } else {
+      a.unit.compare(b.unit)
+    }
+  })
   { actions, required, }
 }
 

@@ -460,6 +460,16 @@ fn step_status(step : Step) -> String {
 }
 
 ///|
+fn first_issue(step : Step, severity : String) -> Issue? {
+  for item in step.issues {
+    if item.severity == severity {
+      return Some(item)
+    }
+  }
+  None
+}
+
+///|
 fn issue_delta(current : Array[Issue], other : Array[Issue]) -> Json {
   let keys : Map[String, Bool] = Map([])
   for item in other {
@@ -481,6 +491,24 @@ pub struct Report {
   code : Int32
   data : Json
   summary : String
+}
+
+///|
+priv struct Replay {
+  report : Report
+  steps : Array[Step]
+  first_failure : Int32?
+  first_new_failure : Int32?
+  first_unknown : Int32?
+}
+
+///|
+fn verdict(code : Int32) -> String {
+  match code {
+    0 => "pass"
+    1 => "fail"
+    _ => "unknown"
+  }
 }
 
 ///|
@@ -515,7 +543,7 @@ pub fn analyze(
   let new = parse_snapshot(new_text, "new")
   let plan = parse_plan(plan_text)
   let deployment = prepare(old, new, plan)
-  replay(old, new, plan, deployment)
+  replay(old, new, plan, deployment).report
 }
 
 ///|
@@ -524,8 +552,9 @@ fn replay(
   new : Snapshot,
   plan : Plan,
   deployment : Deployment,
-) -> Report raise InputError {
+) -> Replay raise InputError {
   let steps = []
+  let step_views = []
   let mut previous : Array[Issue]? = None
   let baseline : Map[String, Bool] = Map([])
   let mut first_failure : Int32? = None
@@ -549,6 +578,7 @@ fn replay(
     )
     remaining_pairs -= step.checked_pairs
     steps.push(step_json(step, previous))
+    step_views.push(step)
     previous = Some(step.issues)
     let label = action
       .map(fn(a) { a.kind.label() + " " + a.unit })
@@ -611,11 +641,12 @@ fn replay(
   if first_unknown is Some(index) {
     header += "First unresolved evidence: S\{index}\n"
   }
-  {
+  let report : Report = {
     code,
     summary: header + body.to_string(),
     data: Json::object({
       "schema": @json.to_json("ros2-qos-report/v1"),
+      "tool_version": @json.to_json(version),
       "status": @json.to_json(status),
       "exit_code": @json.to_json(code),
       "scope": @json.to_json(
@@ -636,5 +667,12 @@ fn replay(
       "first_unknown": nullable(first_unknown),
       "steps": Json::array(steps),
     }),
+  }
+  {
+    report,
+    steps: step_views,
+    first_failure,
+    first_new_failure,
+    first_unknown,
   }
 }

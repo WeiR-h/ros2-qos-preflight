@@ -12,16 +12,20 @@ ROOT = Path(__file__).resolve().parents[1]
 def example(name):
     return json.loads((ROOT / "examples" / (name + ".json")).read_text(encoding="utf-8"))
 
-def run_cli(cli, directory, before, after, plan, expected, *, text=False):
+def run_cli(cli, directory, before, after, plan, expected, *, text=False, operation="check", extra=None):
     paths = []
     for name, document in zip(("旧 snapshot", "新 snapshot", "升级 plan"), (before, after, plan)):
         path = directory / (name + ".json")
         path.write_text(document if isinstance(document, str) else json.dumps(document), encoding="utf-8")
         paths.append(str(path))
     old, new, order = paths
+    command = ["node", str(cli), operation, "--old", old, "--new", new, "--plan", order]
+    for index, (flag, data) in enumerate((extra or {}).items()):
+        path = directory / f"extra input {index}.json"
+        path.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+        command.extend([flag, str(path)])
     result = subprocess.run(
-        ["node", str(cli), "check", "--old", old, "--new", new, "--plan", order]
-        + ([] if text else ["--json"]),
+        command + ([] if text else ["--json"]),
         capture_output=True, encoding="utf-8", timeout=10,
     )
     assert result.returncode == expected, result
@@ -32,7 +36,8 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False):
         return result.stdout
     report = json.loads(result.stdout)
     assert report["exit_code"] == expected and not result.stderr, result
-    assert report["schema"] == "ros2-qos-report/v1"
+    schemas = {"check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1"}
+    assert report["schema"] == schemas[operation]
     return report
 
 def endpoint(snapshot, unit):
@@ -151,10 +156,24 @@ def run_suite(cli, work):
     assert "unexpected field" in run_cli(cli, work, old, new, bad_action, 64)
     assert "unexpected field" in run_cli(cli, work, old, new, dict(good, requird=good["required"]), 64)
 
+    a_vs_b = run_cli(cli, work, old, new, bad, 1, operation="compare", extra={"--against": good})
+    assert a_vs_b["preferred"] == "against" and a_vs_b["first_effect_difference"] == 1
+    assert a_vs_b["plan"]["first_new_failure"] == 1 and a_vs_b["against"]["first_failure"] is None
+    b_vs_a = run_cli(cli, work, old, new, good, 1, operation="compare", extra={"--against": bad})
+    assert b_vs_a["preferred"] == "plan"
+    equal = run_cli(cli, work, old, new, good, 0, operation="compare", extra={"--against": good})
+    assert equal["preferred"] is None and equal["first_effect_difference"] is None
+    unresolved = run_cli(cli, work, old, mixed, good, 2, operation="compare", extra={"--against": good})
+    assert unresolved["preferred"] is None
+    assert "same required subscriptions" in run_cli(
+        cli, work, old, new, good, 64, operation="compare", extra={"--against": dict(bad, required=[])},
+    )
+    assert "missing --against" in run_cli(cli, work, old, new, good, 64, operation="compare")
+
     evidence = {"schema": "ros2-qos-offline-acceptance/v1", "status": "pass",
                 "oracle": "explicit independent expectations; no live ROS in this suite",
                 "explicit_profile_pairs": 16, "bad_order": bad_result, "good_order": good_result,
-                "explicit_restart": gap}
+                "explicit_restart": gap, "comparison": a_vs_b}
     return evidence
 
 def main():
