@@ -135,9 +135,26 @@ def run_suite(cli, work):
     missing = subprocess.run(["node", str(cli), "check", "--old", "nonexistent"], capture_output=True)
     assert missing.returncode == 64 and not missing.stdout and missing.stderr
 
+    # Explicit downtime is a distinct failure even when no two endpoints conflict.
+    restart = example("restart-camera")
+    gap = run_cli(cli, work, old, new, restart, 1)
+    assert gap["first_required_loss"] == 1 and gap["first_qos_mismatch"] is None
+    assert gap["steps"][1]["active_versions"]["camera"] == "offline"
+    assert gap["steps"][1]["action"] == {"kind": "stop", "unit": "camera"}
+    assert gap["steps"][1]["upgraded_unit"] is None
+    assert [i["code"] for i in gap["steps"][1]["introduced"]] == ["required_unavailable"]
+    assert [i["code"] for i in gap["steps"][2]["resolved"]] == ["required_unavailable"]
+    assert gap["steps"][3]["status"] == "pass"
+    assert "preceding stop" in run_cli(cli, work, old, new, dict(restart, steps=restart["steps"][1:]), 64)
+    assert "every unit" in run_cli(cli, work, old, new, dict(restart, steps=restart["steps"][:1]), 64)
+    bad_action = dict(restart, steps=[dict(restart["steps"][0], typo=True), *restart["steps"][1:]])
+    assert "unexpected field" in run_cli(cli, work, old, new, bad_action, 64)
+    assert "unexpected field" in run_cli(cli, work, old, new, dict(good, requird=good["required"]), 64)
+
     evidence = {"schema": "ros2-qos-offline-acceptance/v1", "status": "pass",
                 "oracle": "explicit independent expectations; no live ROS in this suite",
-                "explicit_profile_pairs": 16, "bad_order": bad_result, "good_order": good_result}
+                "explicit_profile_pairs": 16, "bad_order": bad_result, "good_order": good_result,
+                "explicit_restart": gap}
     return evidence
 
 def main():

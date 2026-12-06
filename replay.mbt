@@ -192,7 +192,7 @@ fn pair_status(issues : Array[Issue]) -> String {
 ///|
 priv struct Step {
   index : Int32
-  upgraded : String?
+  action : Action?
   units : Array[(String, String)]
   checked_pairs : Int32
   complete : Bool
@@ -269,10 +269,10 @@ fn assess_step(
   old : Snapshot,
   new : Snapshot,
   units : Array[String],
-  updated : Map[String, Bool],
-  plan : Plan,
+  state : Array[Generation],
+  required : Array[Requirement],
   index : Int32,
-  upgraded : String?,
+  action : Action?,
   pair_budget : Int32,
 ) -> Step raise InputError {
   let publishers : Map[String, Array[ActiveEndpoint]] = Map([])
@@ -282,14 +282,15 @@ fn assess_step(
   let issues = []
   let requirements = []
   let mut complete = true
-  for unit in units {
-    let (snapshot, generation) = if updated.contains(unit) {
-      (new, "new")
-    } else {
-      (old, "old")
+  for i, unit in units {
+    let generation = state[i].label()
+    versions.push((unit, generation))
+    let snapshot = match state[i] {
+      Old => old
+      New => new
+      Offline => continue
     }
     complete = complete && snapshot.complete
-    versions.push((unit, generation))
     for endpoint in snapshot.units[unit] {
       let active = { unit, generation, source: snapshot.source, endpoint, }
       if endpoint.publisher {
@@ -334,14 +335,14 @@ fn assess_step(
     }
     routes[(subscriber.unit, subscriber.endpoint.id)] = evaluated
   }
-  for req in plan.required {
+  for req in required {
     requirements.push(
       required_route(req, subscriptions, routes, complete, issues),
     )
   }
   {
     index,
-    upgraded,
+    action,
     units: versions,
     checked_pairs,
     complete,
@@ -396,7 +397,7 @@ fn issue_json(finding : Issue) -> Json {
 }
 
 ///|
-fn step_json(step : Step) -> Json {
+fn step_json(step : Step, previous : Array[Issue]?) -> Json {
   let versions = Map([])
   for pair in step.units {
     let (unit, version) = pair
@@ -404,7 +405,15 @@ fn step_json(step : Step) -> Json {
   }
   Json::object({
     "index": @json.to_json(step.index),
-    "upgraded_unit": nullable(step.upgraded),
+    "upgraded_unit": nullable(step.action.bind(Action::upgraded)),
+    "action": step.action.map(Action::view).unwrap_or(@json.null),
+    "status": @json.to_json(step_status(step)),
+    "introduced": previous
+    .map(fn(before) { issue_delta(step.issues, before) })
+    .unwrap_or(Json::array([])),
+    "resolved": previous
+    .map(fn(before) { issue_delta(before, step.issues) })
+    .unwrap_or(Json::array([])),
     "active_versions": Json::object(versions),
     "checked_pairs": @json.to_json(step.checked_pairs),
     "complete": @json.to_json(step.complete),
@@ -437,6 +446,34 @@ fn finding_key(finding : Issue) -> String {
     ]
   }
   Json::array(identifiers).stringify()
+}
+
+///|
+fn step_status(step : Step) -> String {
+  if step.issues.any(fn(finding) { finding.severity == "failure" }) {
+    "fail"
+  } else if step.issues.any(fn(finding) { finding.severity == "unknown" }) {
+    "unknown"
+  } else {
+    "pass"
+  }
+}
+
+///|
+fn issue_delta(current : Array[Issue], other : Array[Issue]) -> Json {
+  let keys : Map[String, Bool] = Map([])
+  for item in other {
+    keys[finding_key(item)] = true
+  }
+  Json::array(
+    current.filter_map(fn(item) {
+      if keys.contains(finding_key(item)) {
+        None
+      } else {
+        Some(issue_json(item))
+      }
+    }),
+  )
 }
 
 ///|
@@ -477,11 +514,19 @@ pub fn analyze(
   let old = parse_snapshot(old_text, "old")
   let new = parse_snapshot(new_text, "new")
   let plan = parse_plan(plan_text)
-  validate(old, new, plan)
-  let units = plan.steps.copy()
-  units.sort()
-  let updated = Map([])
+  let deployment = prepare(old, new, plan)
+  replay(old, new, plan, deployment)
+}
+
+///|
+fn replay(
+  old : Snapshot,
+  new : Snapshot,
+  plan : Plan,
+  deployment : Deployment,
+) -> Report raise InputError {
   let steps = []
+  let mut previous : Array[Issue]? = None
   let baseline : Map[String, Bool] = Map([])
   let mut first_failure : Int32? = None
   let mut first_new_failure : Int32? = None
@@ -490,17 +535,24 @@ pub fn analyze(
   let mut first_required_loss : Int32? = None
   let mut remaining_pairs = 50000
   let body = StringBuilder()
-  for index in 0..<(plan.steps.length() + 1) {
-    let upgraded = if index == 0 { None } else { Some(plan.steps[index - 1]) }
-    if upgraded is Some(unit) {
-      updated[unit] = true
-    }
+  for index, state in deployment.states {
+    let action = if index == 0 { None } else { Some(plan.actions[index - 1]) }
     let step = assess_step(
-      old, new, units, updated, plan, index, upgraded, remaining_pairs,
+      old,
+      new,
+      deployment.units,
+      state,
+      plan.required,
+      index,
+      action,
+      remaining_pairs,
     )
     remaining_pairs -= step.checked_pairs
-    steps.push(step_json(step))
-    let action = upgraded.unwrap_or("all old")
+    steps.push(step_json(step, previous))
+    previous = Some(step.issues)
+    let label = action
+      .map(fn(a) { a.kind.label() + " " + a.unit })
+      .unwrap_or("all old")
     let mut failures = 0
     let mut unknowns = 0
     for finding in step.issues {
@@ -529,7 +581,7 @@ pub fn analyze(
       }
     }
     body.write_string(
-      "S\{index}  \{action}  pairs=\{step.checked_pairs}  failures=\{failures}  unknown=\{unknowns}\n",
+      "S\{index}  \{label}  pairs=\{step.checked_pairs}  failures=\{failures}  unknown=\{unknowns}\n",
     )
     // Keep terminal output readable. JSON contains all findings at each step.
     for i, finding in step.issues {

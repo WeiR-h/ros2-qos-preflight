@@ -1,6 +1,6 @@
 # ROS 2 滚动升级 QoS 预检
 
-`v0.0.1` 用 MoonBit 把两份端点快照按给定部署顺序合成每个稳定中间态。它报告首个新增冲突、具体主题、端点版本、offer/request 和策略。计划可以声明某个订阅者必须保留一个匹配发布源；报告会分别指出坏连接和订阅者失去全部可用来源。
+`v0.0.2` 用 MoonBit 把两份端点快照按给定部署顺序合成每个稳定中间态。它报告首个新增冲突、具体主题、端点版本、offer/request 和策略。计划可以声明某个订阅者必须保留一个匹配发布源；报告会分别指出坏连接和订阅者失去全部可用来源。
 
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
@@ -30,8 +30,9 @@ node dist/qos-preflight.js check --old examples/old.json --new examples/new.json
 - 每个单元 ID 代表一个可替换的部署实例，端点 ID 在单元内唯一。端点填写节点全名、方向、主题全名和 ROS 消息类型。用独立的部署单元 ID 区分同名实例。GID 只用于追溯观测，不能用来匹配两个版本。增删单元在另一版用空端点数组表达。
 - 提供实际的 `type_hash`、`reliability` 和 `durability`。缺失值或 `null`、`SYSTEM_DEFAULT`、`UNKNOWN`、未识别的 QoS 策略值都会保留并进入待核实，已知硬冲突仍然单独列出。
 - 计划 `ros2-qos-plan/v1` 的 `steps` 包含两版都有的所有单元，各一次。阶段 S0 为全旧，每一步替换指定单元的完整端点集，最后为全新。`required` 可选，以 `unit` 和 `endpoint` 指定必须持续得到供给的订阅者，还可填 `publisher_unit` 要求指定单元提供。没有声明的业务依赖不会由同主题名推断。
+- 计划 `ros2-qos-plan/v2` 使用形如 `{"kind":"stop","unit":"camera"}` 的动作。允许直接 `replace`，或先 `stop` 进入 `offline`、再 `start` 新版。每个单元最终必须到达新版。见 [显式停机示例](examples/restart-camera.json)。每步的 `introduced` 和 `resolved` 相对上一状态，S0 的这两个列表为空。
 - `first_failure`、`first_qos_mismatch`、`first_required_loss` 和 `first_unknown` 是阶段编号或 `null`。`first_new_failure` 跳过 S0 同一条既有问题；所有阶段仍保留全部诊断。多份备用发布源可以让业务订阅保持 `matched`，但明确的端点对冲突仍让本次检查返回 1。
-- 输入限制为单文件 2 MiB、每份 128 个单元和 512 个端点，以及整份报告 50,000 次同主题端点比较。真实图请先选定业务关键主题。
+- 输入限制为单文件 2 MiB、每份 128 个单元和 512 个端点、v2 计划最多 256 步，以及整份报告 50,000 次同主题端点比较。真实图请先选定业务关键主题。
 
 匹配方向是发布者提供、订阅者请求。RELIABLE 可以供给 BEST_EFFORT，TRANSIENT_LOCAL 可以供给 VOLATILE。后者只表示在该策略上可匹配，不能据此承诺补发历史样本。其它策略、跨 RMW、跨发行版、并发部署交错、重启间隙和实际消息必达都超出此版检查范围。结果仅对输入捕捉到的拓扑成立。[ROS 2 Jazzy QoS 文档](https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst)
 

@@ -1,0 +1,24 @@
+{
+  "schema": "ros2-qos-plan/v2",
+  "steps": [
+    {
+      "kind": "stop",
+      "unit": "camera"
+    },
+    {
+      "kind": "start",
+      "unit": "camera"
+    },
+    {
+      "kind": "replace",
+      "unit": "consumer"
+    }
+  ],
+  "required": [
+    {
+      "unit": "consumer",
+      "endpoint": "input",
+      "publisher_unit": "camera"
+    }
+  ]
+}
