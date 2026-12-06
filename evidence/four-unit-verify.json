@@ -1,0 +1,64 @@
+{
+  "schema": "ros2-qos-verification/v1",
+  "tool_version": "0.0.6",
+  "scope": "compare captured graphs with planned graphs; excludes compatibility and packet delivery verdicts",
+  "status": "match",
+  "exit_code": 0,
+  "first_drift": null,
+  "first_unknown": null,
+  "stages": [
+    {
+      "index": 0,
+      "action": null,
+      "source": "recommended-S0",
+      "status": "match",
+      "differences": []
+    },
+    {
+      "index": 1,
+      "action": {
+        "kind": "replace",
+        "unit": "map"
+      },
+      "source": "recommended-S1",
+      "status": "match",
+      "differences": []
+    },
+    {
+      "index": 2,
+      "action": {
+        "kind": "replace",
+        "unit": "planner"
+      },
+      "source": "recommended-S2",
+      "status": "match",
+      "differences": []
+    },
+    {
+      "index": 3,
+      "action": {
+        "kind": "replace",
+        "unit": "display"
+      },
+      "source": "recommended-S3",
+      "status": "match",
+      "differences": []
+    },
+    {
+      "index": 4,
+      "action": {
+        "kind": "replace",
+        "unit": "recorder"
+      },
+      "source": "recommended-S4",
+      "status": "match",
+      "differences": []
+    }
+  ],
+  "input_sha256": {
+    "old": "ef132dd1f562cd9c2edf242990e1aa254b7e0cfa870b8a6090048244aba77bfa",
+    "new": "f18f3a7426c2d8c701cb8f660fee502465717a20fa2b15eced4225f2955f6e7f",
+    "plan": "089d98c637dc16eff590d2e24f2242cc0d6e55f34fcde46d778d45a5c63a5874",
+    "observed": "71403efc8ebc883bc5dbd79f726d1eb541ed9215b59a683f667b0c295aed14d3"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "ros2-qos-plan/v1",
+  "steps": [
+    "map",
+    "planner",
+    "display",
+    "recorder"
+  ],
+  "required": [
+    {
+      "unit": "display",
+      "endpoint": "plan_in",
+      "publisher_unit": "planner"
+    },
+    {
+      "unit": "planner",
+      "endpoint": "map_in",
+      "publisher_unit": "map"
+    },
+    {
+      "unit": "recorder",
+      "endpoint": "plan_in",
+      "publisher_unit": "planner"
+    }
+  ]
+}

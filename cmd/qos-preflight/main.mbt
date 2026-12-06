@@ -6,21 +6,30 @@ priv type FileRead
 extern "js" fn read_file(path : String, max_mib : Int32) -> FileRead =
   #| (path, maxMiB) => {
   #|   const fs = process.getBuiltinModule('node:fs');
+  #|   const crypto = process.getBuiltinModule('node:crypto');
   #|   const limit = maxMiB * 1024 * 1024;
+  #|   const sizeError = "expected a regular file of at most " + maxMiB + " MiB";
   #|   try {
-  #|     const info = fs.statSync(path);
-  #|     if (!info.isFile() || info.size > limit) return {error: "expected a regular file of at most " + maxMiB + " MiB"};
-  #|     const fd = fs.openSync(path, 'r');
+  #|     if (!fs.statSync(path).isFile()) return {error: sizeError};
+  #|     const fd = fs.openSync(path, fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK ?? 0));
   #|     try {
-  #|       const buffer = Buffer.alloc(info.size + 1);
+  #|       const before = fs.fstatSync(fd, {bigint: true});
+  #|       if (!before.isFile() || before.size > BigInt(limit)) return {error: sizeError};
+  #|       const buffer = Buffer.alloc(Number(before.size) + 1);
   #|       let read = 0;
   #|       while (read < buffer.length) {
   #|         const n = fs.readSync(fd, buffer, read, buffer.length - read, null);
   #|         if (!n) break;
   #|         read += n;
   #|       }
-  #|       if (read !== info.size) return {error: "file size changed during read"};
-  #|       return {text: new TextDecoder('utf-8', {fatal: true}).decode(buffer.subarray(0, read))};
+  #|       const after = fs.fstatSync(fd, {bigint: true});
+  #|       if (BigInt(read) !== before.size || after.size !== before.size ||
+  #|           after.mtimeNs !== before.mtimeNs || after.ctimeNs !== before.ctimeNs) {
+  #|         return {error: "file changed during read"};
+  #|       }
+  #|       const bytes = buffer.subarray(0, read);
+  #|       return {text: new TextDecoder('utf-8', {fatal: true}).decode(bytes),
+  #|               hash: crypto.createHash('sha256').update(bytes).digest('hex')};
   #|     } finally { fs.closeSync(fd); }
   #|   } catch (err) {
   #|     return {error: err.code || err.message};
@@ -34,6 +43,10 @@ extern "js" fn FileRead::error(self : FileRead) -> String =
 ///|
 extern "js" fn FileRead::text(self : FileRead) -> String =
   #| (r) => r.text ?? ""
+
+///|
+extern "js" fn FileRead::hash(self : FileRead) -> String =
+  #| (r) => r.hash
 
 ///|
 extern "js" fn finish(code : Int32) -> Unit =
@@ -60,13 +73,13 @@ impl Show for CliError with fn output(self, logger) {
 }
 
 ///|
-fn input(path : String, max_mib~ : Int32 = 2) -> String raise CliError {
+fn input(path : String, max_mib : Int32) -> FileRead raise CliError {
   let file = read_file(path, max_mib)
   let error = file.error()
   if error != "" {
     raise CliError("cannot read " + path + ": " + error)
   }
-  file.text()
+  file
 }
 
 ///|
@@ -107,22 +120,32 @@ fn run(args : ArrayView[String]) -> Int32 raise {
       raise CliError("unexpected or duplicate argument " + arg)
     }
   }
+  let files : Map[String, FileRead] = Map([])
+  let hashes : Map[String, Json] = Map([])
   for flag in required {
     if !paths.contains(flag) {
       raise CliError(command + " is missing " + flag)
     }
   }
-  let old = input(paths["--old"])
-  let new = input(paths["--new"])
-  let plan = input(paths["--plan"])
+  for flag in required {
+    let limit = if flag == "--observed" { 16 } else { 2 }
+    let file = input(paths[flag], limit)
+    files[flag] = file
+    hashes[flag[2:].to_owned()] = Json::string(file.hash())
+  }
+  let old = files["--old"].text()
+  let new = files["--new"].text()
+  let plan = files["--plan"].text()
   let report = match command {
-    "compare" => @preflight.compare(old, new, plan, input(paths["--against"]))
+    "compare" => @preflight.compare(old, new, plan, files["--against"].text())
     "suggest" => @preflight.suggest(old, new, plan)
-    "verify" =>
-      @preflight.verify(old, new, plan, input(paths["--observed"], max_mib=16))
+    "verify" => @preflight.verify(old, new, plan, files["--observed"].text())
     _ => @preflight.analyze(old, new, plan)
   }
   if json {
+    if report.data is Object(fields) {
+      fields["input_sha256"] = Json::object(hashes)
+    }
     println(report.data.stringify(indent=2))
   } else {
     println(report.summary)

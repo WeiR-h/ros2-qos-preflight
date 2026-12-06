@@ -1,0 +1,896 @@
+{
+  "schema": "ros2-qos-comparison/v1",
+  "tool_version": "0.0.6",
+  "status": "fail",
+  "exit_code": 1,
+  "preferred": "against",
+  "first_effect_difference": 1,
+  "plan": {
+    "schema": "ros2-qos-report/v1",
+    "tool_version": "0.0.6",
+    "status": "fail",
+    "exit_code": 1,
+    "scope": "stable states; same Jazzy/Fast DDS environment; reliability and durability only",
+    "environment": {
+      "distro": "jazzy",
+      "rmw": "rmw_fastrtps_cpp",
+      "domain_id": 86,
+      "config_id": "four-unit-nav2/v1"
+    },
+    "old_source": "original-S0",
+    "new_source": "original-S4",
+    "first_failure": 1,
+    "first_new_failure": 1,
+    "first_qos_mismatch": 1,
+    "first_required_loss": 1,
+    "first_unknown": null,
+    "steps": [
+      {
+        "index": 0,
+        "upgraded_unit": null,
+        "action": null,
+        "status": "pass",
+        "introduced": [],
+        "resolved": [],
+        "active_versions": {
+          "map": "old",
+          "display": "old",
+          "planner": "old",
+          "recorder": "old"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "upgraded_unit": "display",
+        "action": {
+          "kind": "replace",
+          "unit": "display"
+        },
+        "status": "fail",
+        "introduced": [
+          {
+            "severity": "failure",
+            "code": "qos_incompatible",
+            "topic": "/rollout_qos/plan",
+            "subscription": {
+              "unit": "display",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "plan_in",
+              "node": "/rollout_display",
+              "topic": "/rollout_qos/plan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+              "gid": "010fc2bf9503fdf40000000000001204"
+            },
+            "publisher": {
+              "unit": "planner",
+              "version": "old",
+              "source": "original-S0",
+              "endpoint": "plan_out",
+              "node": "/rollout_planner",
+              "topic": "/rollout_qos/plan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+              "gid": "010fc2bf5e0376430000000000001203"
+            },
+            "policy": "reliability",
+            "offered": "BEST_EFFORT",
+            "requested": "RELIABLE",
+            "requirement": null,
+            "detail": "Publisher offer is weaker than the subscription request."
+          },
+          {
+            "severity": "failure",
+            "code": "required_unavailable",
+            "topic": "/rollout_qos/plan",
+            "subscription": {
+              "unit": "display",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "plan_in",
+              "node": "/rollout_display",
+              "topic": "/rollout_qos/plan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+              "gid": "010fc2bf9503fdf40000000000001204"
+            },
+            "publisher": null,
+            "policy": null,
+            "offered": null,
+            "requested": null,
+            "requirement": {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "publisher_unit": "planner"
+            },
+            "detail": "The required subscription has no matching publisher in scope."
+          }
+        ],
+        "resolved": [],
+        "active_versions": {
+          "map": "old",
+          "display": "new",
+          "planner": "old",
+          "recorder": "old"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [
+          {
+            "severity": "failure",
+            "code": "qos_incompatible",
+            "topic": "/rollout_qos/plan",
+            "subscription": {
+              "unit": "display",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "plan_in",
+              "node": "/rollout_display",
+              "topic": "/rollout_qos/plan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+              "gid": "010fc2bf9503fdf40000000000001204"
+            },
+            "publisher": {
+              "unit": "planner",
+              "version": "old",
+              "source": "original-S0",
+              "endpoint": "plan_out",
+              "node": "/rollout_planner",
+              "topic": "/rollout_qos/plan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+              "gid": "010fc2bf5e0376430000000000001203"
+            },
+            "policy": "reliability",
+            "offered": "BEST_EFFORT",
+            "requested": "RELIABLE",
+            "requirement": null,
+            "detail": "Publisher offer is weaker than the subscription request."
+          },
+          {
+            "severity": "failure",
+            "code": "required_unavailable",
+            "topic": "/rollout_qos/plan",
+            "subscription": {
+              "unit": "display",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "plan_in",
+              "node": "/rollout_display",
+              "topic": "/rollout_qos/plan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+              "gid": "010fc2bf9503fdf40000000000001204"
+            },
+            "publisher": null,
+            "policy": null,
+            "offered": null,
+            "requested": null,
+            "requirement": {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "publisher_unit": "planner"
+            },
+            "detail": "The required subscription has no matching publisher in scope."
+          }
+        ],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "unavailable",
+            "matched_publishers": 0,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 1
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "upgraded_unit": "planner",
+        "action": {
+          "kind": "replace",
+          "unit": "planner"
+        },
+        "status": "fail",
+        "introduced": [
+          {
+            "severity": "failure",
+            "code": "qos_incompatible",
+            "topic": "/rollout_qos/map",
+            "subscription": {
+              "unit": "planner",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "map_in",
+              "node": "/rollout_planner",
+              "topic": "/rollout_qos/map",
+              "message_type": "nav_msgs/msg/OccupancyGrid",
+              "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+              "gid": "010fc2bfa3030d670000000000001304"
+            },
+            "publisher": {
+              "unit": "map",
+              "version": "old",
+              "source": "original-S0",
+              "endpoint": "map_out",
+              "node": "/rollout_map",
+              "topic": "/rollout_qos/map",
+              "message_type": "nav_msgs/msg/OccupancyGrid",
+              "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+              "gid": "010fc2bf5d0366d50000000000001203"
+            },
+            "policy": "durability",
+            "offered": "VOLATILE",
+            "requested": "TRANSIENT_LOCAL",
+            "requirement": null,
+            "detail": "Publisher offer is weaker than the subscription request."
+          },
+          {
+            "severity": "failure",
+            "code": "required_unavailable",
+            "topic": "/rollout_qos/map",
+            "subscription": {
+              "unit": "planner",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "map_in",
+              "node": "/rollout_planner",
+              "topic": "/rollout_qos/map",
+              "message_type": "nav_msgs/msg/OccupancyGrid",
+              "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+              "gid": "010fc2bfa3030d670000000000001304"
+            },
+            "publisher": null,
+            "policy": null,
+            "offered": null,
+            "requested": null,
+            "requirement": {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "publisher_unit": "map"
+            },
+            "detail": "The required subscription has no matching publisher in scope."
+          }
+        ],
+        "resolved": [
+          {
+            "severity": "failure",
+            "code": "qos_incompatible",
+            "topic": "/rollout_qos/plan",
+            "subscription": {
+              "unit": "display",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "plan_in",
+              "node": "/rollout_display",
+              "topic": "/rollout_qos/plan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+              "gid": "010fc2bf9503fdf40000000000001204"
+            },
+            "publisher": {
+              "unit": "planner",
+              "version": "old",
+              "source": "original-S0",
+              "endpoint": "plan_out",
+              "node": "/rollout_planner",
+              "topic": "/rollout_qos/plan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+              "gid": "010fc2bf5e0376430000000000001203"
+            },
+            "policy": "reliability",
+            "offered": "BEST_EFFORT",
+            "requested": "RELIABLE",
+            "requirement": null,
+            "detail": "Publisher offer is weaker than the subscription request."
+          },
+          {
+            "severity": "failure",
+            "code": "required_unavailable",
+            "topic": "/rollout_qos/plan",
+            "subscription": {
+              "unit": "display",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "plan_in",
+              "node": "/rollout_display",
+              "topic": "/rollout_qos/plan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+              "gid": "010fc2bf9503fdf40000000000001204"
+            },
+            "publisher": null,
+            "policy": null,
+            "offered": null,
+            "requested": null,
+            "requirement": {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "publisher_unit": "planner"
+            },
+            "detail": "The required subscription has no matching publisher in scope."
+          }
+        ],
+        "active_versions": {
+          "map": "old",
+          "display": "new",
+          "planner": "new",
+          "recorder": "old"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [
+          {
+            "severity": "failure",
+            "code": "qos_incompatible",
+            "topic": "/rollout_qos/map",
+            "subscription": {
+              "unit": "planner",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "map_in",
+              "node": "/rollout_planner",
+              "topic": "/rollout_qos/map",
+              "message_type": "nav_msgs/msg/OccupancyGrid",
+              "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+              "gid": "010fc2bfa3030d670000000000001304"
+            },
+            "publisher": {
+              "unit": "map",
+              "version": "old",
+              "source": "original-S0",
+              "endpoint": "map_out",
+              "node": "/rollout_map",
+              "topic": "/rollout_qos/map",
+              "message_type": "nav_msgs/msg/OccupancyGrid",
+              "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+              "gid": "010fc2bf5d0366d50000000000001203"
+            },
+            "policy": "durability",
+            "offered": "VOLATILE",
+            "requested": "TRANSIENT_LOCAL",
+            "requirement": null,
+            "detail": "Publisher offer is weaker than the subscription request."
+          },
+          {
+            "severity": "failure",
+            "code": "required_unavailable",
+            "topic": "/rollout_qos/map",
+            "subscription": {
+              "unit": "planner",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "map_in",
+              "node": "/rollout_planner",
+              "topic": "/rollout_qos/map",
+              "message_type": "nav_msgs/msg/OccupancyGrid",
+              "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+              "gid": "010fc2bfa3030d670000000000001304"
+            },
+            "publisher": null,
+            "policy": null,
+            "offered": null,
+            "requested": null,
+            "requirement": {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "publisher_unit": "map"
+            },
+            "detail": "The required subscription has no matching publisher in scope."
+          }
+        ],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "unavailable",
+            "matched_publishers": 0,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 1
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "upgraded_unit": "map",
+        "action": {
+          "kind": "replace",
+          "unit": "map"
+        },
+        "status": "pass",
+        "introduced": [],
+        "resolved": [
+          {
+            "severity": "failure",
+            "code": "qos_incompatible",
+            "topic": "/rollout_qos/map",
+            "subscription": {
+              "unit": "planner",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "map_in",
+              "node": "/rollout_planner",
+              "topic": "/rollout_qos/map",
+              "message_type": "nav_msgs/msg/OccupancyGrid",
+              "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+              "gid": "010fc2bfa3030d670000000000001304"
+            },
+            "publisher": {
+              "unit": "map",
+              "version": "old",
+              "source": "original-S0",
+              "endpoint": "map_out",
+              "node": "/rollout_map",
+              "topic": "/rollout_qos/map",
+              "message_type": "nav_msgs/msg/OccupancyGrid",
+              "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+              "gid": "010fc2bf5d0366d50000000000001203"
+            },
+            "policy": "durability",
+            "offered": "VOLATILE",
+            "requested": "TRANSIENT_LOCAL",
+            "requirement": null,
+            "detail": "Publisher offer is weaker than the subscription request."
+          },
+          {
+            "severity": "failure",
+            "code": "required_unavailable",
+            "topic": "/rollout_qos/map",
+            "subscription": {
+              "unit": "planner",
+              "version": "new",
+              "source": "original-S4",
+              "endpoint": "map_in",
+              "node": "/rollout_planner",
+              "topic": "/rollout_qos/map",
+              "message_type": "nav_msgs/msg/OccupancyGrid",
+              "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+              "gid": "010fc2bfa3030d670000000000001304"
+            },
+            "publisher": null,
+            "policy": null,
+            "offered": null,
+            "requested": null,
+            "requirement": {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "publisher_unit": "map"
+            },
+            "detail": "The required subscription has no matching publisher in scope."
+          }
+        ],
+        "active_versions": {
+          "map": "new",
+          "display": "new",
+          "planner": "new",
+          "recorder": "old"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "upgraded_unit": "recorder",
+        "action": {
+          "kind": "replace",
+          "unit": "recorder"
+        },
+        "status": "pass",
+        "introduced": [],
+        "resolved": [],
+        "active_versions": {
+          "map": "new",
+          "display": "new",
+          "planner": "new",
+          "recorder": "new"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      }
+    ]
+  },
+  "against": {
+    "schema": "ros2-qos-report/v1",
+    "tool_version": "0.0.6",
+    "status": "pass",
+    "exit_code": 0,
+    "scope": "stable states; same Jazzy/Fast DDS environment; reliability and durability only",
+    "environment": {
+      "distro": "jazzy",
+      "rmw": "rmw_fastrtps_cpp",
+      "domain_id": 86,
+      "config_id": "four-unit-nav2/v1"
+    },
+    "old_source": "original-S0",
+    "new_source": "original-S4",
+    "first_failure": null,
+    "first_new_failure": null,
+    "first_qos_mismatch": null,
+    "first_required_loss": null,
+    "first_unknown": null,
+    "steps": [
+      {
+        "index": 0,
+        "upgraded_unit": null,
+        "action": null,
+        "status": "pass",
+        "introduced": [],
+        "resolved": [],
+        "active_versions": {
+          "map": "old",
+          "display": "old",
+          "planner": "old",
+          "recorder": "old"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "upgraded_unit": "map",
+        "action": {
+          "kind": "replace",
+          "unit": "map"
+        },
+        "status": "pass",
+        "introduced": [],
+        "resolved": [],
+        "active_versions": {
+          "map": "new",
+          "display": "old",
+          "planner": "old",
+          "recorder": "old"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "upgraded_unit": "planner",
+        "action": {
+          "kind": "replace",
+          "unit": "planner"
+        },
+        "status": "pass",
+        "introduced": [],
+        "resolved": [],
+        "active_versions": {
+          "map": "new",
+          "display": "old",
+          "planner": "new",
+          "recorder": "old"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "upgraded_unit": "display",
+        "action": {
+          "kind": "replace",
+          "unit": "display"
+        },
+        "status": "pass",
+        "introduced": [],
+        "resolved": [],
+        "active_versions": {
+          "map": "new",
+          "display": "new",
+          "planner": "new",
+          "recorder": "old"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "upgraded_unit": "recorder",
+        "action": {
+          "kind": "replace",
+          "unit": "recorder"
+        },
+        "status": "pass",
+        "introduced": [],
+        "resolved": [],
+        "active_versions": {
+          "map": "new",
+          "display": "new",
+          "planner": "new",
+          "recorder": "new"
+        },
+        "checked_pairs": 3,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "publisher_unit": "map",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "publisher_unit": "planner",
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      }
+    ]
+  },
+  "input_sha256": {
+    "old": "ef132dd1f562cd9c2edf242990e1aa254b7e0cfa870b8a6090048244aba77bfa",
+    "new": "f18f3a7426c2d8c701cb8f660fee502465717a20fa2b15eced4225f2955f6e7f",
+    "plan": "b4b3f786ced81cdf78ce250330ee34c14e621505b15ece60904a878902fd65c7",
+    "against": "089d98c637dc16eff590d2e24f2242cc0d6e55f34fcde46d778d45a5c63a5874"
+  }
+}

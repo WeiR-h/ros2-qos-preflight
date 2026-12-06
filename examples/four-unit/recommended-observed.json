@@ -1,0 +1,470 @@
+{
+  "schema": "ros2-qos-observations/v1",
+  "stages": [
+    {
+      "index": 0,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "recommended-S0",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 86,
+          "config_id": "four-unit-nav2/v1"
+        },
+        "units": [
+          {
+            "id": "map",
+            "endpoints": [
+              {
+                "id": "map_out",
+                "node": "/rollout_map",
+                "topic": "/rollout_qos/map",
+                "direction": "publisher",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bfe9037c190000000000001203",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "planner",
+            "endpoints": [
+              {
+                "id": "map_in",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/map",
+                "direction": "subscription",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bfea037bea0000000000001304",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              },
+              {
+                "id": "plan_out",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/plan",
+                "direction": "publisher",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfea037bea0000000000001203",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "display",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_display",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfeb031dd60000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "recorder",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_recorder",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec033fb00000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-02T08:52:10.830957+00:00",
+        "unmapped_peers": []
+      }
+    },
+    {
+      "index": 1,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "recommended-S1",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 86,
+          "config_id": "four-unit-nav2/v1"
+        },
+        "units": [
+          {
+            "id": "map",
+            "endpoints": [
+              {
+                "id": "map_out",
+                "node": "/rollout_map",
+                "topic": "/rollout_qos/map",
+                "direction": "publisher",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bf210438020000000000002103",
+                "reliability": "RELIABLE",
+                "durability": "TRANSIENT_LOCAL"
+              }
+            ]
+          },
+          {
+            "id": "planner",
+            "endpoints": [
+              {
+                "id": "map_in",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/map",
+                "direction": "subscription",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bfea037bea0000000000001304",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              },
+              {
+                "id": "plan_out",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/plan",
+                "direction": "publisher",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfea037bea0000000000001203",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "display",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_display",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfeb031dd60000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "recorder",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_recorder",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec033fb00000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-02T08:52:16.483789+00:00",
+        "unmapped_peers": []
+      }
+    },
+    {
+      "index": 2,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "recommended-S2",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 86,
+          "config_id": "four-unit-nav2/v1"
+        },
+        "units": [
+          {
+            "id": "map",
+            "endpoints": [
+              {
+                "id": "map_out",
+                "node": "/rollout_map",
+                "topic": "/rollout_qos/map",
+                "direction": "publisher",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bf210438020000000000002103",
+                "reliability": "RELIABLE",
+                "durability": "TRANSIENT_LOCAL"
+              }
+            ]
+          },
+          {
+            "id": "planner",
+            "endpoints": [
+              {
+                "id": "map_in",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/map",
+                "direction": "subscription",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bf2f04ad6e0000000000001304",
+                "reliability": "RELIABLE",
+                "durability": "TRANSIENT_LOCAL"
+              },
+              {
+                "id": "plan_out",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/plan",
+                "direction": "publisher",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bf2f04ad6e0000000000001203",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "display",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_display",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfeb031dd60000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "recorder",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_recorder",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec033fb00000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-02T08:52:19.612067+00:00",
+        "unmapped_peers": []
+      }
+    },
+    {
+      "index": 3,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "recommended-S3",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 86,
+          "config_id": "four-unit-nav2/v1"
+        },
+        "units": [
+          {
+            "id": "map",
+            "endpoints": [
+              {
+                "id": "map_out",
+                "node": "/rollout_map",
+                "topic": "/rollout_qos/map",
+                "direction": "publisher",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bf210438020000000000002103",
+                "reliability": "RELIABLE",
+                "durability": "TRANSIENT_LOCAL"
+              }
+            ]
+          },
+          {
+            "id": "planner",
+            "endpoints": [
+              {
+                "id": "map_in",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/map",
+                "direction": "subscription",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bf2f04ad6e0000000000001304",
+                "reliability": "RELIABLE",
+                "durability": "TRANSIENT_LOCAL"
+              },
+              {
+                "id": "plan_out",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/plan",
+                "direction": "publisher",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bf2f04ad6e0000000000001203",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "display",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_display",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bf3d04c5ef0000000000001204",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "recorder",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_recorder",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec033fb00000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-02T08:52:22.990409+00:00",
+        "unmapped_peers": []
+      }
+    },
+    {
+      "index": 4,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "recommended-S4",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 86,
+          "config_id": "four-unit-nav2/v1"
+        },
+        "units": [
+          {
+            "id": "map",
+            "endpoints": [
+              {
+                "id": "map_out",
+                "node": "/rollout_map",
+                "topic": "/rollout_qos/map",
+                "direction": "publisher",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bf210438020000000000002103",
+                "reliability": "RELIABLE",
+                "durability": "TRANSIENT_LOCAL"
+              }
+            ]
+          },
+          {
+            "id": "planner",
+            "endpoints": [
+              {
+                "id": "map_in",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/map",
+                "direction": "subscription",
+                "message_type": "nav_msgs/msg/OccupancyGrid",
+                "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                "gid": "010fc2bf2f04ad6e0000000000001304",
+                "reliability": "RELIABLE",
+                "durability": "TRANSIENT_LOCAL"
+              },
+              {
+                "id": "plan_out",
+                "node": "/rollout_planner",
+                "topic": "/rollout_qos/plan",
+                "direction": "publisher",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bf2f04ad6e0000000000001203",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "display",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_display",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bf3d04c5ef0000000000001204",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "recorder",
+            "endpoints": [
+              {
+                "id": "plan_in",
+                "node": "/rollout_recorder",
+                "topic": "/rollout_qos/plan",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bf4b0463710000000000001204",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-02T08:52:28.934758+00:00",
+        "unmapped_peers": []
+      }
+    }
+  ]
+}

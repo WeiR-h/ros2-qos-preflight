@@ -45,12 +45,12 @@ def sources():
     fixed = ("README.md", "CHANGELOG.md", "THIRD_PARTY.md", "toolchain.json",
              "moon.mod", "moon.pkg", "evidence/README.md")
     globs = ("*.mbt", "cmd/**/*.mbt", "cmd/**/moon.pkg", "examples/**/*.json",
-             "scripts/*.py", "licenses/*.txt", "evidence/*.json", "docs/*.md")
+             "scripts/*.py", "licenses/*.txt", "evidence/*.json", "evidence/*.md", "docs/*.md")
     names = sorted({*fixed, *(p.relative_to(ROOT).as_posix()
                               for pattern in globs for p in ROOT.glob(pattern) if p.is_file())})
     return {name: (ROOT / name).read_bytes() for name in names}
 
-def freeze(version, home):
+def freeze(version, home, live_summary=None):
     dist = ROOT / "dist"
     archive = dist / f"qos-preflight-{version}.zip"
     evidence = ROOT / "evidence" / "releases" / f"v{version}.json"
@@ -75,6 +75,19 @@ def freeze(version, home):
     cli_sha = sha256(payload)
     if command("node", artifact, "--version", capture=True) != f"{PROJECT} {version}":
         raise ValueError("built CLI version does not match release")
+    live_record = None
+    if live_summary is not None:
+        path = live_summary.resolve()
+        relpath = path.relative_to(ROOT).as_posix()
+        if path.parent != ROOT / "evidence" or path.suffix != ".json":
+            raise ValueError("live summary must be a JSON file in evidence/")
+        raw = path.read_bytes()
+        result = json.loads(raw)
+        if (result.get("status") != "pass" or result.get("tool") != f"{PROJECT} {version}"
+                or result.get("cli_sha256") != cli_sha):
+            raise ValueError("live summary does not verify this exact CLI")
+        live_record = {"file": relpath, "sha256": sha256(raw),
+                       "map_publisher": result["new_map_publisher"], "oracle_cases": result["oracle_cases"]}
     dist.mkdir(exist_ok=True)
     evidence.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="release-", dir=dist) as directory:
@@ -93,6 +106,8 @@ def freeze(version, home):
             "local_checks": ["moon check --target js --deny-warn", "MoonBit JS release build",
                              "offline acceptance", "clean ZIP consumer"],
         }
+        if live_record is not None:
+            record["live_validation"] = live_record
         files[CLI] = payload
         files[CHECKSUM] = f"{cli_sha}  qos-preflight.js\n".encode("ascii")
         files["evidence/offline-current.json"] = offline.read_bytes()
@@ -124,11 +139,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("version", help="version in the 0.0.x series, without v")
     parser.add_argument("--moon-home", type=Path)
+    parser.add_argument("--live-summary", type=Path, help="include a passing live receipt for the exact CLI bytes")
     options = parser.parse_args()
     if not re.fullmatch(r"0\.0\.[1-9][0-9]*", options.version):
         parser.error("expected a version in the 0.0.x series")
     try:
-        freeze(options.version, options.moon_home)
+        freeze(options.version, options.moon_home, options.live_summary)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"release failed: {error}\n")
 

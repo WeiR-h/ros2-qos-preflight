@@ -1,0 +1,102 @@
+{
+  "schema": "ros2-qos-verification/v1",
+  "tool_version": "0.0.6",
+  "scope": "compare captured graphs with planned graphs; excludes compatibility and packet delivery verdicts",
+  "status": "drift",
+  "exit_code": 1,
+  "first_drift": 1,
+  "first_unknown": null,
+  "stages": [
+    {
+      "index": 0,
+      "action": null,
+      "source": "original-S0",
+      "status": "match",
+      "differences": []
+    },
+    {
+      "index": 1,
+      "action": {
+        "kind": "replace",
+        "unit": "map"
+      },
+      "source": "original-S1",
+      "status": "drift",
+      "differences": [
+        {
+          "severity": "drift",
+          "code": "endpoint_changed",
+          "unit": "map",
+          "endpoint": "map_out",
+          "field": "durability",
+          "expected": "TRANSIENT_LOCAL",
+          "observed": "VOLATILE"
+        },
+        {
+          "severity": "drift",
+          "code": "endpoint_changed",
+          "unit": "display",
+          "endpoint": "plan_in",
+          "field": "reliability",
+          "expected": "BEST_EFFORT",
+          "observed": "RELIABLE"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "action": {
+        "kind": "replace",
+        "unit": "planner"
+      },
+      "source": "original-S2",
+      "status": "drift",
+      "differences": [
+        {
+          "severity": "drift",
+          "code": "endpoint_changed",
+          "unit": "map",
+          "endpoint": "map_out",
+          "field": "durability",
+          "expected": "TRANSIENT_LOCAL",
+          "observed": "VOLATILE"
+        },
+        {
+          "severity": "drift",
+          "code": "endpoint_changed",
+          "unit": "display",
+          "endpoint": "plan_in",
+          "field": "reliability",
+          "expected": "BEST_EFFORT",
+          "observed": "RELIABLE"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "action": {
+        "kind": "replace",
+        "unit": "display"
+      },
+      "source": "original-S3",
+      "status": "match",
+      "differences": []
+    },
+    {
+      "index": 4,
+      "action": {
+        "kind": "replace",
+        "unit": "recorder"
+      },
+      "source": "original-S4",
+      "status": "match",
+      "differences": []
+    }
+  ],
+  "input_sha256": {
+    "old": "ef132dd1f562cd9c2edf242990e1aa254b7e0cfa870b8a6090048244aba77bfa",
+    "new": "f18f3a7426c2d8c701cb8f660fee502465717a20fa2b15eced4225f2955f6e7f",
+    "plan": "089d98c637dc16eff590d2e24f2242cc0d6e55f34fcde46d778d45a5c63a5874",
+    "observed": "18ef5d53b7e4473ca78f25afe318b33c6d5fd51df742e91225b88cc9a0ab4b9d"
+  }
+}

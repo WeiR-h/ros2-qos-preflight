@@ -1,6 +1,7 @@
 """Black-box checks for the compiled offline CLI; no ROS installation required."""
 import argparse
 import copy
+import hashlib
 import itertools
 import json
 from pathlib import Path
@@ -20,10 +21,12 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
         paths.append(str(path))
     old, new, order = paths
     command = ["node", str(cli), operation, "--old", old, "--new", new, "--plan", order]
+    documents = dict(zip(("old", "new", "plan"), paths))
     for index, (flag, data) in enumerate((extra or {}).items()):
         path = directory / f"extra input {index}.json"
         path.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
         command.extend([flag, str(path)])
+        documents[flag[2:]] = path
     result = subprocess.run(
         command + ([] if text else ["--json"]),
         capture_output=True, encoding="utf-8", timeout=10,
@@ -39,6 +42,8 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
     schemas = {"check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1",
                "suggest": "ros2-qos-suggestion/v1", "verify": "ros2-qos-verification/v1"}
     assert report["schema"] == schemas[operation]
+    assert report["input_sha256"] == {key: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                                      for key, path in documents.items()}
     return report
 
 def endpoint(snapshot, unit):
@@ -215,7 +220,9 @@ def run_suite(cli, work):
     assert matched["status"] == "match" and matched["first_drift"] is None
     for stage in observed["stages"]:
         endpoint(stage["snapshot"], 0)["gid"] = "unrelated-runtime-identity"
-    assert run_cli(cli, work, old, new, good, 0, operation="verify", extra={"--observed": observed}) == matched
+    reidentified = run_cli(cli, work, old, new, good, 0, operation="verify", extra={"--observed": observed})
+    assert reidentified.pop("input_sha256")["observed"] != matched["input_sha256"]["observed"]
+    assert reidentified == {key: value for key, value in matched.items() if key != "input_sha256"}
 
     # A replay can be known-bad and still be an accurate forecast.
     bad_observed = copy.deepcopy(observed)
@@ -268,6 +275,39 @@ def run_suite(cli, work):
                 "matching_observations": matched, "captured_drift": changed}
     return evidence
 
+def archived_ros_case(cli):
+    case = ROOT / "examples" / "four-unit"
+    if not case.is_dir():
+        return None
+    old,new = case / "old.json", case / "new.json"
+    original, recommended = case / "original-plan.json", case / "recommended-plan.json"
+
+    def check(command, plan, expected, observed=None):
+        paths = {"old": old, "new": new, "plan": plan}
+        if observed is not None:
+            paths["observed"] = case / observed
+        args = ["node", str(cli), command, "--json"]
+        for key, path in paths.items():
+            args.extend(["--" + key, str(path)])
+        result = subprocess.run(args, capture_output=True, encoding="utf-8", timeout=15)
+        assert result.returncode == expected and not result.stderr, result
+        report = json.loads(result.stdout)
+        assert report["input_sha256"] == {key: hashlib.sha256(path.read_bytes()).hexdigest()
+                                          for key, path in paths.items()}
+        return report
+
+    original_report = check("check", original, 1)
+    assert original_report["first_failure"] == 1
+    assert check("check", recommended, 0)["first_failure"] is None
+    live_confirmed = check("verify", recommended, 0, "recommended-observed.json")
+    assert live_confirmed["status"] == "match"
+    wrong_order = check("verify", recommended, 1, "original-observed.json")
+    assert wrong_order["first_drift"] == 1
+    return {"verified_original_exact_bytes": original_report["input_sha256"],
+            "verified_recommended_exact_bytes": live_confirmed["input_sha256"],
+            "wrong_order_first_drift": wrong_order["first_drift"]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", required=True, type=Path)
@@ -275,10 +315,13 @@ def main():
     args = parser.parse_args()
     with TemporaryDirectory(prefix="qos-preflight-") as directory:
         evidence = run_suite(args.cli.resolve(), Path(directory))
+    evidence["archived_ros_case"] = archived_ros_case(args.cli.resolve())
     if args.evidence:
         args.evidence.parent.mkdir(parents=True, exist_ok=True)
         args.evidence.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("PASS: CLI replay, 16 directional QoS pairs, unknowns, backup routes, invalid input")
+    if evidence["archived_ros_case"]:
+        print("PASS: archived Nav2 snapshots, both plan verdicts, and wrong-order graph drift")
 
 if __name__ == "__main__":
     main()

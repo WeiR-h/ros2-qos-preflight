@@ -1,0 +1,43 @@
+{
+  "version": "v0.0.6",
+  "compiler": "v1.0.0-rc1+3c0520448 (2026-11-26)",
+  "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+  "node": "v24.13.0",
+  "cli_sha256": "b7976cbc4fa1f402dc2324ec0c70bd4492e9a735a9d5630df5d717064c67a763",
+  "source_sha256": {
+    "cmd/qos-preflight/main.mbt": "ea69f1e1c315d858df2ef511311a015f7b4a81bc827b0684969bbefd8a43bb60",
+    "cmd/qos-preflight/moon.pkg": "fb6daca15643cd54bdfa3dcdaf3725e7d9b7ef5274f7df567a22bc6471bec0f4",
+    "compare.mbt": "2a046e3661bccad17d44c084c16bf9e667469eebfcf3f2f5f7d9a5c47bccaac0",
+    "deployment.mbt": "732b8b2adf44bf6b0db41867e5db20441f443e6b3cae7dc862495104dd54c111",
+    "input.mbt": "16ec2359c0b5a6545d93b5e70cd1892d6f77934362b5a135c7e55f0014d26967",
+    "moon.mod": "71b5c402f19141ec1a4bd846730d26ff2907bdd4f3f3b2d324b4d17fac4ecd74",
+    "moon.pkg": "0c9c8b5768ee43ba43fead81e79b877ec73f2ab9742f23fc18d5c816775b3272",
+    "replay.mbt": "2a7340c1727f584bc10c60c18819c6b579d17a8619d84e44e24d69dd11dfd1b0",
+    "scripts/acceptance.py": "8bfe633d69d4adba09b47b563db998531a8ce3972d0e15255d6948d5809932a8",
+    "scripts/bundle_observed.py": "2374129314e1ea29d27e93592faf0feaa9fb919c1bdc94bf7bcd5baef9724591",
+    "scripts/package_release.py": "8519f695dc45f5d1990993597370f5a8dcc0473c43321cc005e5aaa6c594494b",
+    "scripts/release_ros_case.py": "9885f49d7a915da4713d9a9893d255a27ea56621cf3c6fcc974218f9e3a47cff",
+    "scripts/ros_acceptance.py": "a259cef88c33370b73e70d42234caf1c3020affbede253267169f5915fda1d9a",
+    "scripts/ros_capture.py": "8a667f3bb8d2fa246547c5be3b511f11c94d52468fedb8629671e70fe9226100",
+    "suggest.mbt": "1168b0816a29fefbbaef88f5548081c14ae4ab1b355e71bc6c065de99ad07135",
+    "verify.mbt": "bbc50a5e096f7340e4df06798c9881e82702c0a75f0c240ff0421b51f35aae97",
+    "version.mbt": "fff13d3156fe79c271ca51d3d0ecc85b902721330ad5d7d8e2310ca08f0c511f"
+  },
+  "local_checks": [
+    "moon check --target js --deny-warn",
+    "MoonBit JS release build",
+    "offline acceptance",
+    "clean ZIP consumer"
+  ],
+  "live_validation": {
+    "file": "evidence/four-unit-release.json",
+    "sha256": "5da9159d8f8ed6b74ed0162908c88be2097ec46f6962361438f873b564c38e2b",
+    "map_publisher": "Nav2 map_server",
+    "oracle_cases": 16
+  },
+  "archive": {
+    "file": "qos-preflight-0.0.6.zip",
+    "sha256": "6822f4d610b931f740da019c032945ee18835fa719afc9072b665918c89bc263",
+    "entries": 54
+  }
+}

@@ -1,6 +1,6 @@
 # ROS 2 滚动升级 QoS 预检
 
-`v0.0.5` 用 MoonBit 把两份端点快照按给定部署顺序合成每个稳定中间态。它报告首个新增冲突、具体主题、端点版本、offer/request 和策略。计划可以声明某个订阅者必须保留一个匹配发布源；报告会分别指出坏连接和订阅者失去全部可用来源。
+`v0.0.6` 用 MoonBit 把两份端点快照按给定部署顺序合成每个稳定中间态。它报告首个新增冲突、具体主题、端点版本、offer/request 和策略。计划可以声明某个订阅者必须保留一个匹配发布源；报告会分别指出坏连接和订阅者失去全部可用来源。
 
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
@@ -15,7 +15,7 @@ node dist/qos-preflight.js check --old examples/old.json --new examples/new.json
 
 两份示例快照是合成输入。全旧都用 BEST_EFFORT，全新都用 RELIABLE。先升订阅者时，S1 是 BEST_EFFORT→RELIABLE，定位到 `/demo/scan` 的 reliability，退出 1；先升发布者时，RELIABLE→BEST_EFFORT 在检查范围内可用，最终退出 0。交换顺序无需更改任一份快照。
 
-加 `--json` 可输出 `ros2-qos-report/v1`。输出到标准输出，输入错误写标准错误，便于接入 CI。
+加 `--json` 可输出 `ros2-qos-report/v1`，其中 `input_sha256` 记录实际读取的每份输入原始字节。输出到标准输出，输入错误写标准错误，便于接入 CI。
 
 对同一组事实和订阅要求评审两份计划：
 
@@ -75,6 +75,8 @@ python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --confi
 ## 构建与验证
 
 每个本地版本都有 ZIP、SHA-256 和独立解压验收。从 `v0.0.1` 开始记录到 [版本记录](CHANGELOG.md)。原始第一版的 Jazzy / Fast DDS 收发和官方判定对照见 [历史验证](evidence/README.md)。
+
+当前版本的真实采集、错误顺序和推荐顺序都可直接用已留存的输入离线复验，见 [四节点案例](docs/four-unit-case.md) 和 [各版本验收记录](evidence/iterations.md)。
 
 2026-12-02 对照官方 Windows `latest` 清单及本机二进制散列，使用 `moonc v1.0.0-rc1+3c0520448`。这是官方 1.0 候选版。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
 
