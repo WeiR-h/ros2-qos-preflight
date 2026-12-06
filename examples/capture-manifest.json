@@ -1,0 +1,29 @@
+{
+  "schema": "ros2-qos-capture/v1",
+  "units": [
+    {
+      "id": "camera",
+      "endpoints": [
+        {
+          "id": "output",
+          "node": "/qos_preflight_camera",
+          "direction": "publisher",
+          "topic": "/qos_preflight/scan",
+          "message_type": "std_msgs/msg/String"
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "endpoints": [
+        {
+          "id": "input",
+          "node": "/qos_preflight_consumer",
+          "direction": "subscription",
+          "topic": "/qos_preflight/scan",
+          "message_type": "std_msgs/msg/String"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "schema": "ros2-qos-offline-acceptance/v1",
+  "status": "pass",
+  "oracle": "explicit independent expectations; no live ROS in this suite",
+  "explicit_profile_pairs": 16,
+  "bad_order": {
+    "schema": "ros2-qos-report/v1",
+    "status": "fail",
+    "exit_code": 1,
+    "scope": "stable states; same Jazzy/Fast DDS environment; reliability and durability only",
+    "environment": {
+      "distro": "jazzy",
+      "rmw": "rmw_fastrtps_cpp",
+      "domain_id": 84,
+      "config_id": "qos-preflight/example-v1"
+    },
+    "old_source": "synthetic-old",
+    "new_source": "synthetic-new",
+    "first_failure": 1,
+    "first_new_failure": 1,
+    "first_qos_mismatch": 1,
+    "first_required_loss": 1,
+    "first_unknown": null,
+    "steps": [
+      {
+        "index": 0,
+        "upgraded_unit": null,
+        "active_versions": {
+          "camera": "old",
+          "consumer": "old"
+        },
+        "checked_pairs": 1,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "consumer",
+            "endpoint": "input",
+            "publisher_unit": null,
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "upgraded_unit": "consumer",
+        "active_versions": {
+          "camera": "old",
+          "consumer": "new"
+        },
+        "checked_pairs": 1,
+        "complete": true,
+        "issues": [
+          {
+            "severity": "failure",
+            "code": "qos_incompatible",
+            "topic": "/demo/scan",
+            "subscription": {
+              "unit": "consumer",
+              "version": "new",
+              "source": "synthetic-new",
+              "endpoint": "input",
+              "node": "/consumer",
+              "topic": "/demo/scan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "gid": null
+            },
+            "publisher": {
+              "unit": "camera",
+              "version": "old",
+              "source": "synthetic-old",
+              "endpoint": "output",
+              "node": "/camera",
+              "topic": "/demo/scan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "gid": null
+            },
+            "policy": "reliability",
+            "offered": "BEST_EFFORT",
+            "requested": "RELIABLE",
+            "requirement": null,
+            "detail": "Publisher offer is weaker than the subscription request."
+          },
+          {
+            "severity": "failure",
+            "code": "required_unavailable",
+            "topic": "/demo/scan",
+            "subscription": {
+              "unit": "consumer",
+              "version": "new",
+              "source": "synthetic-new",
+              "endpoint": "input",
+              "node": "/consumer",
+              "topic": "/demo/scan",
+              "message_type": "std_msgs/msg/String",
+              "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "gid": null
+            },
+            "publisher": null,
+            "policy": null,
+            "offered": null,
+            "requested": null,
+            "requirement": {
+              "unit": "consumer",
+              "endpoint": "input",
+              "publisher_unit": null
+            },
+            "detail": "The required subscription has no matching publisher in scope."
+          }
+        ],
+        "required": [
+          {
+            "unit": "consumer",
+            "endpoint": "input",
+            "publisher_unit": null,
+            "status": "unavailable",
+            "matched_publishers": 0,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 1
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "upgraded_unit": "camera",
+        "active_versions": {
+          "camera": "new",
+          "consumer": "new"
+        },
+        "checked_pairs": 1,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "consumer",
+            "endpoint": "input",
+            "publisher_unit": null,
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      }
+    ]
+  },
+  "good_order": {
+    "schema": "ros2-qos-report/v1",
+    "status": "pass",
+    "exit_code": 0,
+    "scope": "stable states; same Jazzy/Fast DDS environment; reliability and durability only",
+    "environment": {
+      "distro": "jazzy",
+      "rmw": "rmw_fastrtps_cpp",
+      "domain_id": 84,
+      "config_id": "qos-preflight/example-v1"
+    },
+    "old_source": "synthetic-old",
+    "new_source": "synthetic-new",
+    "first_failure": null,
+    "first_new_failure": null,
+    "first_qos_mismatch": null,
+    "first_required_loss": null,
+    "first_unknown": null,
+    "steps": [
+      {
+        "index": 0,
+        "upgraded_unit": null,
+        "active_versions": {
+          "camera": "old",
+          "consumer": "old"
+        },
+        "checked_pairs": 1,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "consumer",
+            "endpoint": "input",
+            "publisher_unit": null,
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "upgraded_unit": "camera",
+        "active_versions": {
+          "camera": "new",
+          "consumer": "old"
+        },
+        "checked_pairs": 1,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "consumer",
+            "endpoint": "input",
+            "publisher_unit": null,
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "upgraded_unit": "consumer",
+        "active_versions": {
+          "camera": "new",
+          "consumer": "new"
+        },
+        "checked_pairs": 1,
+        "complete": true,
+        "issues": [],
+        "required": [
+          {
+            "unit": "consumer",
+            "endpoint": "input",
+            "publisher_unit": null,
+            "status": "matched",
+            "matched_publishers": 1,
+            "unresolved_publishers": 0,
+            "unavailable_publishers": 0
+          }
+        ]
+      }
+    ]
+  }
+}

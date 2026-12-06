@@ -1,0 +1,134 @@
+///|
+#external
+priv type FileRead
+
+///|
+extern "js" fn read_file(path : String) -> FileRead =
+  #| (path) => {
+  #|   const fs = process.getBuiltinModule('node:fs');
+  #|   const limit = 2 * 1024 * 1024;
+  #|   try {
+  #|     const info = fs.statSync(path);
+  #|     if (!info.isFile() || info.size > limit) return {error: "expected a regular file of at most 2 MiB"};
+  #|     const fd = fs.openSync(path, 'r');
+  #|     try {
+  #|       const buffer = Buffer.alloc(info.size + 1);
+  #|       let read = 0;
+  #|       while (read < buffer.length) {
+  #|         const n = fs.readSync(fd, buffer, read, buffer.length - read, null);
+  #|         if (!n) break;
+  #|         read += n;
+  #|       }
+  #|       if (read !== info.size) return {error: "file size changed during read"};
+  #|       return {text: new TextDecoder('utf-8', {fatal: true}).decode(buffer.subarray(0, read))};
+  #|     } finally { fs.closeSync(fd); }
+  #|   } catch (err) {
+  #|     return {error: err.code || err.message};
+  #|   }
+  #| }
+
+///|
+extern "js" fn FileRead::error(self : FileRead) -> String =
+  #| (r) => r.error ?? ""
+
+///|
+extern "js" fn FileRead::text(self : FileRead) -> String =
+  #| (r) => r.text ?? ""
+
+///|
+extern "js" fn finish(code : Int32) -> Unit =
+  #| (code) => { process.exitCode = code; }
+
+///|
+extern "js" fn stderr(message : String) -> Unit =
+  #| (message) => { process.stderr.write(message + "\n"); }
+
+///|
+let help : String = "ros2-qos-preflight " +
+  @preflight.version +
+  "\nUsage: node qos-preflight.js check --old OLD.json --new NEW.json --plan PLAN.json [--json]\nExit: 0 supported checks pass; 1 fail; 2 uncertain; 64 invalid input."
+
+///|
+suberror CliError {
+  CliError(String)
+}
+
+///|
+impl Show for CliError with fn output(self, logger) {
+  let CliError(message) = self
+  logger.write_string(message)
+}
+
+///|
+fn input(path : String) -> String raise CliError {
+  let file = read_file(path)
+  let error = file.error()
+  if error != "" {
+    raise CliError("cannot read " + path + ": " + error)
+  }
+  file.text()
+}
+
+///|
+fn run(args : ArrayView[String]) -> Int32 raise {
+  if args.length() == 1 && (args[0] == "--help" || args[0] == "-h") {
+    println(help)
+    return 0
+  }
+  if args.length() == 1 && args[0] == "--version" {
+    println("ros2-qos-preflight " + @preflight.version)
+    return 0
+  }
+  if args.is_empty() || args[0] != "check" {
+    raise CliError("expected the check command (see --help)")
+  }
+  let paths : Map[String, String] = Map([])
+  let mut json = false
+  let mut i = 1
+  while i < args.length() {
+    let arg = args[i]
+    if arg == "--json" && !json {
+      json = true
+      i += 1
+    } else if arg == "--old" || arg == "--new" || arg == "--plan" {
+      if paths.contains(arg) ||
+        i + 1 >= args.length() ||
+        args[i + 1].has_prefix("--") {
+        raise CliError("missing or duplicate argument for " + arg)
+      }
+      paths[arg] = args[i + 1]
+      i += 2
+    } else {
+      raise CliError("unexpected or duplicate argument " + arg)
+    }
+  }
+  if paths.length() != 3 {
+    raise CliError("check requires --old, --new and --plan")
+  }
+  let report = @preflight.analyze(
+    input(paths["--old"]),
+    input(paths["--new"]),
+    input(paths["--plan"]),
+  )
+  if json {
+    println(report.data.stringify(indent=2))
+  } else {
+    println(report.summary)
+  }
+  report.code
+}
+
+///|
+fn main {
+  let code = run(@env.args()[2:]) catch {
+    @preflight.Invalid(message) | CliError(message) => {
+      stderr("ros2-qos-preflight: " + message)
+      64
+    }
+    error => {
+      stderr("ros2-qos-preflight: " + error.to_string())
+      64
+    }
+  }
+  finish(code)
+}

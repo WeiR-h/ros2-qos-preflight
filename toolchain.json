@@ -1,0 +1,9 @@
+{
+  "channel": "latest",
+  "checked_at": "2026-12-02",
+  "moonc": "1.0.0-rc1+3c0520448",
+  "moon": "0.1.20261126",
+  "windows_moonc_sha256": "7fb4db914864d3128110e2b411b3eadeaf698ec7307f3e391aaeeafc789c1586",
+  "checksum_url": "https://cli.moonbitlang.cn/binaries/latest/moonbit-windows-x86_64.sha256",
+  "release_notes": "https://www.moonbitlang.com/blog/moonbit-1-0-rc"
+}

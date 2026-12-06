@@ -1,0 +1,43 @@
+{
+  "schema": "ros2-qos-snapshot/v1",
+  "source": "synthetic-old",
+  "complete": true,
+  "environment": {
+    "distro": "jazzy",
+    "rmw": "rmw_fastrtps_cpp",
+    "domain_id": 84,
+    "config_id": "qos-preflight/example-v1"
+  },
+  "units": [
+    {
+      "id": "camera",
+      "endpoints": [
+        {
+          "id": "output",
+          "node": "/camera",
+          "direction": "publisher",
+          "topic": "/demo/scan",
+          "message_type": "std_msgs/msg/String",
+          "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "endpoints": [
+        {
+          "id": "input",
+          "node": "/consumer",
+          "direction": "subscription",
+          "topic": "/demo/scan",
+          "message_type": "std_msgs/msg/String",
+          "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    }
+  ]
+}

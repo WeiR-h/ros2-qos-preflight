@@ -1,0 +1,156 @@
+"""Black-box checks for the compiled offline CLI; no ROS installation required."""
+import argparse
+import copy
+import itertools
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def example(name):
+    return json.loads((ROOT / "examples" / (name + ".json")).read_text(encoding="utf-8"))
+
+def run_cli(cli, directory, before, after, plan, expected, *, text=False):
+    paths = []
+    for name, document in zip(("旧 snapshot", "新 snapshot", "升级 plan"), (before, after, plan)):
+        path = directory / (name + ".json")
+        path.write_text(document if isinstance(document, str) else json.dumps(document), encoding="utf-8")
+        paths.append(str(path))
+    old, new, order = paths
+    result = subprocess.run(
+        ["node", str(cli), "check", "--old", old, "--new", new, "--plan", order]
+        + ([] if text else ["--json"]),
+        capture_output=True, encoding="utf-8", timeout=10,
+    )
+    assert result.returncode == expected, result
+    if expected == 64:
+        assert result.stderr and not result.stdout, result
+        return result.stderr
+    if text:
+        return result.stdout
+    report = json.loads(result.stdout)
+    assert report["exit_code"] == expected and not result.stderr, result
+    assert report["schema"] == "ros2-qos-report/v1"
+    return report
+
+def endpoint(snapshot, unit):
+    return snapshot["units"][unit]["endpoints"][0]
+
+def run_suite(cli, work):
+    old, new = example("old"), example("new")
+    bad, good = example("consumer-first"), example("camera-first")
+    bad_result = run_cli(cli, work, old, new, bad, 1)
+    assert bad_result["first_failure"] == bad_result["first_new_failure"] == 1
+    assert bad_result["first_qos_mismatch"] == bad_result["first_required_loss"] == 1
+    stages = bad_result["steps"]
+    assert [stage["active_versions"] for stage in stages] == [
+        {"camera": "old", "consumer": "old"},
+        {"camera": "old", "consumer": "new"},
+        {"camera": "new", "consumer": "new"},
+    ]
+    assert [s["required"][0]["status"] for s in stages] == ["matched", "unavailable", "matched"]
+    conflict = stages[1]["issues"][0]
+    assert [conflict[x] for x in ("topic", "policy", "offered", "requested")] == [
+        "/demo/scan", "reliability", "BEST_EFFORT", "RELIABLE",
+    ]
+    assert (conflict["publisher"]["version"], conflict["subscription"]["version"]) == ("old", "new")
+    assert run_cli(cli, work, old, new, bad, 1) == bad_result
+    assert "First new failure: S1" in run_cli(cli, work, old, new, bad, 1, text=True)
+    good_result = run_cli(cli, work, old, new, good, 0)
+    assert not any(good_result[key] is not None for key in ("first_failure", "first_new_failure", "first_unknown"))
+
+    # Independent expected RxO cases for all four explicit profiles on each side.
+    profiles = [("BEST_EFFORT", "VOLATILE"), ("RELIABLE", "VOLATILE"),
+                ("BEST_EFFORT", "TRANSIENT_LOCAL"), ("RELIABLE", "TRANSIENT_LOCAL")]
+    for offered, requested in itertools.product(profiles, repeat=2):
+        case = copy.deepcopy(old)
+        endpoint(case, 0).update(zip(("reliability", "durability"), offered))
+        endpoint(case, 1).update(zip(("reliability", "durability"), requested))
+        expected = []
+        if offered[0] == "BEST_EFFORT" and requested[0] == "RELIABLE":
+            expected.append("reliability")
+        if offered[1] == "VOLATILE" and requested[1] == "TRANSIENT_LOCAL":
+            expected.append("durability")
+        result = run_cli(cli, work, case, case, bad, 1 if expected else 0)
+        assert [i["policy"] for i in result["steps"][0]["issues"] if i["code"] == "qos_incompatible"] == expected
+        assert result["first_new_failure"] is None
+
+    # An already-broken baseline must not conceal a different new failure.
+    previous = copy.deepcopy(old)
+    endpoint(previous, 1)["durability"] = "TRANSIENT_LOCAL"
+    baseline = run_cli(cli, work, previous, new, good, 1)
+    assert baseline["first_failure"] == 0 and baseline["first_new_failure"] is None
+    baseline_then_new = run_cli(cli, work, previous, new, bad, 1)
+    assert baseline_then_new["first_failure"] == 0 and baseline_then_new["first_new_failure"] == 1
+    assert baseline_then_new["steps"][0]["issues"][0]["policy"] == "durability"
+    assert baseline_then_new["steps"][1]["issues"][0]["policy"] == "reliability"
+
+    mixed = copy.deepcopy(new)
+    endpoint(mixed, 1)["durability"] = "SYSTEM_DEFAULT"
+    unknown = run_cli(cli, work, old, mixed, good, 2)
+    assert unknown["first_unknown"] == 2 and unknown["first_failure"] is None
+    known_and_unknown = run_cli(cli, work, old, mixed, bad, 1)
+    assert known_and_unknown["first_unknown"] == 1 and known_and_unknown["first_failure"] == 1
+    assert known_and_unknown["steps"][1]["required"][0]["status"] == "unavailable"
+
+    def with_spare(snapshot):
+        value = copy.deepcopy(snapshot)
+        spare = dict(endpoint(value, 0), id="spare", node="/backup", reliability="RELIABLE")
+        value["units"].append({"id": "backup", "endpoints": [spare]})
+        return value
+    with_backup = dict(bad, steps=["consumer", "camera", "backup"])
+    spare_result = run_cli(cli, work, with_spare(old), with_spare(new), with_backup, 1)
+    assert spare_result["first_qos_mismatch"] == 1 and spare_result["first_required_loss"] is None
+    assert spare_result["steps"][1]["required"][0]["matched_publishers"] == 1
+    fixed_source = dict(with_backup, required=[dict(bad["required"][0], publisher_unit="camera")])
+    assert run_cli(cli, work, with_spare(old), with_spare(new), fixed_source, 1)["first_required_loss"] == 1
+
+    absent = copy.deepcopy(new)
+    absent["units"][0]["endpoints"] = []
+    no_source = run_cli(cli, work, old, absent, good, 1)
+    assert no_source["first_required_loss"] == 1
+    partial = run_cli(cli, work, old, dict(absent, complete=False), good, 2)
+    assert partial["steps"][1]["required"][0]["status"] == "unresolved"
+
+    different_type = copy.deepcopy(new)
+    endpoint(different_type, 0)["message_type"] = "std_msgs/msg/Int64"
+    assert run_cli(cli, work, old, different_type, good, 1)["first_qos_mismatch"] is None
+    no_hash = copy.deepcopy(new)
+    endpoint(no_hash, 0).pop("type_hash")
+    assert run_cli(cli, work, old, no_hash, good, 2)["first_unknown"] == 1
+    endpoint(no_hash, 0)["type_hash"] = "RIHS01_" + "0" * 64
+    assert run_cli(cli, work, old, no_hash, good, 2)["first_unknown"] == 1
+    endpoint(no_hash, 0)["type_hash"] = "RIHS01_" + "b" * 64
+    assert run_cli(cli, work, old, no_hash, good, 1)["first_required_loss"] == 1
+
+    assert "duplicate unit" in run_cli(cli, work, old, new, dict(good, steps=["camera", "camera"]), 64)
+    assert "every unit" in run_cli(cli, work, old, new, dict(good, steps=["camera"]), 64)
+    assert "must match" in run_cli(cli, work, old, dict(new, environment=dict(new["environment"], domain_id=85)), good, 64)
+    assert "requires Jazzy" in run_cli(cli, work, old, dict(new, environment=dict(new["environment"], rmw="rmw_zenoh_cpp")), good, 64)
+    assert "duplicate" in run_cli(cli, work, '{"a":1,"a":2}', new, good, 64).lower()
+    oversized = json.dumps(old) + " " * (2 * 1024 * 1024)
+    assert "2 MiB" in run_cli(cli, work, oversized, new, good, 64)
+    missing = subprocess.run(["node", str(cli), "check", "--old", "nonexistent"], capture_output=True)
+    assert missing.returncode == 64 and not missing.stdout and missing.stderr
+
+    evidence = {"schema": "ros2-qos-offline-acceptance/v1", "status": "pass",
+                "oracle": "explicit independent expectations; no live ROS in this suite",
+                "explicit_profile_pairs": 16, "bad_order": bad_result, "good_order": good_result}
+    return evidence
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cli", required=True, type=Path)
+    parser.add_argument("--evidence", type=Path)
+    args = parser.parse_args()
+    with TemporaryDirectory(prefix="qos-preflight-") as directory:
+        evidence = run_suite(args.cli.resolve(), Path(directory))
+    if args.evidence:
+        args.evidence.parent.mkdir(parents=True, exist_ok=True)
+        args.evidence.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("PASS: CLI replay, 16 directional QoS pairs, unknowns, backup routes, invalid input")
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,68 @@
+# ROS 2 滚动升级 QoS 预检
+
+`v0.0.1` 用 MoonBit 把两份端点快照按给定部署顺序合成每个稳定中间态。它报告首个新增冲突、具体主题、端点版本、offer/request 和策略。计划可以声明某个订阅者必须保留一个匹配发布源；报告会分别指出坏连接和订阅者失去全部可用来源。
+
+适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
+
+## 快速复现
+
+在项目目录运行：
+
+```text
+node dist/qos-preflight.js check --old examples/old.json --new examples/new.json --plan examples/consumer-first.json
+node dist/qos-preflight.js check --old examples/old.json --new examples/new.json --plan examples/camera-first.json
+```
+
+两份示例快照是合成输入。全旧都用 BEST_EFFORT，全新都用 RELIABLE。先升订阅者时，S1 是 BEST_EFFORT→RELIABLE，定位到 `/demo/scan` 的 reliability，退出 1；先升发布者时，RELIABLE→BEST_EFFORT 在检查范围内可用，最终退出 0。交换顺序无需更改任一份快照。
+
+加 `--json` 可输出 `ros2-qos-report/v1`。输出到标准输出，输入错误写标准错误，便于接入 CI。
+
+| 退出码 | 含义 |
+|---|---|
+| 0 | 两项策略及声明的订阅需求在可比较的范围内通过 |
+| 1 | 有明确的端点对 QoS 冲突，或已确认缺少必需发布源 |
+| 2 | 无明确硬冲突，但出现待核实的类型哈希、QoS 或图覆盖 |
+| 64 | 读取失败、JSON 或计划无效、环境不符，或输入超出预算 |
+
+## 输入与报告
+
+- 快照 `ros2-qos-snapshot/v1` 提供 `source`、`complete`、`environment` 和 `units`。两版的 distro、RMW、domain_id 和由操作者指定的 config_id 必须一致。请把快照和配置连同报告存档。
+- 每个单元 ID 代表一个可替换的部署实例，端点 ID 在单元内唯一。端点填写节点全名、方向、主题全名和 ROS 消息类型。用独立的部署单元 ID 区分同名实例。GID 只用于追溯观测，不能用来匹配两个版本。增删单元在另一版用空端点数组表达。
+- 提供实际的 `type_hash`、`reliability` 和 `durability`。缺失值或 `null`、`SYSTEM_DEFAULT`、`UNKNOWN`、未识别的 QoS 策略值都会保留并进入待核实，已知硬冲突仍然单独列出。
+- 计划 `ros2-qos-plan/v1` 的 `steps` 包含两版都有的所有单元，各一次。阶段 S0 为全旧，每一步替换指定单元的完整端点集，最后为全新。`required` 可选，以 `unit` 和 `endpoint` 指定必须持续得到供给的订阅者，还可填 `publisher_unit` 要求指定单元提供。没有声明的业务依赖不会由同主题名推断。
+- `first_failure`、`first_qos_mismatch`、`first_required_loss` 和 `first_unknown` 是阶段编号或 `null`。`first_new_failure` 跳过 S0 同一条既有问题；所有阶段仍保留全部诊断。多份备用发布源可以让业务订阅保持 `matched`，但明确的端点对冲突仍让本次检查返回 1。
+- 输入限制为单文件 2 MiB、每份 128 个单元和 512 个端点，以及整份报告 50,000 次同主题端点比较。真实图请先选定业务关键主题。
+
+匹配方向是发布者提供、订阅者请求。RELIABLE 可以供给 BEST_EFFORT，TRANSIENT_LOCAL 可以供给 VOLATILE。后者只表示在该策略上可匹配，不能据此承诺补发历史样本。其它策略、跨 RMW、跨发行版、并发部署交错、重启间隙和实际消息必达都超出此版检查范围。结果仅对输入捕捉到的拓扑成立。[ROS 2 Jazzy QoS 文档](https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst)
+
+## 从运行中的 ROS 2 采集
+
+在已激活 Jazzy 的测试环境里设置相同的 `ROS_DOMAIN_ID` 和 `RMW_IMPLEMENTATION=rmw_fastrtps_cpp`。按 [examples/capture-manifest.json](examples/capture-manifest.json) 填写两个部署各自的端点。旧、新部署各运行一次：
+
+```text
+python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --config-id lab-review-v1 --source old-deployment --out old-observed.json
+python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --config-id lab-review-v1 --source new-deployment --out new-observed.json
+```
+
+采集器通过 rclpy 图 API 对目标主题连续取三次相同样本，记录 GID、QoS 和类型哈希。使用两份实际对应部署的映射清单。重名匹配不唯一时可在当前清单提供显式 GID；GID 变化后重新捕获。目标主题发现未映射端点时默认终止，`--allow-partial` 可以输出 `complete=false` 的证据。稳定样本是发现范围内的观测，仍依赖部署方选择的主题和节点范围。
+
+## 构建与验证
+
+每个本地版本都有 ZIP、SHA-256 和独立解压验收。从 `v0.0.1` 开始记录到 [版本记录](CHANGELOG.md)。原始第一版的 Jazzy / Fast DDS 收发和官方判定对照见 [历史验证](evidence/README.md)。
+
+2026-12-02 对照官方 Windows `latest` 清单及本机二进制散列，使用 `moonc v1.0.0-rc1+3c0520448`。这是官方 1.0 候选版。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
+
+```text
+moonc -v
+moon check --target js --deny-warn
+moon build --target js --release --deny-warn
+python scripts/acceptance.py --cli _build/js/release/build/cmd/qos-preflight/qos-preflight.js
+```
+
+离线验收覆盖 16 种有向组合、两条顺序、已有冲突、未知策略、备用发布者、不同类型、范围不全和输入错误。激活 Jazzy 后可另跑官方 `rclpy.qos_check_compatible` 对照与跨进程 DDS 收发，脚本会保存实采三阶段快照、发送/接收数、计划和报告：
+
+```text
+python3 scripts/ros_acceptance.py --cli dist/qos-preflight.js --out evidence/live/reproduction --repeats 3
+```
+
+`--out` 必须是新目录。默认在独立域 84 的本机发现范围内运行，使用其它隔离域可传 `--domain`。两端真实收发的样例是受控复现，不能据此声称外部机器人项目已采用。

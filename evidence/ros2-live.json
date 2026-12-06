@@ -1,0 +1,345 @@
+{
+  "status": "pass",
+  "distro": "jazzy",
+  "rmw": "rmw_fastrtps_cpp",
+  "domain_id": 84,
+  "oracle_cases": 16,
+  "scenarios": [
+    {
+      "policy": "reliability",
+      "order": [
+        "consumer",
+        "camera"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 0,
+          "upgraded": "consumer"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        }
+      ],
+      "first_required_loss": 1
+    },
+    {
+      "policy": "reliability",
+      "order": [
+        "camera",
+        "consumer"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "consumer"
+        }
+      ],
+      "first_required_loss": null
+    },
+    {
+      "policy": "durability",
+      "order": [
+        "consumer",
+        "camera"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 0,
+          "upgraded": "consumer"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        }
+      ],
+      "first_required_loss": 1
+    },
+    {
+      "policy": "durability",
+      "order": [
+        "camera",
+        "consumer"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 20,
+          "upgraded": "camera"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "consumer"
+        }
+      ],
+      "first_required_loss": null
+    },
+    {
+      "policy": "reliability",
+      "order": [
+        "consumer",
+        "camera"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 0,
+          "upgraded": "consumer"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        }
+      ],
+      "first_required_loss": 1
+    },
+    {
+      "policy": "reliability",
+      "order": [
+        "camera",
+        "consumer"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "consumer"
+        }
+      ],
+      "first_required_loss": null
+    },
+    {
+      "policy": "durability",
+      "order": [
+        "consumer",
+        "camera"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 0,
+          "upgraded": "consumer"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        }
+      ],
+      "first_required_loss": 1
+    },
+    {
+      "policy": "durability",
+      "order": [
+        "camera",
+        "consumer"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "consumer"
+        }
+      ],
+      "first_required_loss": null
+    },
+    {
+      "policy": "reliability",
+      "order": [
+        "consumer",
+        "camera"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 0,
+          "upgraded": "consumer"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        }
+      ],
+      "first_required_loss": 1
+    },
+    {
+      "policy": "reliability",
+      "order": [
+        "camera",
+        "consumer"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "consumer"
+        }
+      ],
+      "first_required_loss": null
+    },
+    {
+      "policy": "durability",
+      "order": [
+        "consumer",
+        "camera"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 0,
+          "upgraded": "consumer"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        }
+      ],
+      "first_required_loss": 1
+    },
+    {
+      "policy": "durability",
+      "order": [
+        "camera",
+        "consumer"
+      ],
+      "observations": [
+        {
+          "step": 0,
+          "sent": 30,
+          "received": 30,
+          "upgraded": null
+        },
+        {
+          "step": 1,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "camera"
+        },
+        {
+          "step": 2,
+          "sent": 30,
+          "received": 30,
+          "upgraded": "consumer"
+        }
+      ],
+      "first_required_loss": null
+    }
+  ]
+}
