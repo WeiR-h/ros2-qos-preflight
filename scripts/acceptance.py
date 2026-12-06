@@ -49,6 +49,53 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
 def endpoint(snapshot, unit):
     return snapshot["units"][unit]["endpoints"][0]
 
+def publisher_redundancy(cli, work, old, new, bad):
+    before, after = copy.deepcopy(old), copy.deepcopy(new)
+    for snapshot in (before, after):
+        camera = endpoint(snapshot, 0)
+        snapshot["units"][0]["endpoints"].append(dict(camera, id="duplicate_writer", gid=None))
+        snapshot["units"].append({"id": "backup", "endpoints": [dict(camera, node="/backup", gid=None)]})
+    required = bad["required"][0]
+    assert "publisher_unit" not in required
+    protected = dict(required, min_publisher_units=2)
+    restart = {"schema": "ros2-qos-plan/v2", "required": [protected], "steps": [
+        {"kind": "stop", "unit": "backup"}, {"kind": "start", "unit": "backup"},
+        {"kind": "replace", "unit": "camera"}, {"kind": "replace", "unit": "consumer"},
+    ]}
+    report = run_cli(cli, work, before, after, restart, 1)
+    assert report["first_required_loss"] == 1
+    stages = [stage["required"][0] for stage in report["steps"]]
+    assert stages[0]["confirmed_publisher_units"] == ["backup", "camera"]
+    assert stages[1]["matched_publishers"] == 2 and stages[1]["confirmed_publisher_units"] == ["camera"]
+    assert stages[1]["status"] == "unavailable" and stages[2]["status"] == "matched"
+    assert run_cli(cli, work, before, after, dict(restart, required=[required]), 0)["first_required_loss"] is None
+
+    uncertain = copy.deepcopy(before)
+    endpoint(uncertain, 2)["reliability"] = "UNKNOWN"
+    alternate = dict(bad, steps=["camera", "backup", "consumer"], required=[protected])
+    unresolved = run_cli(cli, work, uncertain, after, alternate, 2)
+    assert unresolved["steps"][0]["required"][0]["unresolved_publisher_units"] == ["backup"]
+    assert unresolved["first_required_loss"] is None
+    impossible = dict(alternate, required=[dict(protected, min_publisher_units=3)])
+    assert run_cli(cli, work, uncertain, after, impossible, 1)["first_required_loss"] == 0
+    for invalid in (0, 1.5, 129, None):
+        plan = dict(alternate, required=[dict(protected, min_publisher_units=invalid)])
+        assert "min_publisher_units" in run_cli(cli, work, before, after, plan, 64)
+    constrained = dict(alternate, required=[dict(protected, publisher_unit="camera")])
+    assert "publisher_unit" in run_cli(cli, work, before, after, constrained, 64)
+    changed_minimum = dict(alternate, required=[required])
+    assert "publisher constraints" in run_cli(cli, work, before, after, alternate, 64,
+        operation="compare", extra={"--against": changed_minimum})
+    original = dict(alternate, steps=["consumer", "camera", "backup"])
+    suggestion = run_cli(cli, work, before, after, original, 0, operation="suggest")
+    planned = suggestion["recommended_plan"]
+    assert planned["required"][0]["min_publisher_units"] == 2
+    assert planned["steps"][-1] == "consumer"
+    assert run_cli(cli, work, before, after, planned, 0)["first_required_loss"] is None
+    return {"backup_restart_first_loss": report["first_required_loss"],
+            "confirmed_units_by_stage": [stage["confirmed_publisher_units"] for stage in stages],
+            "reordered_units": planned["steps"]}
+
 def run_suite(cli, work):
     old, new = example("old"), example("new")
     bad, good = example("consumer-first"), example("camera-first")
@@ -272,7 +319,8 @@ def run_suite(cli, work):
                 "explicit_profile_pairs": 16, "bad_order": bad_result, "good_order": good_result,
                 "explicit_restart": gap, "comparison": a_vs_b,
                 "suggested_order": proposed, "unsatisfiable_order": blocked,
-                "matching_observations": matched, "captured_drift": changed}
+                "matching_observations": matched, "captured_drift": changed,
+                "publisher_redundancy": publisher_redundancy(cli, work, old, new, bad)}
     return evidence
 
 def archived_ros_case(cli):

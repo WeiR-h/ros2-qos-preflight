@@ -51,6 +51,7 @@ priv struct Requirement {
   unit : String
   endpoint : String
   publisher_unit : String?
+  min_publisher_units : Int32
 }
 
 ///|
@@ -316,7 +317,11 @@ fn parse_plan(text : String, path~ : String = "plan") -> Plan raise InputError {
       for i, value in raw {
         let location = "\{path}.required[\{i}]"
         let req = object(value, location)
-        keys_allowed(req, ["unit", "endpoint", "publisher_unit"], location)
+        keys_allowed(
+          req,
+          ["unit", "endpoint", "publisher_unit", "min_publisher_units"],
+          location,
+        )
         let unit = required_text(req, "unit", location)
         let endpoint = required_text(req, "endpoint", location)
         let key = (unit, endpoint)
@@ -324,11 +329,24 @@ fn parse_plan(text : String, path~ : String = "plan") -> Plan raise InputError {
           fail(location, "duplicate required subscription")
         }
         seen[key] = true
-        required.push({
-          unit,
-          endpoint,
-          publisher_unit: optional_text(req, "publisher_unit", location),
-        })
+        let publisher_unit = optional_text(req, "publisher_unit", location)
+        let min_publisher_units = match req.get("min_publisher_units") {
+          None => 1
+          Some(Number(n, ..)) if n >= 1.0 &&
+            n <= 128.0 &&
+            n == n.to_int().to_double() => n.to_int()
+          _ =>
+            fail(
+              location + ".min_publisher_units",
+              "expected an integer between 1 and 128",
+            )
+        }
+        if publisher_unit is Some(_) && min_publisher_units > 1 {
+          fail(
+            location, "a specific publisher_unit permits only one publishing unit",
+          )
+        }
+        required.push({ unit, endpoint, publisher_unit, min_publisher_units, })
       }
     }
   }

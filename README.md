@@ -1,12 +1,14 @@
 # ROS 2 滚动升级 QoS 预检
 
-`v0.0.6` 用 MoonBit 把两份端点快照按给定部署顺序合成每个稳定中间态。它报告首个新增冲突、具体主题、端点版本、offer/request 和策略。计划可以声明某个订阅者必须保留一个匹配发布源；报告会分别指出坏连接和订阅者失去全部可用来源。
+用 MoonBit 把两个版本的 ROS 2 端点快照按部署顺序合成稳定中间态。工具能指出哪个步骤引入 QoS 冲突或失去所需数量的独立发布单元，并搜索通过检查的替代顺序。
+
+[下载独立运行包](https://github.com/WeiR-h/ros2-qos-preflight/releases) · [Mooncakes 包文档](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md)
 
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
 ## 快速复现
 
-在项目目录运行：
+下载 GitHub Release 的 ZIP，解压后在解压目录运行以下命令。
 
 ```text
 node dist/qos-preflight.js check --old examples/old.json --new examples/new.json --plan examples/consumer-first.json
@@ -55,6 +57,7 @@ node dist/qos-preflight.js verify --old examples/old.json --new examples/new.jso
 - 每个单元 ID 代表一个可替换的部署实例，端点 ID 在单元内唯一。端点填写节点全名、方向、主题全名和 ROS 消息类型。用独立的部署单元 ID 区分同名实例。GID 只用于追溯观测，不能用来匹配两个版本。增删单元在另一版用空端点数组表达。
 - 提供实际的 `type_hash`、`reliability` 和 `durability`。缺失值或 `null`、`SYSTEM_DEFAULT`、`UNKNOWN`、未识别的 QoS 策略值都会保留并进入待核实，已知硬冲突仍然单独列出。
 - 计划 `ros2-qos-plan/v1` 的 `steps` 包含两版都有的所有单元，各一次。阶段 S0 为全旧，每一步替换指定单元的完整端点集，最后为全新。`required` 可选，以 `unit` 和 `endpoint` 指定必须持续得到供给的订阅者，还可填 `publisher_unit` 要求指定单元提供。没有声明的业务依赖不会由同主题名推断。
+- 每条 `required` 可设置 `min_publisher_units`（默认 1）。设为 2 时，必须有两个不同部署单元能向该订阅供给。报告给出 `confirmed_publisher_units` 和 `unresolved_publisher_units`；同一单元的多个端点只算一个单元。未知策略可能补足门槛时返回待核实。指定 `publisher_unit` 时门槛只能为 1。
 - 计划 `ros2-qos-plan/v2` 使用形如 `{"kind":"stop","unit":"camera"}` 的动作。允许直接 `replace`，或先 `stop` 进入 `offline`、再 `start` 新版。每个单元最终必须到达新版。见 [显式停机示例](examples/restart-camera.json)。每步的 `introduced` 和 `resolved` 相对上一状态，S0 的这两个列表为空。
 - `first_failure`、`first_qos_mismatch`、`first_required_loss` 和 `first_unknown` 是阶段编号或 `null`。`first_new_failure` 跳过 S0 同一条既有问题；所有阶段仍保留全部诊断。多份备用发布源可以让业务订阅保持 `matched`，但明确的端点对冲突仍让本次检查返回 1。
 - 输入限制为单文件 2 MiB、每份 128 个单元和 512 个端点、v2 计划最多 256 步，以及整份报告 50,000 次同主题端点比较。真实图请先选定业务关键主题。
@@ -78,7 +81,7 @@ python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --confi
 
 当前版本的真实采集、错误顺序和推荐顺序都可直接用已留存的输入离线复验，见 [四节点案例](docs/four-unit-case.md) 和 [各版本验收记录](evidence/iterations.md)。
 
-2026-12-02 对照官方 Windows `latest` 清单及本机二进制散列，使用 `moonc v1.0.0-rc1+3c0520448`。这是官方 1.0 候选版。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
+2026-12-06 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc1+3c0520448`。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
 
 ```text
 moonc -v
@@ -86,6 +89,8 @@ moon check --target js --deny-warn
 moon build --target js --release --deny-warn
 python scripts/acceptance.py --cli _build/js/release/build/cmd/qos-preflight/qos-preflight.js
 ```
+
+本项目源代码以 [Apache-2.0](LICENSE) 开源，随独立运行包分发的 MoonBit 核心库见 [第三方说明](THIRD_PARTY.md)。
 
 离线验收覆盖 16 种有向组合、两条顺序、已有冲突、未知策略、备用发布者、不同类型、范围不全和输入错误。激活 Jazzy 后可另跑官方 `rclpy.qos_check_compatible` 对照与跨进程 DDS 收发，脚本会保存实采三阶段快照、发送/接收数、计划和报告：
 

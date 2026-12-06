@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "WeiR-h/ros2-qos-preflight"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn analyze(String, String, String) -> Report raise InputError
+
+pub fn compare(String, String, String, String) -> Report raise InputError
+
+pub fn suggest(String, String, String) -> Report raise InputError
+
+pub fn verify(String, String, String, String) -> Report raise InputError
+
+pub let version : String
+
+// Errors
+pub suberror InputError {
+  Invalid(String)
+}
+pub fn InputError::message(Self) -> String
+pub impl Show for InputError
+
+// Types and methods
+pub struct Report {
+  code : Int32
+  data : @json.Json
+  summary : String
+}
+
+// Type aliases
+
+// Traits

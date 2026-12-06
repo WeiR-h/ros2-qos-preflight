@@ -42,7 +42,7 @@ def tool_env(home):
     return env, moon, moonc
 
 def sources():
-    fixed = ("README.md", "CHANGELOG.md", "THIRD_PARTY.md", "toolchain.json",
+    fixed = ("README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY.md", "toolchain.json",
              "moon.mod", "moon.pkg", "evidence/README.md")
     globs = ("*.mbt", "cmd/**/*.mbt", "cmd/**/moon.pkg", "examples/**/*.json",
              "scripts/*.py", "licenses/*.txt", "evidence/*.json", "evidence/*.md", "docs/*.md")

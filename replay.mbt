@@ -222,25 +222,46 @@ fn required_route(
   let mut matched = 0
   let mut unresolved = 0
   let mut unavailable = 0
+  let confirmed_units : Map[String, Bool] = Map([])
+  let unresolved_units : Map[String, Bool] = Map([])
   for route in routes.get((req.unit, req.endpoint)).unwrap_or([]) {
     let (unit, status) = route
     if req.publisher_unit is Some(expected) && unit != expected {
       continue
     }
     match status {
-      "matched" => matched += 1
-      "unresolved" => unresolved += 1
+      "matched" => {
+        matched += 1
+        confirmed_units[unit] = true
+      }
+      "unresolved" => {
+        unresolved += 1
+        unresolved_units[unit] = true
+      }
       _ => unavailable += 1
     }
   }
-  let status = if matched > 0 {
+  let confirmed = []
+  for unit, _ in confirmed_units {
+    confirmed.push(unit)
+  }
+  confirmed.sort()
+  let uncertain = []
+  for unit, _ in unresolved_units {
+    if !confirmed_units.contains(unit) {
+      uncertain.push(unit)
+    }
+  }
+  uncertain.sort()
+  let minimum = req.min_publisher_units
+  let status = if confirmed.length() >= minimum {
     "matched"
-  } else if !complete || unresolved > 0 {
+  } else if !complete || confirmed.length() + uncertain.length() >= minimum {
     issues.push(
       issue(
         "unknown",
         "required_unresolved",
-        "No confirmed matching publisher; available evidence is incomplete.",
+        "Confirmed publishing units do not meet the minimum; unresolved evidence could change the result.",
         subscription?=sub,
         requirement=req,
       ),
@@ -249,8 +270,10 @@ fn required_route(
   } else {
     let detail = if sub is None {
       "The required subscription is absent."
-    } else {
+    } else if minimum == 1 {
       "The required subscription has no matching publisher in scope."
+    } else {
+      "The required subscription has \{confirmed.length()} confirmed publishing units; the maximum possible from this snapshot is \{confirmed.length() + uncertain.length()}, below the required \{minimum}."
     }
     issues.push(
       issue(
@@ -271,6 +294,9 @@ fn required_route(
     "matched_publishers": @json.to_json(matched),
     "unresolved_publishers": @json.to_json(unresolved),
     "unavailable_publishers": @json.to_json(unavailable),
+    "min_publisher_units": @json.to_json(minimum),
+    "confirmed_publisher_units": @json.to_json(confirmed),
+    "unresolved_publisher_units": @json.to_json(uncertain),
   })
 }
 
@@ -382,11 +408,15 @@ fn endpoint_json(value : ActiveEndpoint) -> Json {
 
 ///|
 fn requirement_json(value : Requirement) -> Json {
-  Json::object({
+  let fields = {
     "unit": @json.to_json(value.unit),
     "endpoint": @json.to_json(value.endpoint),
     "publisher_unit": nullable(value.publisher_unit),
-  })
+  }
+  if value.min_publisher_units != 1 {
+    fields["min_publisher_units"] = @json.to_json(value.min_publisher_units)
+  }
+  Json::object(fields)
 }
 
 ///|
