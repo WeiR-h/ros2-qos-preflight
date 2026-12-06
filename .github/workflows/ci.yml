@@ -1,0 +1,64 @@
+name: Verify ROS 2 QoS preflight
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Check, build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Install official MoonBit toolchain on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/install-moonbit.sh"
+          bash "$RUNNER_TEMP/install-moonbit.sh" latest
+          printf '%s\n' "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Install official MoonBit toolchain on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:MOONBIT_INSTALL_VERSION = 'latest'
+          Invoke-RestMethod https://cli.moonbitlang.com/install/powershell.ps1 -MaximumRetryCount 3 | Invoke-Expression
+          Join-Path $env:USERPROFILE '.moon/bin' | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Verify the compiler against toolchain.json
+        shell: pwsh
+        run: |
+          $pin = Get-Content -LiteralPath toolchain.json -Raw | ConvertFrom-Json
+          $compiler = (Get-Command moonc -ErrorAction Stop).Source
+          $expected = if ($IsWindows) { $pin.windows_moonc_sha256 } else { $pin.linux_moonc_sha256 }
+          $actual = (Get-FileHash -LiteralPath $compiler -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Unexpected moonc checksum: $actual" }
+          moon version --all
+      - name: Check MoonBit source
+        run: moon check --target js --deny-warn --frozen
+      - name: Build the release CLI
+        run: moon build --target js --release --deny-warn --frozen
+      - name: Test QoS scenarios and replay the archived Nav2 case
+        run: python scripts/acceptance.py --cli _build/js/release/build/cmd/qos-preflight/qos-preflight.js --evidence _build/ci/qos-preflight.json
+      - name: Upload test evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: qos-preflight-${{ runner.os }}-evidence
+          path: _build/ci/qos-preflight.json
+          if-no-files-found: error
