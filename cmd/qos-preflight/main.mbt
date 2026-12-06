@@ -46,7 +46,7 @@ extern "js" fn stderr(message : String) -> Unit =
 ///|
 let help : String = "ros2-qos-preflight " +
   @preflight.version +
-  "\nUsage:\n  node qos-preflight.js check --old OLD.json --new NEW.json --plan PLAN.json [--json]\n  node qos-preflight.js compare --old OLD.json --new NEW.json --plan PLAN.json --against ALTERNATIVE.json [--json]\nExit: 0 supported checks pass; 1 fail; 2 uncertain; 64 invalid input."
+  "\nUsage:\n  node qos-preflight.js check --old OLD.json --new NEW.json --plan PLAN.json [--json]\n  node qos-preflight.js compare --old OLD.json --new NEW.json --plan PLAN.json --against ALTERNATIVE.json [--json]\n  node qos-preflight.js suggest --old OLD.json --new NEW.json --plan PLAN.json [--json]\nExit: 0 supported checks pass; 1 fail; 2 uncertain; 64 invalid input."
 
 ///|
 suberror CliError {
@@ -81,9 +81,9 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   }
   let command = if args.is_empty() { "" } else { args[0] }
   let required = match command {
-    "check" => ["--old", "--new", "--plan"]
+    "check" | "suggest" => ["--old", "--new", "--plan"]
     "compare" => ["--old", "--new", "--plan", "--against"]
-    _ => raise CliError("expected check or compare (see --help)")
+    _ => raise CliError("expected check, compare or suggest (see --help)")
   }
   let paths : Map[String, String] = Map([])
   let mut json = false
@@ -113,10 +113,10 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   let old = input(paths["--old"])
   let new = input(paths["--new"])
   let plan = input(paths["--plan"])
-  let report = if command == "check" {
-    @preflight.analyze(old, new, plan)
-  } else {
-    @preflight.compare(old, new, plan, input(paths["--against"]))
+  let report = match command {
+    "compare" => @preflight.compare(old, new, plan, input(paths["--against"]))
+    "suggest" => @preflight.suggest(old, new, plan)
+    _ => @preflight.analyze(old, new, plan)
   }
   if json {
     println(report.data.stringify(indent=2))

@@ -36,7 +36,8 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
         return result.stdout
     report = json.loads(result.stdout)
     assert report["exit_code"] == expected and not result.stderr, result
-    schemas = {"check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1"}
+    schemas = {"check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1",
+               "suggest": "ros2-qos-suggestion/v1"}
     assert report["schema"] == schemas[operation]
     return report
 
@@ -170,10 +171,50 @@ def run_suite(cli, work):
     )
     assert "missing --against" in run_cli(cli, work, old, new, good, 64, operation="compare")
 
+    proposed = run_cli(cli, work, old, new, bad, 0, operation="suggest")
+    assert proposed["recommended_plan"]["steps"] == ["camera", "consumer"]
+    assert proposed["replayed"]["exit_code"] == 0 and proposed["replayed"]["first_failure"] is None
+    run_cli(cli, work, old, new, proposed["recommended_plan"], 0)
+    assert run_cli(cli, work, old, new, bad, 0, operation="suggest") == proposed
+
+    # Each unit provides one route while tightening the opposite route.
+    # Both endpoints of the rollout are valid, but both first choices fail.
+    def coupled(snapshot):
+        paired = copy.deepcopy(snapshot)
+        return_topic = "/demo/return"
+        paired["units"][0]["endpoints"].append(
+            dict(endpoint(paired, 0), id="return_in", direction="subscription", topic=return_topic))
+        paired["units"][1]["endpoints"].append(
+            dict(endpoint(paired, 1), id="return_out", direction="publisher", topic=return_topic))
+        return paired
+    xo, xn = coupled(old), coupled(new)
+    closed = dict(bad, required=[*bad["required"], {"unit": "camera", "endpoint": "return_in"}])
+    for permutation in itertools.permutations(closed["steps"]):
+        assert run_cli(cli, work, xo, xn, dict(closed, steps=permutation), 1)["first_failure"] == 1
+    blocked = run_cli(cli, work, xo, xn, closed, 1, operation="suggest")
+    assert blocked["status"] == "blocked" and blocked["recommended_plan"] is None
+    assert {row["issue"]["topic"] for row in blocked["examples_of_rejected_states"]} == {"/demo/scan", "/demo/return"}
+    indeterminate = run_cli(cli, work, old, mixed, good, 2, operation="suggest")
+    assert indeterminate["reason"] == "unresolved_qos" and indeterminate["recommended_plan"] is None
+    assert "replace-only" in run_cli(cli, work, old, new, restart, 64, operation="suggest")
+    assert "at least one required" in run_cli(cli, work, old, new, dict(bad, required=[]), 64, operation="suggest")
+    too_many = [{"id": f"spare-{i}", "endpoints": []} for i in range(9)]
+    wide = dict(bad, steps=[*bad["steps"], *(unit["id"] for unit in too_many)])
+    limited = run_cli(cli, work, dict(old, units=[*old["units"], *too_many]),
+                      dict(new, units=[*new["units"], *too_many]), wide, 2, operation="suggest")
+    assert limited["reason"] == "unit_limit" and limited["recommended_plan"] is None
+    crowded = copy.deepcopy(old)
+    for i in range(2):
+        template = endpoint(crowded, i)
+        crowded["units"][i]["endpoints"].extend(dict(template, id=f"{i}-{k}") for k in range(249))
+    budget = run_cli(cli, work, crowded, crowded, bad, 2, operation="suggest")
+    assert budget["reason"] == "pair_budget" and budget["metrics"]["pair_checks"] == 50000
+
     evidence = {"schema": "ros2-qos-offline-acceptance/v1", "status": "pass",
                 "oracle": "explicit independent expectations; no live ROS in this suite",
                 "explicit_profile_pairs": 16, "bad_order": bad_result, "good_order": good_result,
-                "explicit_restart": gap, "comparison": a_vs_b}
+                "explicit_restart": gap, "comparison": a_vs_b,
+                "suggested_order": proposed, "unsatisfiable_order": blocked}
     return evidence
 
 def main():

@@ -265,6 +265,11 @@ fn required_route(
 }
 
 ///|
+priv suberror PairLimit {
+  PairLimit
+}
+
+///|
 fn assess_step(
   old : Snapshot,
   new : Snapshot,
@@ -274,7 +279,7 @@ fn assess_step(
   index : Int32,
   action : Action?,
   pair_budget : Int32,
-) -> Step raise InputError {
+) -> Step raise PairLimit {
   let publishers : Map[String, Array[ActiveEndpoint]] = Map([])
   let subscriptions : Map[(String, String), ActiveEndpoint] = Map([])
   let ordered_subscriptions = []
@@ -322,9 +327,7 @@ fn assess_step(
     let evaluated = []
     for publisher in publishers.get(subscriber.endpoint.topic).unwrap_or([]) {
       if checked_pairs >= pair_budget {
-        fail(
-          "plan", "pair analysis exceeds the 50000-pair report budget; split the scenario",
-        )
+        raise PairLimit
       }
       checked_pairs += 1
       let findings = pair_issues(publisher, subscriber)
@@ -575,7 +578,12 @@ fn replay(
       index,
       action,
       remaining_pairs,
-    )
+    ) catch {
+      PairLimit =>
+        fail(
+          "plan", "pair analysis exceeds the 50000-pair report budget; split the scenario",
+        )
+    }
     remaining_pairs -= step.checked_pairs
     steps.push(step_json(step, previous))
     step_views.push(step)

@@ -1,6 +1,6 @@
 # ROS 2 滚动升级 QoS 预检
 
-`v0.0.3` 用 MoonBit 把两份端点快照按给定部署顺序合成每个稳定中间态。它报告首个新增冲突、具体主题、端点版本、offer/request 和策略。计划可以声明某个订阅者必须保留一个匹配发布源；报告会分别指出坏连接和订阅者失去全部可用来源。
+`v0.0.4` 用 MoonBit 把两份端点快照按给定部署顺序合成每个稳定中间态。它报告首个新增冲突、具体主题、端点版本、offer/request 和策略。计划可以声明某个订阅者必须保留一个匹配发布源；报告会分别指出坏连接和订阅者失去全部可用来源。
 
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
@@ -24,6 +24,14 @@ node dist/qos-preflight.js compare --old examples/old.json --new examples/new.js
 ```
 
 `compare` 保留两份报告，标记首个影响有差异的阶段。如果仅一份计划通过，`preferred` 指向它。只要任一份存在明确失败，比较命令仍返回 1；实际门禁应用 `check` 验收最终选定的计划。两个计划必须声明相同的必需订阅及发布源约束。
+
+当原顺序失败，可对同一范围搜索替代：
+
+```text
+node dist/qos-preflight.js suggest --old examples/old.json --new examples/new.json --plan examples/consumer-first.json --json
+```
+
+`suggest` 只重排逐个 `replace`，要求至少一条 `required` 订阅约束，最多 10 个单元、50,000 次端点对比较。同一个旧新组合只评估一次。退出 0 提供可写回计划文件的 `recommended_plan` 和回放，退出 1 说明所有逐个替换顺序都遇到明确失败，退出 2 表示证据或预算不足。遇到 `stop/start` 请使用 `check` 或 `compare`。同样能通过的顺序按原计划的单元顺序优先探索。
 
 | 退出码 | 含义 |
 |---|---|

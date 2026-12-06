@@ -1,0 +1,34 @@
+{
+  "version": "v0.0.4",
+  "compiler": "v1.0.0-rc1+3c0520448 (2026-11-26)",
+  "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+  "node": "v24.13.0",
+  "cli_sha256": "2393d19d0719e2e34ec6fc1e1a8c4246eb115ee9abd96bb9ab5d27ad3509e7c9",
+  "source_sha256": {
+    "cmd/qos-preflight/main.mbt": "9a024419b78e39ae1a24f806ff9b5fd1e8e691b8cd0c1ede84e6151809cd2f3b",
+    "cmd/qos-preflight/moon.pkg": "fb6daca15643cd54bdfa3dcdaf3725e7d9b7ef5274f7df567a22bc6471bec0f4",
+    "compare.mbt": "2a046e3661bccad17d44c084c16bf9e667469eebfcf3f2f5f7d9a5c47bccaac0",
+    "deployment.mbt": "732b8b2adf44bf6b0db41867e5db20441f443e6b3cae7dc862495104dd54c111",
+    "input.mbt": "4ea68b00eb15da657766c93f6e74ba91c391ab2cdd9996af7a3faea66bec55c7",
+    "moon.mod": "ab8d92588a149c2c96e076f4ebfc21737b68bc007b014e310ad48c75e055619c",
+    "moon.pkg": "0c9c8b5768ee43ba43fead81e79b877ec73f2ab9742f23fc18d5c816775b3272",
+    "replay.mbt": "10154d2d6d701bfe2ab889d2cc18cc2c11cba2d4336c7787bb1751883b6e1be6",
+    "scripts/acceptance.py": "fad12b3f173e1a780c6dca3487b88663b4cbbe588c2e3cbccddfaab2e13c284d",
+    "scripts/package_release.py": "3930bc6407f278ed469e88b3292091dcd1f065aeb201ea6ac0aa976ba20f4760",
+    "scripts/ros_acceptance.py": "a259cef88c33370b73e70d42234caf1c3020affbede253267169f5915fda1d9a",
+    "scripts/ros_capture.py": "8a667f3bb8d2fa246547c5be3b511f11c94d52468fedb8629671e70fe9226100",
+    "suggest.mbt": "1168b0816a29fefbbaef88f5548081c14ae4ab1b355e71bc6c065de99ad07135",
+    "version.mbt": "ad62d3c893acf46d6902e1e4d1884bf1189e161815cb4c03bf5aa07bbbf9c61a"
+  },
+  "local_checks": [
+    "moon check --target js --deny-warn",
+    "MoonBit JS release build",
+    "offline acceptance",
+    "clean ZIP consumer"
+  ],
+  "archive": {
+    "file": "qos-preflight-0.0.4.zip",
+    "sha256": "03b13af51ac292f0e45706878994f989760ce449f83eb4528639e25ff01770fe",
+    "entries": 36
+  }
+}
