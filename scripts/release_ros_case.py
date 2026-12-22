@@ -289,6 +289,11 @@ def run(node, cli, work, strategy):
                         "domain": node.context.get_domain_id()},
         "new_map_publisher": "Nav2 map_server" if publisher else "rclpy probe",
         "nav2_version": publisher.version if publisher else None,
+        "package_versions": {p: subprocess.run(
+            ["dpkg-query", "-W", "-f=${Version}", p], capture_output=True, text=True).stdout.strip() or "unreported"
+            for p in ("ros-jazzy-rclpy", "ros-jazzy-rmw-fastrtps-cpp")}
+            if Path("/usr/bin/dpkg-query").is_file() else {},
+        "node_version": subprocess.check_output(["node", "--version"], text=True).strip(),
         "units": list(UNITS), "oracle_cases": len(control),
         "original": {"order": BAD_ORDER, "first_failure": bad["first_failure"], "stages": bad_samples},
         "recommended": {"order": chosen["steps"], "first_failure": good["first_failure"], "stages": good_samples},

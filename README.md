@@ -22,6 +22,10 @@ if report.first_impact() is Some(impact) {
 
 在安装 MoonBit 和 Node.js 的环境中运行 `python scripts/consumer.py`。脚本创建空白工程，安装当前版本的公开包，执行[独立调用示例](examples/consumer/review.mbt.in)。加入 `--local` 可完全离线使用本地源码。`Report::verdict` 给出整体结论，`first_affected_step` 优先返回已确认失败的阶段，只有不确定项时返回首个不确定阶段。`first_required_loss` 单独标出必需订阅首次低于门槛的阶段。输入错误由 `InputError` 返回。
 
+### 三分钟复验
+
+解压 GitHub 发行包，在根目录运行 `python scripts/demo.py`（Python 3.10+ 和 Node.js 22.13+，无需 ROS 2）。脚本先回放 24 种升级顺序，再核对备机停用与实际错序，最后把 [v0.0.12 的 Nav2 收发记录](evidence/nav2-v0.0.12.json) 与逐阶段预检结果对照。详见[实测与复现方法](docs/nav2-v0.0.12.md)。
+
 ## 快速复现
 
 下载 GitHub Release 的 ZIP，解压后在解压目录运行以下命令。

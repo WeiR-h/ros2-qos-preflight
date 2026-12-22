@@ -1,0 +1,241 @@
+[
+  {
+    "offered": [
+      "BEST_EFFORT",
+      "VOLATILE"
+    ],
+    "requested": [
+      "BEST_EFFORT",
+      "VOLATILE"
+    ],
+    "rclpy": "OK",
+    "reason": "",
+    "cli_exit": 0,
+    "policies": []
+  },
+  {
+    "offered": [
+      "BEST_EFFORT",
+      "VOLATILE"
+    ],
+    "requested": [
+      "BEST_EFFORT",
+      "TRANSIENT_LOCAL"
+    ],
+    "rclpy": "ERROR",
+    "reason": "ERROR: Volatile publisher and transient local subscription;",
+    "cli_exit": 1,
+    "policies": [
+      "durability"
+    ]
+  },
+  {
+    "offered": [
+      "BEST_EFFORT",
+      "VOLATILE"
+    ],
+    "requested": [
+      "RELIABLE",
+      "VOLATILE"
+    ],
+    "rclpy": "ERROR",
+    "reason": "ERROR: Best effort publisher and reliable subscription;",
+    "cli_exit": 1,
+    "policies": [
+      "reliability"
+    ]
+  },
+  {
+    "offered": [
+      "BEST_EFFORT",
+      "VOLATILE"
+    ],
+    "requested": [
+      "RELIABLE",
+      "TRANSIENT_LOCAL"
+    ],
+    "rclpy": "ERROR",
+    "reason": "ERROR: Best effort publisher and reliable subscription;ERROR: Volatile publisher and transient local subscription;",
+    "cli_exit": 1,
+    "policies": [
+      "reliability",
+      "durability"
+    ]
+  },
+  {
+    "offered": [
+      "BEST_EFFORT",
+      "TRANSIENT_LOCAL"
+    ],
+    "requested": [
+      "BEST_EFFORT",
+      "VOLATILE"
+    ],
+    "rclpy": "OK",
+    "reason": "",
+    "cli_exit": 0,
+    "policies": []
+  },
+  {
+    "offered": [
+      "BEST_EFFORT",
+      "TRANSIENT_LOCAL"
+    ],
+    "requested": [
+      "BEST_EFFORT",
+      "TRANSIENT_LOCAL"
+    ],
+    "rclpy": "OK",
+    "reason": "",
+    "cli_exit": 0,
+    "policies": []
+  },
+  {
+    "offered": [
+      "BEST_EFFORT",
+      "TRANSIENT_LOCAL"
+    ],
+    "requested": [
+      "RELIABLE",
+      "VOLATILE"
+    ],
+    "rclpy": "ERROR",
+    "reason": "ERROR: Best effort publisher and reliable subscription;",
+    "cli_exit": 1,
+    "policies": [
+      "reliability"
+    ]
+  },
+  {
+    "offered": [
+      "BEST_EFFORT",
+      "TRANSIENT_LOCAL"
+    ],
+    "requested": [
+      "RELIABLE",
+      "TRANSIENT_LOCAL"
+    ],
+    "rclpy": "ERROR",
+    "reason": "ERROR: Best effort publisher and reliable subscription;",
+    "cli_exit": 1,
+    "policies": [
+      "reliability"
+    ]
+  },
+  {
+    "offered": [
+      "RELIABLE",
+      "VOLATILE"
+    ],
+    "requested": [
+      "BEST_EFFORT",
+      "VOLATILE"
+    ],
+    "rclpy": "OK",
+    "reason": "",
+    "cli_exit": 0,
+    "policies": []
+  },
+  {
+    "offered": [
+      "RELIABLE",
+      "VOLATILE"
+    ],
+    "requested": [
+      "BEST_EFFORT",
+      "TRANSIENT_LOCAL"
+    ],
+    "rclpy": "ERROR",
+    "reason": "ERROR: Volatile publisher and transient local subscription;",
+    "cli_exit": 1,
+    "policies": [
+      "durability"
+    ]
+  },
+  {
+    "offered": [
+      "RELIABLE",
+      "VOLATILE"
+    ],
+    "requested": [
+      "RELIABLE",
+      "VOLATILE"
+    ],
+    "rclpy": "OK",
+    "reason": "",
+    "cli_exit": 0,
+    "policies": []
+  },
+  {
+    "offered": [
+      "RELIABLE",
+      "VOLATILE"
+    ],
+    "requested": [
+      "RELIABLE",
+      "TRANSIENT_LOCAL"
+    ],
+    "rclpy": "ERROR",
+    "reason": "ERROR: Volatile publisher and transient local subscription;",
+    "cli_exit": 1,
+    "policies": [
+      "durability"
+    ]
+  },
+  {
+    "offered": [
+      "RELIABLE",
+      "TRANSIENT_LOCAL"
+    ],
+    "requested": [
+      "BEST_EFFORT",
+      "VOLATILE"
+    ],
+    "rclpy": "OK",
+    "reason": "",
+    "cli_exit": 0,
+    "policies": []
+  },
+  {
+    "offered": [
+      "RELIABLE",
+      "TRANSIENT_LOCAL"
+    ],
+    "requested": [
+      "BEST_EFFORT",
+      "TRANSIENT_LOCAL"
+    ],
+    "rclpy": "OK",
+    "reason": "",
+    "cli_exit": 0,
+    "policies": []
+  },
+  {
+    "offered": [
+      "RELIABLE",
+      "TRANSIENT_LOCAL"
+    ],
+    "requested": [
+      "RELIABLE",
+      "VOLATILE"
+    ],
+    "rclpy": "OK",
+    "reason": "",
+    "cli_exit": 0,
+    "policies": []
+  },
+  {
+    "offered": [
+      "RELIABLE",
+      "TRANSIENT_LOCAL"
+    ],
+    "requested": [
+      "RELIABLE",
+      "TRANSIENT_LOCAL"
+    ],
+    "rclpy": "OK",
+    "reason": "",
+    "cli_exit": 0,
+    "policies": []
+  }
+]

@@ -107,7 +107,8 @@ def freeze(version, home, live_summary=None):
                               if name.endswith((".mbt", ".pkg", ".py")) or name == "moon.mod"},
             "local_checks": ["moon check --target js --deny-warn", "moon test --target js --deny-warn", "MoonBit JS release build",
                              "24 permutations / 360 subscription checks",
-                             "offline acceptance", "clean ZIP consumer", "separate MoonBit client"],
+                             "offline acceptance", "clean ZIP consumer", "separate MoonBit client",
+                             "offline three-scenario demo", "licenses and notices"],
         }
         if live_record is not None:
             record["live_validation"] = live_record
@@ -130,6 +131,16 @@ def freeze(version, home, live_summary=None):
             raise ValueError("clean consumer artifact differs from checked CLI")
         command(sys.executable, "scripts/acceptance.py", "--cli", CLI, cwd=clean)
         command(sys.executable, "scripts/consumer.py", "--local", cwd=clean, env=env)
+        command(sys.executable, "scripts/demo.py", cwd=clean)
+        for name in ("LICENSE", "THIRD_PARTY.md", "licenses/MoonBit-core-LICENSE.txt",
+                     "licenses/MoonBit-core-NOTICE.txt", "CHANGELOG.md", "README.md"):
+            if not files[name].strip():
+                raise ValueError("Empty release document " + name)
+        for source in ("LICENSE", "NOTICE"):
+            if home is not None:
+                upstream = home / "lib/core" / source
+                if upstream.read_bytes() != files[f"licenses/MoonBit-core-{source}.txt"]:
+                    raise ValueError("MoonBit core attribution differs from SDK " + source)
         archive_sha = sha256(candidate.read_bytes())
         # Retain the destination directory permissions on Windows.
         with archive.open("xb") as out:

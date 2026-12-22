@@ -1,0 +1,328 @@
+{
+  "schema": "ros2-qos-four-unit-validation/v1",
+  "status": "pass",
+  "tool": "ros2-qos-preflight 0.0.12",
+  "cli_sha256": "d646438f5848831a2475bed480a8e31493152b346252dfd9749a36cdb81a2fac",
+  "environment": {
+    "distro": "jazzy",
+    "rmw": "rmw_fastrtps_cpp",
+    "domain": 86
+  },
+  "new_map_publisher": "Nav2 map_server",
+  "nav2_version": "1.3.14",
+  "package_versions": {
+    "ros-jazzy-rclpy": "7.1.13-1noble.20261105.084753",
+    "ros-jazzy-rmw-fastrtps-cpp": "8.4.5-1noble.20261105.065411"
+  },
+  "node_version": "v24.13.0",
+  "units": [
+    "map",
+    "planner",
+    "display",
+    "recorder"
+  ],
+  "oracle_cases": 16,
+  "original": {
+    "order": [
+      "display",
+      "planner",
+      "map",
+      "recorder"
+    ],
+    "first_failure": 1,
+    "stages": [
+      {
+        "index": 0,
+        "upgraded": null,
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "upgraded": "display",
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 0
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "upgraded": "planner",
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 32,
+            "received": 0
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "upgraded": "map",
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 4,
+            "received": 4
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "upgraded": "recorder",
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 4,
+            "received": 4
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      }
+    ]
+  },
+  "recommended": {
+    "order": [
+      "map",
+      "planner",
+      "display",
+      "recorder"
+    ],
+    "first_failure": null,
+    "stages": [
+      {
+        "index": 0,
+        "upgraded": null,
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "upgraded": "map",
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 4,
+            "received": 4
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "upgraded": "planner",
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 4,
+            "received": 4
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "upgraded": "display",
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 4,
+            "received": 4
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "upgraded": "recorder",
+        "participants": 4,
+        "routes": [
+          {
+            "unit": "planner",
+            "endpoint": "map_in",
+            "topic": "/rollout_qos/map",
+            "sent": 4,
+            "received": 4
+          },
+          {
+            "unit": "display",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          },
+          {
+            "unit": "recorder",
+            "endpoint": "plan_in",
+            "topic": "/rollout_qos/plan",
+            "sent": 32,
+            "received": 32
+          }
+        ]
+      }
+    ]
+  },
+  "wrong_order_first_drift": 1
+}

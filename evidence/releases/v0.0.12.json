@@ -1,0 +1,54 @@
+{
+  "version": "v0.0.12",
+  "compiler": "v1.0.0-rc2+ca74ebe6d (2026-12-04)",
+  "moon": "moon 0.1.20261207 (454d7df 2026-12-07)",
+  "node": "v24.13.0",
+  "cli_sha256": "d646438f5848831a2475bed480a8e31493152b346252dfd9749a36cdb81a2fac",
+  "source_sha256": {
+    "cmd/qos-preflight/main.mbt": "616fff5e68c6c0ec3aebffa614a0e5220c95470f84accd917e6f3c966bd523ac",
+    "cmd/qos-preflight/moon.pkg": "9d4dce2635c0b0d7a1418ef8ea2236bd4466a7f6d71ab320978531547c3b5a7b",
+    "compare.mbt": "702afa8c5b1c53e49496f4eeac4a8614a921be1771cebd03d2b161b870106944",
+    "deployment.mbt": "be7da43dee66e6a04ecf45984c3344ebeb5fa99a64b6db3137939c5be67687ca",
+    "impact.mbt": "e08ef549b6104452f225ef27629407b70324ba8929dd11a6a681f4e90d738dd2",
+    "input.mbt": "429cbb81ac17e07972e2e7c3c1a404d1c4b6106f3870feb7a548ef40d22d23cf",
+    "moon.mod": "fa4ba8c1e671cdfc6d2b2d5e90e5a8f2feb80572b045a974833c71cff3f84da9",
+    "moon.pkg": "0c9c8b5768ee43ba43fead81e79b877ec73f2ab9742f23fc18d5c816775b3272",
+    "policy_wbtest.mbt": "52fa81d4443d2f1d77b83a9de93efcdb3bb87c2ec4fd0c9cfc1b8777e291400f",
+    "replay.mbt": "d256df427a6e8a13814c05759324d5e491326b5445003909ec186e71273b34fc",
+    "scripts/acceptance.py": "108189b9c46f5ad5ed02e07b8b2d2286dc331ed50aa9d333e0918ffdea407107",
+    "scripts/bundle_observed.py": "2374129314e1ea29d27e93592faf0feaa9fb919c1bdc94bf7bcd5baef9724591",
+    "scripts/ci_toolchain.py": "bad3f412681a1e2e288d7d69f77bdc402cae7552994fd2f7cf6b4f571a5d2e8f",
+    "scripts/consumer.py": "8e56e0d70ea5e9d0f9b616c07d4038ff8deda91b428a56e6371b08f62716c5ec",
+    "scripts/demo.py": "ae5ff47809a7c52a45417dc6a5f3807b61a859fa1b7564be63e29fe300f3c356",
+    "scripts/order_matrix.py": "6cda0e70d82f41d32264eb9cb3e59ae794a269563bfb83c80f10975a1b37960e",
+    "scripts/package_release.py": "fc764cd3d3261cc2541e401e63bd31288ecaee91badd006802955317d1798e65",
+    "scripts/release_ros_case.py": "eb028dba2424f7f242c1771ffe6fed84cb278c771d91d48eca3f45bf493836ae",
+    "scripts/ros_acceptance.py": "a259cef88c33370b73e70d42234caf1c3020affbede253267169f5915fda1d9a",
+    "scripts/ros_capture.py": "8a667f3bb8d2fa246547c5be3b511f11c94d52468fedb8629671e70fe9226100",
+    "suggest.mbt": "b667a7c06d3bc54307bfc09a8906d144f46a66d63a09a4dc2777290cd8267b51",
+    "verify.mbt": "bd7321782d39d1f9421dfa3979595fa58a31015bc51bd26c69d5fc5bd7f0c728",
+    "version.mbt": "084f5d9d9c469aa69d084158b3d4ddcf9b811fe56c77ae27fd9b6bd80ce86329"
+  },
+  "local_checks": [
+    "moon check --target js --deny-warn",
+    "moon test --target js --deny-warn",
+    "MoonBit JS release build",
+    "24 permutations / 360 subscription checks",
+    "offline acceptance",
+    "clean ZIP consumer",
+    "separate MoonBit client",
+    "offline three-scenario demo",
+    "licenses and notices"
+  ],
+  "live_validation": {
+    "file": "evidence/nav2-v0.0.12.json",
+    "sha256": "79f5fd13598a0c17b585ab572a926b16ae65885d9992aa0ef853c6549cd19e04",
+    "map_publisher": "Nav2 map_server",
+    "oracle_cases": 16
+  },
+  "archive": {
+    "file": "qos-preflight-0.0.12.zip",
+    "sha256": "6373d0f91900fe93a58b39e7f575e183add2eb23046175044a2ed39a80156b1e",
+    "entries": 75
+  }
+}

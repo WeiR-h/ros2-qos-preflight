@@ -435,6 +435,8 @@ def main():
     parser.add_argument("--cli", required=True, type=Path)
     parser.add_argument("--evidence", type=Path)
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("run without -O to keep assertions enabled")
     with TemporaryDirectory(prefix="qos-preflight-") as directory:
         evidence = run_suite(args.cli.resolve(), Path(directory))
         if (ROOT / "examples/four-unit/old.json").is_file():
