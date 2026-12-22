@@ -45,7 +45,7 @@ def sources():
     fixed = ("README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY.md", "toolchain.json",
              "moon.mod", "moon.pkg", "evidence/README.md")
     globs = ("*.mbt", "cmd/**/*.mbt", "cmd/**/moon.pkg", "examples/**/*.json",
-             "scripts/*.py", "licenses/*.txt", "evidence/*.json", "evidence/*.md", "docs/*.md", "docs/workflows/*.yml")
+             "scripts/*.py", "examples/consumer/*.in", "licenses/*.txt", "evidence/*.json", "evidence/*.md", "docs/*.md", "docs/workflows/*.yml")
     names = sorted({*fixed, *(p.relative_to(ROOT).as_posix()
                               for pattern in globs for p in ROOT.glob(pattern) if p.is_file())})
     return {name: (ROOT / name).read_bytes() for name in names}
@@ -107,7 +107,7 @@ def freeze(version, home, live_summary=None):
                               if name.endswith((".mbt", ".pkg", ".py")) or name == "moon.mod"},
             "local_checks": ["moon check --target js --deny-warn", "moon test --target js --deny-warn", "MoonBit JS release build",
                              "24 permutations / 360 subscription checks",
-                             "offline acceptance", "clean ZIP consumer"],
+                             "offline acceptance", "clean ZIP consumer", "separate MoonBit client"],
         }
         if live_record is not None:
             record["live_validation"] = live_record
@@ -129,6 +129,7 @@ def freeze(version, home, live_summary=None):
         if sha256((clean / CLI).read_bytes()) != cli_sha:
             raise ValueError("clean consumer artifact differs from checked CLI")
         command(sys.executable, "scripts/acceptance.py", "--cli", CLI, cwd=clean)
+        command(sys.executable, "scripts/consumer.py", "--local", cwd=clean, env=env)
         archive_sha = sha256(candidate.read_bytes())
         # Retain the destination directory permissions on Windows.
         with archive.open("xb") as out:

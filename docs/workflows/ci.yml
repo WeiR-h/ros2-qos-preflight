@@ -40,6 +40,8 @@ jobs:
         run: moon build --target js --release --deny-warn --frozen
       - name: Test QoS scenarios and replay the archived Nav2 case
         run: python scripts/acceptance.py --cli _build/js/release/build/cmd/qos-preflight/qos-preflight.js --evidence _build/ci/qos-preflight.json
+      - name: Exercise the MoonBit library from a new project
+        run: python scripts/consumer.py --local
       - name: Upload test evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

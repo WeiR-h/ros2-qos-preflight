@@ -1,0 +1,39 @@
+///|
+test "review the rollout and check a real observation" {
+  assert_eq(@qos.version, {{version}})
+  let old = {{before}}
+  let new = {{after}}
+  let original = {{original}}
+  let report = @qos.analyze(old, new, original)
+  assert_true(report.verdict() == @qos.Fail)
+  assert_eq(report.first_affected_step(), Some(1))
+  guard report.first_impact() is Some(issue) else { fail("missing impact") }
+  assert_eq(issue.unit, "display")
+  assert_eq(issue.endpoint, "plan_in")
+  assert_eq(issue.publisher, Some("planner"))
+  assert_eq(issue.policy, Some("reliability"))
+  assert_eq(issue.sources.length(), 0)
+  let result = @qos.suggest(old, new, original)
+  guard result.data is Object(fields) else { fail("expected an object") }
+  let plan = fields["recommended_plan"]
+  guard plan is Object(props) else { fail("no recommendation") }
+  assert_eq(props["steps"].stringify(), "[\"map\",\"planner\",\"display\",\"recorder\"]")
+  let good = @qos.analyze(old, new, plan.stringify())
+  assert_true(good.verdict() == @qos.Pass)
+  assert_true(good.first_impact() is None)
+  let gate = @qos.gate(old, new, {{safe}}, {{observed}}, 1)
+  assert_true(gate.verdict() == @qos.Fail)
+}
+
+///|
+test "two writers on the same device still count as one source" {
+  let report = @qos.analyze({{cameras}}, {{upgraded}}, {{restart}})
+  assert_eq(report.first_required_loss(), Some(1))
+  guard report.first_impact() is Some(issue) else { fail("missing impact") }
+  assert_eq(issue.minimum, 2)
+  assert_eq(issue.sources, ["camera"])
+  let uncertain = @qos.analyze({{uncertain}}, {{upgraded}}, {{restart}})
+  assert_true(uncertain.verdict() == @qos.Unknown)
+  let bad = try Some(@qos.analyze("{}", "{}", "{}")) catch { @qos.Invalid(_) => None }
+  assert_true(bad is None)
+}

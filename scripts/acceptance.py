@@ -30,7 +30,7 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
         command.extend([flag, str(path)])
         documents[flag[2:]] = path
     result = subprocess.run(
-        command + ([] if text else ["--json"]),
+        command + (["--zh"] if text == "zh" else [] if text else ["--json"]),
         capture_output=True, encoding="utf-8", timeout=10,
     )
     assert result.returncode == expected, result
@@ -70,6 +70,13 @@ def publisher_redundancy(cli, work, old, new, bad):
     stages = [stage["required"][0] for stage in report["steps"]]
     assert stages[0]["confirmed_publisher_units"] == ["backup", "camera"]
     assert stages[1]["matched_publishers"] == 2 and stages[1]["confirmed_publisher_units"] == ["camera"]
+    assert "独立来源不足，已确认 1/2" in run_cli(cli, work, before, after, restart, 1, text="zh")
+    assert "通过" in run_cli(cli, work, before, after, dict(restart, required=[required]), 0, text="zh")
+    backup = copy.deepcopy(before)
+    endpoint(backup, 2)["reliability"] = "RELIABLE"
+    single = dict(bad, steps=["consumer", "camera", "backup"])
+    message = run_cli(cli, work, backup, after, single, 1, text="zh")
+    assert "单路冲突" in message and "订阅仍可用" in message and "1/1" in message, message
     assert stages[1]["status"] == "unavailable" and stages[2]["status"] == "matched"
     assert run_cli(cli, work, before, after, dict(restart, required=[required]), 0)["first_required_loss"] is None
 
@@ -79,6 +86,7 @@ def publisher_redundancy(cli, work, old, new, bad):
     unresolved = run_cli(cli, work, uncertain, after, alternate, 2)
     assert unresolved["steps"][0]["required"][0]["unresolved_publisher_units"] == ["backup"]
     assert unresolved["first_required_loss"] is None
+    assert "证据不足" in run_cli(cli, work, uncertain, after, alternate, 2, text="zh")
     impossible = dict(alternate, required=[dict(protected, min_publisher_units=3)])
     assert run_cli(cli, work, uncertain, after, impossible, 1)["first_required_loss"] == 0
     for invalid in (0, 1.5, 129, None):

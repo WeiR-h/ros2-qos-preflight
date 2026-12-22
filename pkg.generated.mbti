@@ -26,10 +26,36 @@ pub fn InputError::message(Self) -> String
 pub impl Show for InputError
 
 // Types and methods
+pub struct Impact {
+  step : Int32
+  unit : String
+  endpoint : String
+  status : String
+  sources : Array[String]
+  minimum : Int32
+  reason : String
+  publisher : String?
+  policy : String?
+  offered : String?
+  requested : String?
+}
+
 pub struct Report {
   code : Int32
   data : @json.Json
   summary : String
+}
+pub fn Report::first_affected_step(Self) -> Int32?
+pub fn Report::first_impact(Self) -> Impact?
+pub fn Report::first_required_loss(Self) -> Int32?
+pub fn Report::summary_zh(Self) -> String
+pub fn Report::verdict(Self) -> Verdict
+
+#derive(Eq)
+pub(all) enum Verdict {
+  Pass
+  Fail
+  Unknown
 }
 
 // Type aliases

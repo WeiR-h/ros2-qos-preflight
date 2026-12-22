@@ -8,6 +8,20 @@
 
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
+### MoonBit 调用与中文诊断
+
+`check` 命令加 `--zh` 可查看首个失败阶段、供需两端和独立来源数量。单条连接冲突仍可触发退出码 1，有备用来源时摘要会同时说明订阅是否可用。`--json` 和默认英文输出保持不变。
+
+```mbt
+let report = @qos.analyze(old_json, new_json, plan_json)
+if report.first_impact() is Some(impact) {
+  println(impact.unit)
+  println(impact.sources)
+}
+```
+
+在安装 MoonBit 和 Node.js 的环境中运行 `python scripts/consumer.py`。脚本创建空白工程，安装当前版本的公开包，执行[独立调用示例](examples/consumer/review.mbt.in)。加入 `--local` 可完全离线使用本地源码。`Report::verdict` 给出整体结论，`first_affected_step` 优先返回已确认失败的阶段，只有不确定项时返回首个不确定阶段。`first_required_loss` 单独标出必需订阅首次低于门槛的阶段。输入错误由 `InputError` 返回。
+
 ## 快速复现
 
 下载 GitHub Release 的 ZIP，解压后在解压目录运行以下命令。

@@ -59,7 +59,7 @@ extern "js" fn stderr(message : String) -> Unit =
 ///|
 let help : String = "ros2-qos-preflight " +
   @preflight.version +
-  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json]\nCommands: check, compare (--against ALTERNATIVE.json), suggest, verify (--observed STAGES.json), gate (--stage N --observed SNAPSHOT.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
+  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json] (check also accepts --zh)\nCommands: check, compare (--against ALTERNATIVE.json), suggest, verify (--observed STAGES.json), gate (--stage N --observed SNAPSHOT.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
 
 ///|
 suberror CliError {
@@ -105,10 +105,14 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   }
   let options : Map[String, String] = Map([])
   let mut json = false
+  let mut chinese = false
   let mut i = 1
   while i < args.length() {
     let arg = args[i]
-    if arg == "--json" && !json {
+    if arg == "--zh" && command == "check" && !json && !chinese {
+      chinese = true
+      i += 1
+    } else if arg == "--json" && !json && !chinese {
       json = true
       i += 1
     } else if required.contains(arg) {
@@ -163,6 +167,8 @@ fn run(args : ArrayView[String]) -> Int32 raise {
       fields["input_sha256"] = Json::object(hashes)
     }
     println(report.data.stringify(indent=2))
+  } else if chinese {
+    println(report.summary_zh())
   } else {
     println(report.summary)
   }
