@@ -92,18 +92,19 @@ python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --confi
 
 当前版本的真实采集、错误顺序和推荐顺序都可直接用已留存的输入离线复验，见 [四节点案例](docs/four-unit-case.md) 和 [各版本验收记录](evidence/iterations.md)。
 
-2026-12-06 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc1+3c0520448`。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
+2026-12-22 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc2+ca74ebe6d`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
 
 ```text
 moonc -v
 moon check --target js --deny-warn
+moon test --target js --deny-warn --frozen
 moon build --target js --release --deny-warn
 python scripts/acceptance.py --cli _build/js/release/build/cmd/qos-preflight/qos-preflight.js
 ```
 
 本项目源代码以 [Apache-2.0](LICENSE) 开源，随独立运行包分发的 MoonBit 核心库见 [第三方说明](THIRD_PARTY.md)。
 
-离线验收覆盖 16 种有向组合、两条顺序、已有冲突、未知策略、备用发布者、不同类型、范围不全和输入错误。激活 Jazzy 后可另跑官方 `rclpy.qos_check_compatible` 对照与跨进程 DDS 收发，脚本会保存实采三阶段快照、发送/接收数、计划和报告：
+离线验收穷举四单元全部 24 种替换顺序。对照归档的 rclpy 判定，共核对 360 项订阅状态（含重复状态），18 种首次在第一步失去来源，4 种首次在第二步失去来源，2 种全程通过。另覆盖 16 种有向组合、两条顺序、已有冲突、未知策略、备用发布者、不同类型、范围不全和输入错误。激活 Jazzy 后可另跑官方 `rclpy.qos_check_compatible` 对照与跨进程 DDS 收发，脚本会保存实采三阶段快照、发送/接收数、计划和报告：
 
 ```text
 python3 scripts/ros_acceptance.py --cli dist/qos-preflight.js --out evidence/live/reproduction --repeats 3

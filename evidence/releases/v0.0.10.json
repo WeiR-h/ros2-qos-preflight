@@ -1,0 +1,42 @@
+{
+  "version": "v0.0.10",
+  "compiler": "v1.0.0-rc2+ca74ebe6d (2026-12-04)",
+  "moon": "moon 0.1.20261207 (454d7df 2026-12-07)",
+  "node": "v24.13.0",
+  "cli_sha256": "9bf05f0664a87888523c650a4cb0ab31b0de4c7812cbd987b9c46472f64e19e5",
+  "source_sha256": {
+    "cmd/qos-preflight/main.mbt": "8acbb5d56f8d3aaaadc755989fe839c8de8eefcd328ff808011e35ad41e6d76a",
+    "cmd/qos-preflight/moon.pkg": "9d4dce2635c0b0d7a1418ef8ea2236bd4466a7f6d71ab320978531547c3b5a7b",
+    "compare.mbt": "702afa8c5b1c53e49496f4eeac4a8614a921be1771cebd03d2b161b870106944",
+    "deployment.mbt": "be7da43dee66e6a04ecf45984c3344ebeb5fa99a64b6db3137939c5be67687ca",
+    "input.mbt": "429cbb81ac17e07972e2e7c3c1a404d1c4b6106f3870feb7a548ef40d22d23cf",
+    "moon.mod": "cc6d5e72c147cf1649260cc020e4e7b41e6e9a5a7329a4af0c427a4d23eec8aa",
+    "moon.pkg": "0c9c8b5768ee43ba43fead81e79b877ec73f2ab9742f23fc18d5c816775b3272",
+    "policy_wbtest.mbt": "52fa81d4443d2f1d77b83a9de93efcdb3bb87c2ec4fd0c9cfc1b8777e291400f",
+    "replay.mbt": "d256df427a6e8a13814c05759324d5e491326b5445003909ec186e71273b34fc",
+    "scripts/acceptance.py": "7789ac9ff729f3ae9f7ef7910b6b7ecdba8d2b3312a56e983124f3e5d28825fd",
+    "scripts/bundle_observed.py": "2374129314e1ea29d27e93592faf0feaa9fb919c1bdc94bf7bcd5baef9724591",
+    "scripts/ci_toolchain.py": "bad3f412681a1e2e288d7d69f77bdc402cae7552994fd2f7cf6b4f571a5d2e8f",
+    "scripts/order_matrix.py": "6cda0e70d82f41d32264eb9cb3e59ae794a269563bfb83c80f10975a1b37960e",
+    "scripts/package_release.py": "000104167b7ce974eccc0de69231fe14a61aa477b1746767d4950bcee4ef0565",
+    "scripts/release_ros_case.py": "9885f49d7a915da4713d9a9893d255a27ea56621cf3c6fcc974218f9e3a47cff",
+    "scripts/ros_acceptance.py": "a259cef88c33370b73e70d42234caf1c3020affbede253267169f5915fda1d9a",
+    "scripts/ros_capture.py": "8a667f3bb8d2fa246547c5be3b511f11c94d52468fedb8629671e70fe9226100",
+    "suggest.mbt": "b667a7c06d3bc54307bfc09a8906d144f46a66d63a09a4dc2777290cd8267b51",
+    "verify.mbt": "bd7321782d39d1f9421dfa3979595fa58a31015bc51bd26c69d5fc5bd7f0c728",
+    "version.mbt": "f5b51577bdbbf36fd873597a53675a653ca7a851ec5f13cd6093a090887b4dd6"
+  },
+  "local_checks": [
+    "moon check --target js --deny-warn",
+    "moon test --target js --deny-warn",
+    "MoonBit JS release build",
+    "24 permutations / 360 subscription checks",
+    "offline acceptance",
+    "clean ZIP consumer"
+  ],
+  "archive": {
+    "file": "qos-preflight-0.0.10.zip",
+    "sha256": "6f5a4b1096639133a6c494d2e23f8624f42ca7d5e209dbb767b9df2d3780876c",
+    "entries": 61
+  }
+}

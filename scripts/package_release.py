@@ -45,7 +45,7 @@ def sources():
     fixed = ("README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY.md", "toolchain.json",
              "moon.mod", "moon.pkg", "evidence/README.md")
     globs = ("*.mbt", "cmd/**/*.mbt", "cmd/**/moon.pkg", "examples/**/*.json",
-             "scripts/*.py", "licenses/*.txt", "evidence/*.json", "evidence/*.md", "docs/*.md")
+             "scripts/*.py", "licenses/*.txt", "evidence/*.json", "evidence/*.md", "docs/*.md", "docs/workflows/*.yml")
     names = sorted({*fixed, *(p.relative_to(ROOT).as_posix()
                               for pattern in globs for p in ROOT.glob(pattern) if p.is_file())})
     return {name: (ROOT / name).read_bytes() for name in names}
@@ -64,12 +64,14 @@ def freeze(version, home, live_summary=None):
     compiler = command(moonc, "-v", env=env, capture=True)
     if compiler.split()[0] != "v" + pins["moonc"]:
         raise ValueError(f"expected moonc {pins['moonc']}, got {compiler}")
-    if sys.platform == "win32" and sha256(Path(moonc).read_bytes()) != pins["windows_moonc_sha256"]:
-        raise ValueError("Windows moonc does not match verified official checksum")
+    platform = {"win32": "windows", "linux": "linux"}[sys.platform]
+    if sha256(Path(moonc).read_bytes()) != pins[platform + "_moonc_sha256"]:
+        raise ValueError("moonc does not match verified official checksum")
     moon_version = command(moon, "version", env=env, capture=True)
     node_version = command("node", "--version", capture=True)
-    command(moon, "check", "--target", "js", "--deny-warn", env=env)
-    command(moon, "build", "--target", "js", "--release", "--deny-warn", env=env)
+    command(moon, "check", "--target", "js", "--deny-warn", "--frozen", env=env)
+    command(moon, "test", "--target", "js", "--deny-warn", "--frozen", env=env)
+    command(moon, "build", "--target", "js", "--release", "--deny-warn", "--frozen", env=env)
     artifact = ROOT / "_build/js/release/build/cmd/qos-preflight/qos-preflight.js"
     payload = artifact.read_bytes()
     cli_sha = sha256(payload)
@@ -103,7 +105,8 @@ def freeze(version, home, live_summary=None):
             "cli_sha256": cli_sha,
             "source_sha256": {name: sha256(contents) for name, contents in files.items()
                               if name.endswith((".mbt", ".pkg", ".py")) or name == "moon.mod"},
-            "local_checks": ["moon check --target js --deny-warn", "MoonBit JS release build",
+            "local_checks": ["moon check --target js --deny-warn", "moon test --target js --deny-warn", "MoonBit JS release build",
+                             "24 permutations / 360 subscription checks",
                              "offline acceptance", "clean ZIP consumer"],
         }
         if live_record is not None:
@@ -127,7 +130,9 @@ def freeze(version, home, live_summary=None):
             raise ValueError("clean consumer artifact differs from checked CLI")
         command(sys.executable, "scripts/acceptance.py", "--cli", CLI, cwd=clean)
         archive_sha = sha256(candidate.read_bytes())
-        candidate.rename(archive)
+        # Retain the destination directory permissions on Windows.
+        with archive.open("xb") as out:
+            out.write(candidate.read_bytes())
     (ROOT / CLI).write_bytes(payload)
     (ROOT / CHECKSUM).write_bytes(files[CHECKSUM])
     archive.with_suffix(".zip.sha256").write_text(f"{archive_sha}  {archive.name}\n", encoding="ascii")

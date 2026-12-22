@@ -429,6 +429,10 @@ def main():
     args = parser.parse_args()
     with TemporaryDirectory(prefix="qos-preflight-") as directory:
         evidence = run_suite(args.cli.resolve(), Path(directory))
+        if (ROOT / "examples/four-unit/old.json").is_file():
+            from order_matrix import check_matrix
+            evidence["order_matrix"] = check_matrix(args.cli.resolve(), Path(directory), run_cli, example)
+            print("PASS: 24 orders, 360 subscription checks, first losses 18/4, valid 2")
     evidence["archived_ros_case"] = archived_ros_case(args.cli.resolve())
     if args.evidence:
         args.evidence.parent.mkdir(parents=True, exist_ok=True)
