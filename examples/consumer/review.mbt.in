@@ -37,3 +37,18 @@ test "two writers on the same device still count as one source" {
   let bad = try Some(@qos.analyze("{}", "{}", "{}")) catch { @qos.Invalid(_) => None }
   assert_true(bad is None)
 }
+
+///|
+test "two measured sensor streams remain available one at a time" {
+  let old = {{sensor_old}}
+  let new = {{sensor_new}}
+  let plan = {{sensor_plan}}
+  let before = @qos.analyze(old, new, plan)
+  assert_eq(before.first_required_loss(), Some(2))
+  let order = @qos.suggest(old, new, plan)
+  guard order.data is Object(fields) else { fail("expected recommendation") }
+  let replacement = fields["recommended_plan"].stringify()
+  assert_true(@qos.analyze(old, new, replacement).verdict() == @qos.Pass)
+  assert_true(@qos.gate(old, new, replacement, {{both_off}}, 2).verdict() == @qos.Fail)
+  assert_true(@qos.gate(old, new, replacement, {{recovered}}, 2).verdict() == @qos.Pass)
+}

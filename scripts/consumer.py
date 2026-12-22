@@ -27,7 +27,11 @@ def fixtures():
             ("backup", "stop"), ("backup", "start"), ("camera", "replace"), ("consumer", "replace"))]}
     uncertain = copy.deepcopy(old)
     uncertain["complete"] = False
-    return dict(before=load("four-unit/old"), after=load("four-unit/new"),
+    measured = load("temperature/original-observed")["stages"]
+    fixed = load("temperature/recommended-observed")["stages"]
+    return dict(sensor_old=measured[0]["snapshot"], sensor_new=measured[-1]["snapshot"],
+                sensor_plan=load("temperature/original-plan"), both_off=measured[2]["snapshot"],
+                recovered=fixed[2]["snapshot"], before=load("four-unit/old"), after=load("four-unit/new"),
                 original=load("four-unit/original-plan"), safe=load("four-unit/recommended-plan"),
                 observed=load("four-unit/original-observed")["stages"][1]["snapshot"],
                 cameras=old, upgraded=new, restart=restart, uncertain=uncertain)
@@ -61,7 +65,7 @@ def exercise(local):
         (app / "review.mbt").write_text(body, encoding="utf-8")
         run("test", "--target", "js", "--deny-warn")
         print("PASS", MODULE + "@" + version, "workspace" if local else "registry",
-              "rollout, duplicate publishers, stage drift, unknown and invalid input")
+              "rollout, duplicate publishers, stage drift, unknown and invalid input, sensor restarts")
 
 
 if __name__ == "__main__":

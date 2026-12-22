@@ -1,6 +1,6 @@
 # Ros2QosPreflight · ROS 2 滚动升级 QoS 预检
 
-**申报方向**　12 月新项目申报，参与季度评选。项目于 12 月首次公开，使用 Apache-2.0 许可证，兼容性判断、阶段回放和顺序搜索由 MoonBit 实现。 [GitHub 仓库](https://github.com/WeiR-h/ros2-qos-preflight) · [最新版本](https://github.com/WeiR-h/ros2-qos-preflight/releases/tag/v0.0.9)
+**申报方向**　12 月新项目申报，参与季度评选。项目于 12 月首次公开，使用 Apache-2.0 许可证，兼容性判断、阶段回放和顺序搜索由 MoonBit 实现。 [GitHub 仓库](https://github.com/WeiR-h/ros2-qos-preflight) · [最新版本](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest)
 
 ## 要解决的问题
 
@@ -9,10 +9,16 @@
 ## 本期交付
 
 - 升级前用 `check` 回放替换和停机，声明必需订阅、独立发布源下限及部署先后要求。
-- 原计划失败时用 `suggest` 寻找符合先后要求的替换顺序。明确无解、证据不足和计算超限有各自的结果。
+- 原计划失败时用 `suggest` 寻找符合先后要求的替换或停启顺序。明确无解、证据不足和计算超限有各自的结果。
 - 升级中用 `gate` 核对当前实采图与预期，同时检查该阶段的 QoS。发布包可在 Node.js 上离线使用。
 
-## 验收证据
+## 可复验的三项任务
+
+解压发行包后执行 `python scripts/demo.py`。先复现 24 种升级顺序中 22 种会中途失败，再检查停用备机后同一主机的两个发布端点为何只算一个来源，最后把实采的错误阶段交给推荐计划，观察门禁拒绝继续。
+
+[两轮 Nav2 收发](nav2-v0.0.12.md)保留了成功与异常计数。另运行 `python scripts/sensor_replay.py` 可核对[双温度发布源的停启实验](temperature.md)，运行 `python scripts/consumer.py` 可从空目录安装当前 Mooncakes 模块并调用 MoonBit 接口。
+
+## 早期验收证据
 
 ROS 2 Jazzy、Fast DDS 和官方 Nav2 `map_server` 的单机四节点实验中，原顺序在 S1 导致规划心跳断收，在 S2 导致地图断收，两次均发送 32 条、收到 0 条。工具推荐的顺序在五个稳定阶段里，三个必需订阅均收到消息。另有 16 组显式 QoS 配置与 ROS 2 的 `rclpy.qos_check_compatible` 对照。采集快照、场景脚本和输入哈希可公开复验。 [四节点案例](four-unit-case.md) · [实测记录](../evidence/four-unit-release.json)
 

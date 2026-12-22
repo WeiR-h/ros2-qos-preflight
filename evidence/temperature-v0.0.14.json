@@ -1,0 +1,161 @@
+{
+  "schema": "ros2-qos-temperature-validation/v1",
+  "status": "pass",
+  "tool": "ros2-qos-preflight 0.0.14",
+  "cli_sha256": "4c69ea97fb8e40b6ec1d512c0c200c69b8fe45a0e3a87bfd2422768896465e50",
+  "environment": {
+    "distro": "jazzy",
+    "rmw": "rmw_fastrtps_cpp",
+    "domain_id": 87,
+    "config_id": "temperature-restart-v1"
+  },
+  "topic": "/qos_preflight/temperature",
+  "message_type": "sensor_msgs/msg/Temperature",
+  "packages": {
+    "ros-jazzy-rclpy": "7.1.13-1noble.20261105.084753",
+    "ros-jazzy-rmw-fastrtps-cpp": "8.4.5-1noble.20261105.065411",
+    "ros-jazzy-sensor-msgs": "5.3.8-1noble.20261105.060814"
+  },
+  "source_stage_checks": 24,
+  "original": [
+    {
+      "index": 0,
+      "sent": {
+        "left": 12,
+        "right": 12
+      },
+      "received": {
+        "left": 12,
+        "right": 12
+      }
+    },
+    {
+      "index": 1,
+      "sent": {
+        "left": 0,
+        "right": 12
+      },
+      "received": {
+        "left": 0,
+        "right": 12
+      }
+    },
+    {
+      "index": 2,
+      "sent": {
+        "left": 0,
+        "right": 0
+      },
+      "received": {
+        "left": 0,
+        "right": 0
+      }
+    },
+    {
+      "index": 3,
+      "sent": {
+        "left": 12,
+        "right": 0
+      },
+      "received": {
+        "left": 12,
+        "right": 0
+      }
+    },
+    {
+      "index": 4,
+      "sent": {
+        "left": 12,
+        "right": 12
+      },
+      "received": {
+        "left": 12,
+        "right": 12
+      }
+    },
+    {
+      "index": 5,
+      "sent": {
+        "left": 12,
+        "right": 12
+      },
+      "received": {
+        "left": 12,
+        "right": 12
+      }
+    }
+  ],
+  "recommended": [
+    {
+      "index": 0,
+      "sent": {
+        "left": 12,
+        "right": 12
+      },
+      "received": {
+        "left": 12,
+        "right": 12
+      }
+    },
+    {
+      "index": 1,
+      "sent": {
+        "left": 0,
+        "right": 12
+      },
+      "received": {
+        "left": 0,
+        "right": 12
+      }
+    },
+    {
+      "index": 2,
+      "sent": {
+        "left": 12,
+        "right": 12
+      },
+      "received": {
+        "left": 12,
+        "right": 12
+      }
+    },
+    {
+      "index": 3,
+      "sent": {
+        "left": 12,
+        "right": 0
+      },
+      "received": {
+        "left": 12,
+        "right": 0
+      }
+    },
+    {
+      "index": 4,
+      "sent": {
+        "left": 12,
+        "right": 12
+      },
+      "received": {
+        "left": 12,
+        "right": 12
+      }
+    },
+    {
+      "index": 5,
+      "sent": {
+        "left": 12,
+        "right": 12
+      },
+      "received": {
+        "left": 12,
+        "right": 12
+      }
+    }
+  ],
+  "required_two": "no_order_without_known_failure",
+  "wrong_order_gate": {
+    "stage": 2,
+    "graph_status": "drift"
+  }
+}

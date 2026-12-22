@@ -2,11 +2,26 @@
 
 用 MoonBit 把两个版本的 ROS 2 端点快照按部署顺序合成稳定中间态。工具能指出哪个步骤引入 QoS 冲突或失去所需数量的独立发布单元，并搜索通过检查的替代顺序。
 
-[下载独立运行包](https://github.com/WeiR-h/ros2-qos-preflight/releases) · [Mooncakes 包文档](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md)
+[下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes 包文档](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md)
 
 [12 月项目申报说明](docs/december-application.md) · [四节点实测复验](docs/four-unit-case.md)
 
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
+
+## 从发行包开始
+
+在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下两条命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。
+
+```text
+python scripts/demo.py
+python scripts/sensor_replay.py
+```
+
+| 评审问题 | 可复验结果 |
+| --- | --- |
+| 新旧配置各自都通过，中途会怎样 | 四单元 24 种顺序中 22 种会失去必需来源。两轮 Nav2 收发在原顺序 S1、S2 均复现零接收。 |
+| 备机停用后还剩多少独立来源 | 同一主机上的两个发布端点只算一个来源。两个温度源逐台停启可保留至少一个来源。 |
+| 实际操作偏离推荐计划时能否发现 | `gate` 在 Nav2 第一阶段和温度源第二阶段均能检出归档图的偏离。 |
 
 ### MoonBit 调用与中文诊断
 
@@ -34,7 +49,11 @@ node dist/qos-preflight.js suggest --old examples/restart/old.json --new example
 
 输入计划先停两台再启动，第二步会失去供给。保留至少一个来源时，可先恢复左侧再停右侧。把 `min_publisher_units` 改为 2 时，两台中的任何一台离线都会低于要求，单靠调整顺序无法解决。示例是合成快照。
 
-## 快速复现
+### 双温度源现场验证
+
+发行包中运行 `python scripts/sensor_replay.py` 即可把两条六阶段计划与[实采图及收发记录](docs/temperature.md)逐项核对。先停两台的计划在第二步没有消息来源，逐台恢复可以持续保留至少一台。若必须同时保留两台，需要增加冗余或调整停机约束。
+
+## CLI 快速复现
 
 下载 GitHub Release 的 ZIP，解压后在解压目录运行以下命令。
 
@@ -116,7 +135,7 @@ python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --confi
 
 每个本地版本都有 ZIP、SHA-256 和独立解压验收。从 `v0.0.1` 开始记录到 [版本记录](CHANGELOG.md)。原始第一版的 Jazzy / Fast DDS 收发和官方判定对照见 [历史验证](evidence/README.md)。
 
-当前版本的真实采集、错误顺序和推荐顺序都可直接用已留存的输入离线复验，见 [四节点案例](docs/four-unit-case.md) 和 [各版本验收记录](evidence/iterations.md)。
+归档的 Nav2 和温度源收发结果可以用留存输入离线复验，见 [两轮 Nav2 复测](docs/nav2-v0.0.12.md)、[温度源案例](docs/temperature.md) 和 [各版本验收记录](evidence/iterations.md)。
 
 2026-12-22 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc2+ca74ebe6d`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
 

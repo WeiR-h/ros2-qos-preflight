@@ -37,7 +37,7 @@ def demo(cli, work):
         gate = run_cli(cli, work, old, new, proposal, expected, operation="gate",
                        stage=1, extra={"--observed": snapshot})
         assert gate["graph_status"] == graph and gate["planned"]["status"] == "pass"
-        print("  " + ("先更新地图服务，符合计划。" if expected == 0 else "先更新显示端，发现偏离，阻止继续。"))
+        print("  " + ("先更新地图服务，符合计划。" if expected == 0 else "先更新显示端，检测到偏离，门禁返回 1。"))
     for suffix in ("", "-repeat"):
         replay_measurements(cli, work, suffix)
 

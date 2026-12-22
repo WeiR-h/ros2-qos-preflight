@@ -88,8 +88,13 @@ def freeze(version, home, live_summary=None):
         if (result.get("status") != "pass" or result.get("tool") != f"{PROJECT} {version}"
                 or result.get("cli_sha256") != cli_sha):
             raise ValueError("live summary does not verify this exact CLI")
-        live_record = {"file": relpath, "sha256": sha256(raw),
-                       "map_publisher": result["new_map_publisher"], "oracle_cases": result["oracle_cases"]}
+        live_record = {"file": relpath, "sha256": sha256(raw)}
+        if result.get("schema") == "ros2-qos-temperature-validation/v1":
+            if result["source_stage_checks"] != 24 or result["wrong_order_gate"]["graph_status"] != "drift":
+                raise ValueError("temperature observations incomplete")
+            live_record.update(message_type=result["message_type"], source_stage_checks=24)
+        else:
+            live_record.update(map_publisher=result["new_map_publisher"], oracle_cases=result["oracle_cases"])
     dist.mkdir(exist_ok=True)
     evidence.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="release-", dir=dist) as directory:
@@ -108,7 +113,8 @@ def freeze(version, home, live_summary=None):
             "local_checks": ["moon check --target js --deny-warn", "moon test --target js --deny-warn", "MoonBit JS release build",
                              "24 permutations / 360 subscription checks",
                              "offline acceptance", "clean ZIP consumer", "separate MoonBit client",
-                             "offline three-scenario demo", "licenses and notices"],
+                             "offline three-scenario demo", "licenses and notices",
+                             "temperature measurements and gate replay"],
         }
         if live_record is not None:
             record["live_validation"] = live_record

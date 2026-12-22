@@ -440,6 +440,8 @@ def main():
     with TemporaryDirectory(prefix="qos-preflight-") as directory:
         evidence = run_suite(args.cli.resolve(), Path(directory))
         if (ROOT / "examples/four-unit/old.json").is_file():
+            from sensor_replay import check_temperature
+            evidence["temperature"] = check_temperature(args.cli.resolve(), Path(directory))
             from restart_matrix import check_restarts
             evidence["restart_matrix"] = check_restarts(args.cli.resolve(), Path(directory), run_cli, example)
             from order_matrix import check_matrix

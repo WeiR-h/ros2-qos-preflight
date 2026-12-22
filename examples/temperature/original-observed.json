@@ -1,0 +1,353 @@
+{
+  "schema": "ros2-qos-observations/v1",
+  "stages": [
+    {
+      "index": 0,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "original-S0",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 87,
+          "config_id": "temperature-restart-v1"
+        },
+        "units": [
+          {
+            "id": "left",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/thermo_left",
+                "topic": "/qos_preflight/temperature",
+                "direction": "publisher",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bf01015af70000000000001203",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "right",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/thermo_right",
+                "topic": "/qos_preflight/temperature",
+                "direction": "publisher",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bf020166350000000000001203",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "monitor",
+            "endpoints": [
+              {
+                "id": "input",
+                "node": "/thermo_monitor",
+                "topic": "/qos_preflight/temperature",
+                "direction": "subscription",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bff10090130000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-22T08:45:34.376935+00:00",
+        "unmapped_peers": []
+      }
+    },
+    {
+      "index": 1,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "original-S1",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 87,
+          "config_id": "temperature-restart-v1"
+        },
+        "units": [
+          {
+            "id": "left",
+            "endpoints": []
+          },
+          {
+            "id": "right",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/thermo_right",
+                "topic": "/qos_preflight/temperature",
+                "direction": "publisher",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bf020166350000000000001203",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "monitor",
+            "endpoints": [
+              {
+                "id": "input",
+                "node": "/thermo_monitor",
+                "topic": "/qos_preflight/temperature",
+                "direction": "subscription",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bff10090130000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-22T08:45:36.661840+00:00",
+        "unmapped_peers": []
+      }
+    },
+    {
+      "index": 2,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "original-S2",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 87,
+          "config_id": "temperature-restart-v1"
+        },
+        "units": [
+          {
+            "id": "left",
+            "endpoints": []
+          },
+          {
+            "id": "right",
+            "endpoints": []
+          },
+          {
+            "id": "monitor",
+            "endpoints": [
+              {
+                "id": "input",
+                "node": "/thermo_monitor",
+                "topic": "/qos_preflight/temperature",
+                "direction": "subscription",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bff10090130000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-22T08:45:38.896808+00:00",
+        "unmapped_peers": []
+      }
+    },
+    {
+      "index": 3,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "original-S3",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 87,
+          "config_id": "temperature-restart-v1"
+        },
+        "units": [
+          {
+            "id": "left",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/thermo_left",
+                "topic": "/qos_preflight/temperature",
+                "direction": "publisher",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bf1d01a4760000000000001203",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "right",
+            "endpoints": []
+          },
+          {
+            "id": "monitor",
+            "endpoints": [
+              {
+                "id": "input",
+                "node": "/thermo_monitor",
+                "topic": "/qos_preflight/temperature",
+                "direction": "subscription",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bff10090130000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-22T08:45:43.397627+00:00",
+        "unmapped_peers": []
+      }
+    },
+    {
+      "index": 4,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "original-S4",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 87,
+          "config_id": "temperature-restart-v1"
+        },
+        "units": [
+          {
+            "id": "left",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/thermo_left",
+                "topic": "/qos_preflight/temperature",
+                "direction": "publisher",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bf1d01a4760000000000001203",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "right",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/thermo_right",
+                "topic": "/qos_preflight/temperature",
+                "direction": "publisher",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bf2b0129d00000000000001203",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "monitor",
+            "endpoints": [
+              {
+                "id": "input",
+                "node": "/thermo_monitor",
+                "topic": "/qos_preflight/temperature",
+                "direction": "subscription",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bff10090130000000000001204",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-22T08:45:46.378570+00:00",
+        "unmapped_peers": []
+      }
+    },
+    {
+      "index": 5,
+      "snapshot": {
+        "schema": "ros2-qos-snapshot/v1",
+        "source": "original-S5",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 87,
+          "config_id": "temperature-restart-v1"
+        },
+        "units": [
+          {
+            "id": "left",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/thermo_left",
+                "topic": "/qos_preflight/temperature",
+                "direction": "publisher",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bf1d01a4760000000000001203",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "right",
+            "endpoints": [
+              {
+                "id": "output",
+                "node": "/thermo_right",
+                "topic": "/qos_preflight/temperature",
+                "direction": "publisher",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bf2b0129d00000000000001203",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE"
+              }
+            ]
+          },
+          {
+            "id": "monitor",
+            "endpoints": [
+              {
+                "id": "input",
+                "node": "/thermo_monitor",
+                "topic": "/qos_preflight/temperature",
+                "direction": "subscription",
+                "message_type": "sensor_msgs/msg/Temperature",
+                "type_hash": "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8",
+                "gid": "010fc2bff10090130000000000001304",
+                "reliability": "BEST_EFFORT",
+                "durability": "VOLATILE"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-22T08:45:48.353318+00:00",
+        "unmapped_peers": []
+      }
+    }
+  ]
+}
