@@ -26,6 +26,14 @@ if report.first_impact() is Some(impact) {
 
 解压 GitHub 发行包，在根目录运行 `python scripts/demo.py`（Python 3.10+ 和 Node.js 22.13+，无需 ROS 2）。脚本先回放 24 种升级顺序，再核对备机停用与实际错序，最后把 [v0.0.12 的 Nav2 收发记录](evidence/nav2-v0.0.12.json) 与逐阶段预检结果对照。详见[实测与复现方法](docs/nav2-v0.0.12.md)。
 
+### 双发布源逐台重启
+
+```text
+node dist/qos-preflight.js suggest --old examples/restart/old.json --new examples/restart/new.json --plan examples/restart/both-down.json --json
+```
+
+输入计划先停两台再启动，第二步会失去供给。保留至少一个来源时，可先恢复左侧再停右侧。把 `min_publisher_units` 改为 2 时，两台中的任何一台离线都会低于要求，单靠调整顺序无法解决。示例是合成快照。
+
 ## 快速复现
 
 下载 GitHub Release 的 ZIP，解压后在解压目录运行以下命令。
@@ -53,7 +61,7 @@ node dist/qos-preflight.js compare --old examples/old.json --new examples/new.js
 node dist/qos-preflight.js suggest --old examples/old.json --new examples/new.json --plan examples/consumer-first.json --json
 ```
 
-`suggest` 只重排逐个 `replace`，要求至少一条 `required` 订阅约束，最多 10 个单元、50,000 次端点对比较。同一个旧新组合只评估一次。退出 0 提供可写回计划文件的 `recommended_plan` 和回放，退出 1 说明所有逐个替换顺序都遇到明确失败，退出 2 表示证据或预算不足。遇到 `stop/start` 请使用 `check` 或 `compare`。同样能通过的顺序按原计划的单元顺序优先探索。
+`suggest` 支持直接替换和显式 `stop/start`，按原动作顺序优先探索，保留订阅门槛与先后约束。要求至少一条必需订阅，最多 10 个单元、50,000 次端点对比较。每个直接替换单元有两个状态，停启单元有旧版、离线和新版三个状态，最多 59,049 种组合。搜索结果会再次回放。退出 0 给出 `recommended_plan`，退出 1 表示所有合法顺序均存在确定失败，退出 2 表示证据或搜索预算不足。
 
 若已经分阶段采集实际图，可核对预期和观测是否一致：
 

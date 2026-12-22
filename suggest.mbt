@@ -15,10 +15,13 @@ priv struct Search {
   old : Snapshot
   new : Snapshot
   units : Array[String]
-  order : Array[Int32]
-  prerequisites : Array[Int32]
+  actions : Array[Action]
+  positions : Array[Int32]
+  stride : Array[Int32]
+  radix : Array[Int32]
+  prerequisites : Array[Array[Int32]]
   required : Array[Requirement]
-  // The QoS result depends on which units are new, independent of path.
+  // The QoS result depends on the generation of each unit, independent of path.
   cache : Array[StateResult?]
   rejections : Array[Json]
   witnessed : Map[Int32, Bool]
@@ -29,22 +32,28 @@ priv struct Search {
 }
 
 ///|
-fn mask_has(mask : Int32, position : Int32) -> Bool {
-  (mask & (1 << position)) != 0
+// Mixed-radix digits enumerate only the legal lifecycle of each unit.
+// A direct replacement has two states, a restart has three.
+fn Search::generation(self : Search, key : Int32, i : Int32) -> Generation {
+  let digit = key / self.stride[i] % self.radix[i]
+  if digit == 0 {
+    Old
+  } else if digit == self.radix[i] - 1 {
+    New
+  } else {
+    Offline
+  }
 }
 
 ///|
-fn Search::inspect(self : Search, mask : Int32) -> StateResult raise PairLimit {
-  if self.cache[mask] is Some(value) {
+fn Search::inspect(
+  self : Search,
+  state_key : Int32,
+) -> StateResult raise PairLimit {
+  if self.cache[state_key] is Some(value) {
     return value
   }
-  let state = self.units.mapi(fn(i, _) {
-    if mask_has(mask, i) {
-      New
-    } else {
-      Old
-    }
-  })
+  let state = self.units.mapi(fn(i, _) { self.generation(state_key, i) })
   let step = assess_step(
     self.old,
     self.new,
@@ -70,7 +79,7 @@ fn Search::inspect(self : Search, mask : Int32) -> StateResult raise PairLimit {
     _ => None
   }
   let result = { status, witness, }
-  self.cache[mask] = Some(result)
+  self.cache[state_key] = Some(result)
   result
 }
 
@@ -79,23 +88,28 @@ fn Search::reject(
   self : Search,
   parent : Int32,
   next : Int32,
-  unit : String?,
+  action : Action?,
   result : StateResult,
 ) -> Unit {
   if self.rejections.length() >= 8 || self.witnessed.contains(next) {
     return
   }
   let prior = []
+  let offline = []
   for i, id in self.units {
-    if mask_has(parent, i) {
-      prior.push(id)
+    match self.generation(parent, i) {
+      New => prior.push(id)
+      Offline => offline.push(id)
+      Old => ()
     }
   }
   self.witnessed[next] = true
   self.rejections.push(
     Json::object({
       "already_new": @json.to_json(prior),
-      "attempted_unit": nullable(unit),
+      "offline": @json.to_json(offline),
+      "attempted_unit": nullable(action.map(fn(a) { a.unit })),
+      "attempted_action": action.map(Action::view).unwrap_or(@json.null),
       "status": @json.to_json(result.status),
       "issue": result.witness.map(issue_json).unwrap_or(@json.null),
     }),
@@ -109,15 +123,15 @@ fn accepted(result : StateResult, include_unknown : Bool) -> Bool {
 
 ///|
 fn build_route(
-  units : Array[String],
+  actions : Array[Action],
   parent : Array[Int32],
-  replaced : Array[Int32],
+  action_taken : Array[Int32],
   target : Int32,
-) -> Array[String] {
+) -> Array[Action] {
   let reverse = []
   let mut cursor = target
   while cursor != 0 {
-    reverse.push(units[replaced[cursor]])
+    reverse.push(actions[action_taken[cursor]])
     cursor = parent[cursor]
   }
   let order = []
@@ -131,7 +145,7 @@ fn build_route(
 fn Search::find_route(
   self : Search,
   include_unknown : Bool,
-) -> Array[String]? raise PairLimit {
+) -> Array[Action]? raise PairLimit {
   let baseline = self.inspect(0)
   if !accepted(baseline, include_unknown) {
     self.reject(0, 0, None, baseline)
@@ -140,30 +154,37 @@ fn Search::find_route(
   let target = self.cache.length() - 1
   let queue = [0]
   let parent = Array::make(self.cache.length(), -1)
-  let replaced = Array::make(self.cache.length(), -1)
+  let action_taken = Array::make(self.cache.length(), -1)
   parent[0] = 0
   let mut cursor = 0
   while cursor < queue.length() {
-    let mask = queue[cursor]
+    let state_key = queue[cursor]
     cursor += 1
-    for position in self.order {
-      let required = self.prerequisites[position]
-      if mask_has(mask, position) || (mask & required) != required {
+    for action_index, action in self.actions {
+      let position = self.positions[action_index]
+      let before = match action.kind {
+        Stop | Replace => Old
+        Start => Offline
+      }
+      if self.generation(state_key, position) != before ||
+        self.prerequisites[position].any(fn(i) {
+          self.generation(state_key, i) != New
+        }) {
         continue
       }
-      let next = mask | (1 << position)
+      let next = state_key + self.stride[position]
       if parent[next] != -1 {
         continue
       }
       let result = self.inspect(next)
       if !accepted(result, include_unknown) {
-        self.reject(mask, next, Some(self.units[position]), result)
+        self.reject(state_key, next, Some(action), result)
         continue
       }
-      parent[next] = mask
-      replaced[next] = position
+      parent[next] = state_key
+      action_taken[next] = action_index
       if next == target {
-        return Some(build_route(self.units, parent, replaced, target))
+        return Some(build_route(self.actions, parent, action_taken, target))
       }
       queue.push(next)
     }
@@ -201,7 +222,7 @@ fn suggestion_report(
     "candidate_passes" =>
       "The recommended order was replayed with the same scope and checks."
     "no_order_without_known_failure" =>
-      "Every single-replacement order allowed by the plan constraints encounters a confirmed failure in this scope."
+      "Every action order allowed by the plan constraints encounters a confirmed failure in this scope."
     "unresolved_qos" =>
       "An order avoids known failures, but uncertainty prevents a verified recommendation."
     "unit_limit" =>
@@ -241,16 +262,6 @@ pub fn suggest(
   let new = parse_snapshot(new_text, "new")
   let plan = parse_plan(plan_text)
   let deployment = prepare(old, new, plan)
-  if plan.actions.any(fn(a) {
-      match a.kind {
-        Replace => false
-        _ => true
-      }
-    }) {
-    fail(
-      "plan", "suggest requires replace-only actions; use check or compare for stop/start",
-    )
-  }
   if plan.required.is_empty() {
     fail(
       "plan.required", "suggest requires at least one required subscription to preserve",
@@ -271,19 +282,33 @@ pub fn suggest(
   for i, unit in deployment.units {
     positions[unit] = i
   }
-  let prerequisites = Array::make(deployment.units.length(), 0)
+  let prerequisites : Array[Array[Int32]] = deployment.units.map(fn(_) { [] })
   for rule in plan.precedence {
-    let index = positions[rule.after]
-    prerequisites[index] = prerequisites[index] | (1 << positions[rule.before])
+    prerequisites[positions[rule.after]].push(positions[rule.before])
+  }
+  let radix = Array::make(deployment.units.length(), 2)
+  for action in plan.actions {
+    if action.kind is Stop {
+      radix[positions[action.unit]] = 3
+    }
+  }
+  let stride = []
+  let mut count = 1
+  for base in radix {
+    stride.push(count)
+    count *= base
   }
   let search : Search = {
     old,
     new,
     units: deployment.units,
-    order: initial.map(fn(id) { positions[id] }),
+    actions: plan.actions,
+    positions: initial.map(fn(id) { positions[id] }),
+    radix,
+    stride,
     prerequisites,
     required: plan.required,
-    cache: Array::make(1 << deployment.units.length(), None),
+    cache: Array::make(count, None),
     rejections: [],
     witnessed: Map([]),
     remaining_pairs: search_pair_limit,
@@ -306,7 +331,7 @@ pub fn suggest(
   }
   if route is Some(order) {
     let candidate : Plan = {
-      actions: order.map(fn(unit) { { kind: Replace, unit, } }),
+      actions: order,
       required: plan.required,
       precedence: plan.precedence,
     }
@@ -314,9 +339,20 @@ pub fn suggest(
     if run.report.code != 0 {
       fail("suggest", "the candidate did not pass replay")
     }
+    let explicit = radix.contains(3)
     let fields = {
-      "schema": @json.to_json("ros2-qos-plan/v1"),
-      "steps": @json.to_json(order),
+      "schema": @json.to_json(
+        if explicit {
+          "ros2-qos-plan/v2"
+        } else {
+          "ros2-qos-plan/v1"
+        },
+      ),
+      "steps": if explicit {
+        Json::array(order.map(Action::view))
+      } else {
+        @json.to_json(order.map(fn(a) { a.unit }))
+      },
       "required": Json::array(plan.required.map(requirement_json)),
     }
     if !plan.precedence.is_empty() {

@@ -280,7 +280,7 @@ def run_suite(cli, work):
     assert {row["issue"]["topic"] for row in blocked["examples_of_rejected_states"]} == {"/demo/scan", "/demo/return"}
     indeterminate = run_cli(cli, work, old, mixed, good, 2, operation="suggest")
     assert indeterminate["reason"] == "unresolved_qos" and indeterminate["recommended_plan"] is None
-    assert "replace-only" in run_cli(cli, work, old, new, restart, 64, operation="suggest")
+    assert run_cli(cli, work, old, new, restart, 1, operation="suggest")["reason"] == "no_order_without_known_failure"
     assert "at least one required" in run_cli(cli, work, old, new, dict(bad, required=[]), 64, operation="suggest")
     too_many = [{"id": f"spare-{i}", "endpoints": []} for i in range(9)]
     wide = dict(bad, steps=[*bad["steps"], *(unit["id"] for unit in too_many)])
@@ -440,6 +440,8 @@ def main():
     with TemporaryDirectory(prefix="qos-preflight-") as directory:
         evidence = run_suite(args.cli.resolve(), Path(directory))
         if (ROOT / "examples/four-unit/old.json").is_file():
+            from restart_matrix import check_restarts
+            evidence["restart_matrix"] = check_restarts(args.cli.resolve(), Path(directory), run_cli, example)
             from order_matrix import check_matrix
             evidence["order_matrix"] = check_matrix(args.cli.resolve(), Path(directory), run_cli, example)
             print("PASS: 24 orders, 360 subscription checks, first losses 18/4, valid 2")
