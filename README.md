@@ -29,6 +29,8 @@ python3 scripts/bridge_case.py --observer ./observer --cli dist/qos-preflight.js
 
 默认 `objective` 为 `strict`，任一路已确认 QoS 冲突会导致失败。若只要求指定订阅持续有足够来源，可在计划中设置 `"objective": "required"` 并非空声明 `required`。此时不兼容链路仍计入 `first_qos_mismatch` 且标为 `advisory`，未知策略或不完整图仍会阻止直接放行。查看每步 `confirmed_publisher_units`、`unresolved_publisher_units`、`unavailable_publisher_units`。`min_publisher_units` 不变，指定发布单元时备机不能代替它。建议顺序保留该目标，比较只允许相同目标。
 
+现场逐步放行可使用 [`live` 命令](docs/live.md)。`gate` 保持离线图核对语义。`live` 另查批次、新鲜度、有效收发序号与用户声明的最低条数和最低百分比。未知数据不会放行。[完整复测](evidence/nav2-v0.0.19.json) 中 S4 记录端同窗收到 32/32。另一次[推荐顺序试验](evidence/nav2-delivery-gap-v0.0.19.json)中，图预检通过，S2 记录端却收到 0/27。建议顺序只证明策略兼容，放行仍需核对现场交付。
+
 ## 从发行包开始
 
 在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下两条命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。

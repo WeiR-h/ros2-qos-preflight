@@ -103,6 +103,15 @@ def freeze(version, home, live_summary=None):
             live_record.update(result["checks"])
         else:
             live_record.update(map_publisher=result["new_map_publisher"], oracle_cases=result["oracle_cases"])
+            if "live_gate" in result:
+                sample = result["live_gate"]
+                report = sample["report"]
+                if report["evidence"] != "current" or report["graph_status"] != "match":
+                    raise ValueError("missing live-gate evidence")
+                if sha256(canonical_json(sample["observed"])) != sample["window"]["observed_sha256"]:
+                    raise ValueError("window belongs to another snapshot")
+                live_record.update(received=report["received_unique"], sent=report["sent_unique"],
+                                   delivery=report["delivery_status"])
     dist.mkdir(exist_ok=True)
     evidence.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="release-", dir=dist) as directory:

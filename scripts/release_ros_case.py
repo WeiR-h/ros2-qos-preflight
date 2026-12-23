@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import uuid
 from xml.etree import ElementTree
 
 import rclpy
@@ -79,14 +80,21 @@ def worker(unit, version, sent_file, received_file):
                 def heartbeat():
                     label = str(next(sequence))
                     writer.publish(String(data=label))
-                    sent.write(label + "\n")
+                    sent.write(f"{time.time_ns()} {label}\n")
 
-                node.create_subscription(OccupancyGrid, MAP, record_map, qos("RELIABLE", durability))
+                sub = node.create_subscription(OccupancyGrid, MAP, record_map, qos("RELIABLE", durability))
                 # Independent heartbeat isolates this route from the map application's behavior.
                 node.create_timer(0.05, heartbeat)
             else:
-                node.create_subscription(String, PLAN, lambda msg: received.write(msg.data + "\n"),
-                                         qos(reliability, "VOLATILE"))
+                sub = node.create_subscription(
+                    String, PLAN, lambda msg: received.write(f"{time.time_ns()} {msg.data}\n"),
+                    qos(reliability, "VOLATILE"))
+            if unit != "map":
+                ready = Path(received_file + ".ready")
+                def check_match():
+                    if not ready.exists() and sub.get_publisher_count() > 0:
+                        ready.write_text(str(time.time_ns()), encoding="ascii")
+                node.create_timer(0.01, check_match)
             try:
                 rclpy.spin(node)
             except (ExternalShutdownException, KeyboardInterrupt):
@@ -153,6 +161,8 @@ class Actor:
 def rollout(node, work, order, publisher):
     work.mkdir()
     active = {}
+    launched = {}
+    batch = uuid.uuid4().hex
     snapshots, counts = [], []
     config = "four-unit-nav2/v1" if publisher else "four-unit-probe/v1"
     manifest = scope()
@@ -167,6 +177,7 @@ def rollout(node, work, order, publisher):
             sys.executable, __file__, "_worker", unit, version, str(sent), str(received),
         ]
         with stem.with_suffix(".log").open("x", encoding="utf-8") as log:
+            launched[unit] = time.time_ns()
             process = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT)
         active[unit] = Actor(process, sent, received, native)
         if native:
@@ -179,12 +190,26 @@ def rollout(node, work, order, publisher):
                         for unit in snapshots[-1]["units"] if unit["id"] == replaced
                         for ep in unit["endpoints"]}
         seen = capture(node, manifest, config, f"{work.name}-S{index}", previous_gids=previous)
+        captured = time.time_ns()
+        seen.update(batch=batch, captured_ms=captured // 1_000_000)
         snapshots.append(seen)
         write_new(work / f"state-{index}.json", seen)
         assert all(actor.process.poll() is None for actor in active.values()), "a worker exited before sampling"
         # Observe new sends after graph stabilization, rather than counting historical samples.
         time.sleep(0.25)
+        if index == 0:
+            # Start each trial only after the initial compatible readers report a DDS match.
+            # Measure every later transition with the original fixed delay, including S4.
+            expiry = time.monotonic() + 6
+            ready_files = {k: Path(str(active[k].received) + ".ready") for k in ("planner", "display", "recorder")}
+            while not all(file.exists() for file in ready_files.values()) and time.monotonic() < expiry:
+                time.sleep(0.02)
+            if not all(file.exists() for file in ready_files.values()):
+                raise RuntimeError("initial subscriptions did not match before the startup timeout")
+            write_new(work / "startup.json", {k: (int(file.read_text()) - captured)/1e6
+                                           for k,file in ready_files.items()})
         before = {name: (count(actor.sent), count(actor.received)) for name, actor in active.items()}
+        start_ns = time.time_ns()
         deadline = time.monotonic() + 1.6
         nav2_sends = 0
         if active["map"].native:
@@ -194,6 +219,31 @@ def rollout(node, work, order, publisher):
                 time.sleep(0.10)
         time.sleep(max(0, deadline - time.monotonic()))
         assert all(actor.process.poll() is None for actor in active.values()), "a worker exited during sampling"
+        end_ns = time.time_ns()
+        if index == 4:
+            def events(file):
+                return [(int(ts), seq) for line in file.read_text(encoding="utf-8").splitlines()
+                        for ts, seq in [line.split()]]
+            sends = events(active["planner"].sent)
+            incoming = events(active["recorder"].received)
+            ready = Path(str(active["recorder"].received) + ".ready")
+            launched_at = launched["recorder"]
+            def offset(value):
+                return (value - launched_at) / 1_000_000 if value else None
+            write_new(work / "s4-timing.json", {
+                "recorder_launch_ns": str(launched_at), "stable_graph_ms": offset(captured),
+                "first_match_ms": offset(int(ready.read_text())) if ready.exists() else None,
+                "first_callback_ms": offset(incoming[0][0]) if incoming else None,
+                "start_after_launch_ms": offset(start_ns), "duration_ms": (end_ns-start_ns) / 1_000_000,
+            })
+            write_new(work / "s4-window.json", {
+                "schema":"ros2-qos-window/v1", "batch":batch, "stage":4,
+                "unit":"recorder", "endpoint":"plan_in",
+                "observed_sha256":sha256((work / "state-4.json").read_bytes()).hexdigest(),
+                "start_ms":start_ns // 1_000_000, "end_ms":end_ns // 1_000_000,
+                "sent":[seq for ts,seq in sends if start_ns <= ts < end_ns],
+                "received":[seq for ts,seq in incoming if start_ns <= ts < end_ns],
+            })
         delta = {name: (count(actor.sent) - before[name][0], count(actor.received) - before[name][1])
                  for name, actor in active.items()}
         map_sends = nav2_sends if active["map"].native else delta["map"][0]
@@ -233,7 +283,7 @@ def invoke(cli, command, paths, output, code):
     if result.returncode != code or result.stderr:
         raise RuntimeError(f"{command}: expected {code}, got {result.returncode}: {result.stderr} {result.stdout[:1500]}")
     report = json.loads(result.stdout)
-    assert report["input_sha256"] == {key: sha256(path.read_bytes()).hexdigest() for key, path in paths.items()}
+    assert report["input_sha256"] == {key: sha256(path.read_bytes()).hexdigest() for key, path in paths.items() if key != "stage"}
     write_new(output, report)
     return report
 
@@ -274,6 +324,18 @@ def run(node, cli, work, strategy):
 
     good_samples = rollout(node, good_dir, chosen["steps"], publisher)
     good_input = dict(snapshots, plan=good_plan)
+    window = json.loads((good_dir / "s4-window.json").read_bytes())
+    timing = json.loads((good_dir / "s4-timing.json").read_bytes())
+    criteria = dict(schema="ros2-qos-criteria/v1", batch=window["batch"], unit="recorder",
+                    endpoint="plan_in", minimum=10, min_percent=90, max_age_ms=60000)
+    write_new(good_dir / "criteria.json", criteria)
+    tx, rx = set(window["sent"]), set(window["received"])
+    expected = int(len(tx & rx) < 10 or len(tx & rx) * 100 < 90 * len(tx))
+    observed = good_dir / "state-4.json"
+    decision = invoke(cli, "live", dict(good_input, observed=observed, stage=4, criteria=good_dir / "criteria.json",
+                      window=good_dir / "s4-window.json"), work / "live-gate.json", expected)
+    assert decision["graph_status"] == "match" and decision["received_unique"] == len(tx & rx)
+    print("S4 recorder", len(tx & rx), "/", len(tx), timing, flush=True)
     good = invoke(cli, "check", good_input, work / "recommended-report.json", 0)
     validate_delivery(good, good_samples)
     assert invoke(cli, "verify", dict(good_input, observed=good_dir / "observed.json"),
@@ -287,6 +349,11 @@ def run(node, cli, work, strategy):
         "cli_sha256": sha256(cli.read_bytes()).hexdigest(),
         "environment": {"distro": os.environ["ROS_DISTRO"], "rmw": os.environ["RMW_IMPLEMENTATION"],
                         "domain": node.context.get_domain_id()},
+        "initial_match_relative_to_stable_graph_ms": {
+            label: json.loads((folder / "startup.json").read_bytes())
+            for label, folder in (("original", bad_dir), ("recommended", good_dir))},
+        "live_gate": dict(criteria=criteria, window=window, report=decision, timing=timing,
+                          observed=json.loads(observed.read_bytes())),
         "new_map_publisher": "Nav2 map_server" if publisher else "rclpy probe",
         "nav2_version": publisher.version if publisher else None,
         "package_versions": {p: subprocess.run(
