@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/json",
+  "OJII3/ros2-mbt/transport" @transport,
+  "OJII3/ros2-mbt/rtps/core" @core,
+  "OJII3/ros2-mbt/rtps/discovery" @d,
+  "moonbitlang/core/async",
+}
+supported_targets = "native"
+options("allow-experimental-packages": [ "moonbitlang/core/async" ])
+pkgtype(kind: "executable")

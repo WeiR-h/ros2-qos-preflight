@@ -1,0 +1,69 @@
+{
+  "version": "v0.0.17",
+  "compiler": "v1.0.0-rc3+59b6157b9 (2026-12-22)",
+  "moon": "moon 0.1.20261218 (6ec65ea 2026-12-18)",
+  "node": "v24.13.0",
+  "cli_sha256": "93a67840c574fe8bd054e443bf98aebcb6d03b944a2a0fa16d7e2abea90ab054",
+  "source_sha256": {
+    "builder.mbt": "d70d6ad6b40c42bcfd8fb0b10a00bd6091e743ccb03112dde5ed2a4c2ec01ddf",
+    "cmd/qos-preflight/main.mbt": "616fff5e68c6c0ec3aebffa614a0e5220c95470f84accd917e6f3c966bd523ac",
+    "cmd/qos-preflight/moon.pkg": "9d4dce2635c0b0d7a1418ef8ea2236bd4466a7f6d71ab320978531547c3b5a7b",
+    "compare.mbt": "702afa8c5b1c53e49496f4eeac4a8614a921be1771cebd03d2b161b870106944",
+    "deployment.mbt": "6b1e7115361a13a92ea9a6099fb66bda9a580447b4715d667278f60b2f9879ea",
+    "impact.mbt": "e08ef549b6104452f225ef27629407b70324ba8929dd11a6a681f4e90d738dd2",
+    "input.mbt": "fe1185e31aa1f74c5cfa41223ad94315d2405864fef6f9ea2df2234f8d93de37",
+    "moon.mod": "a07176b594a10942f241a117adb36b54f838b4750b6006b7c4e79f12c0693cc9",
+    "moon.pkg": "0c9c8b5768ee43ba43fead81e79b877ec73f2ab9742f23fc18d5c816775b3272",
+    "policy_wbtest.mbt": "8dc224ee825a349fde818f9c3ac6eb9e8e54b8341de85438ba6fe1283bc24865",
+    "replay.mbt": "ba9ca328570bcd8d0b5c6fd979c31556f153a248f5b1a33ca6587fad632149f8",
+    "restart_wbtest.mbt": "bf91c2d7ad87b03d761b157c5ccb398320d02510448dd5ac76fab917da2fbea9",
+    "scripts/acceptance.py": "c076a63be63e4f2d96cec2caea1eef9c4299f0b99a872499bae12c8230cf2abf",
+    "scripts/bridge_build.py": "4a7fe7a45c730502df2bb5c69a305bbc6e4be6b4f3c91dd3ac2e808458876d00",
+    "scripts/bridge_case.py": "ff9475d67b8c2380abaf55bac3a467d834ef61d8f5b44d7fb949ae2ab59d53f1",
+    "scripts/bridge_replay.py": "1aac581dfe24da36eb7e0f892eae421c1a48526e3b61f7acc9f6f615401b292c",
+    "scripts/bundle_observed.py": "591ef7c2d46b6c2bb15f6c5e13b279911a46ff4b555dcd2babadb6fa3a621f9a",
+    "scripts/ci_toolchain.py": "bad3f412681a1e2e288d7d69f77bdc402cae7552994fd2f7cf6b4f571a5d2e8f",
+    "scripts/consumer.py": "f8569b2965408599b96bea23b742cb2767b0aab074d4c2e977348b3c266e774d",
+    "scripts/deadline_case.py": "eb9c7af3b7015c2b7b6bcc8c1e108866779074b1adeb79f426f35ce86253a6ce",
+    "scripts/deadline_replay.py": "eaf996ec4274f2534f100bb65026e37f1e470578e96d4a690c68bd8110da0374",
+    "scripts/demo.py": "b3af88b5aab3c757b368d797902e8dda55cd25b2addfe04ff6091ef8a2251a33",
+    "scripts/order_matrix.py": "6cda0e70d82f41d32264eb9cb3e59ae794a269563bfb83c80f10975a1b37960e",
+    "scripts/package_release.py": "6efda8f38bb086cc4e5527a302fc2638eb50c6149b2b4555c2d0eb1982eb22ce",
+    "scripts/release_ros_case.py": "eb028dba2424f7f242c1771ffe6fed84cb278c771d91d48eca3f45bf493836ae",
+    "scripts/restart_matrix.py": "0206aa52fbe2ae009f41bbc18f438c487d5e85e9165f7692e7afef5f022a2f94",
+    "scripts/ros_acceptance.py": "a259cef88c33370b73e70d42234caf1c3020affbede253267169f5915fda1d9a",
+    "scripts/ros_capture.py": "1021c9ca77feb578e6ffeb294f43412ef0f17b45a489a736b705e4b66c50c87c",
+    "scripts/sensor_case.py": "9b6f6522e5221e4697a849f521a8b02923f96476c567ecf14bd3210710c11a33",
+    "scripts/sensor_replay.py": "db9638d100178e3ab5b28d7c8cedbe9fd5b5c27c0266e6c5532341d3488d68b2",
+    "suggest.mbt": "aef1d99feff0799f874ede6d357a53d06df0cabba673e6366a124e2e032fc0a9",
+    "verify.mbt": "ca6e43d4ab0eb9d6870420cb5fa645a10b03cc88c45de4014e68fa8b0aefa449",
+    "version.mbt": "dbea23e4c4f422b4a786bcbe4579e9d17e5895eea5cdfa8f6b60000d371636ca"
+  },
+  "local_checks": [
+    "moon check --target js --deny-warn",
+    "moon test --target js --deny-warn",
+    "MoonBit JS release build",
+    "24 permutations / 360 subscription checks",
+    "offline acceptance",
+    "clean ZIP consumer",
+    "separate MoonBit client",
+    "offline three-scenario demo",
+    "licenses and notices",
+    "temperature measurements and gate replay"
+  ],
+  "live_validation": {
+    "file": "evidence/bridge-v0.0.17.json",
+    "sha256": "8988d45c0215394d41759e6fcfabf1e2acf26b3590b6368bfa3053eb70235fd2",
+    "endpoints": 6,
+    "statuses": [
+      "pass",
+      "fail",
+      "pass"
+    ]
+  },
+  "archive": {
+    "file": "qos-preflight-0.0.17.zip",
+    "sha256": "b18e4444373d5aae239f54788433884dd62511dcc98d3df1d854d6bce39b361d",
+    "entries": 99
+  }
+}

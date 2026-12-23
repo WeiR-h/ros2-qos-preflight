@@ -45,7 +45,7 @@ def sources():
     fixed = ("README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY.md", "toolchain.json",
              "moon.mod", "moon.pkg", "evidence/README.md")
     globs = ("*.mbt", "cmd/**/*.mbt", "cmd/**/moon.pkg", "examples/**/*.json",
-             "scripts/*.py", "examples/consumer/*.in", "licenses/*.txt", "evidence/*.json", "evidence/*.md", "docs/*.md", "docs/workflows/*.yml")
+             "scripts/*.py", "examples/consumer/*.in", "examples/bridge/*.in", "licenses/*.txt", "evidence/*.json", "evidence/*.md", "docs/*.md", "docs/workflows/*.yml")
     names = sorted({*fixed, *(p.relative_to(ROOT).as_posix()
                               for pattern in globs for p in ROOT.glob(pattern) if p.is_file())})
     return {name: (ROOT / name).read_bytes() for name in names}
@@ -96,6 +96,10 @@ def freeze(version, home, live_summary=None):
         elif result.get("schema") == "ros2-qos-deadline-validation/v1":
             if result["checks"] != {"runs": 6, "stages": 18, "mismatches": 3, "compatible": 15}:
                 raise ValueError("deadline observations incomplete")
+            live_record.update(result["checks"])
+        elif result.get("schema") == "ros2-qos-bridge/v1":
+            if result["checks"] != {"endpoints": 6, "statuses": ["pass", "fail", "pass"]}:
+                raise ValueError("bridge evidence incomplete")
             live_record.update(result["checks"])
         else:
             live_record.update(map_publisher=result["new_map_publisher"], oracle_cases=result["oracle_cases"])

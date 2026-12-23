@@ -1,0 +1,53 @@
+///|
+/// Read the two endpoints created by scripts/bridge_case.py in an isolated local domain.
+async fn main {
+  let prefix = @core.GuidPrefix::from_array([0x51,0x4F,0x53,0x43,0x48,0x45,0x43,0x4B,0,0,0,3]).unwrap()
+  let localhost = 0x7F000001U
+  let peer = @transport.RosParticipant::new_ddsi(prefix,@core.VendorId::new(1,15),93U,3U,localhost,15,1L,multicast_interface=localhost).unwrap()
+  defer peer.close()
+  peer.set_ros_node_identity("/", "preflight_observer").unwrap()
+  peer.register_ros_discovery_info(@core.EntityId::new(b"qos",0x03).unwrap(),@core.EntityId::new(b"qos",0x04).unwrap()).unwrap()
+  let mut got_tx = false
+  let mut got_rx = false
+  for i in 0..<150 {
+    if i % 5 == 0 { peer.announce_spdp_once().unwrap() }
+    match @async.with_timeout_opt(120,async fn() { peer.receive_discovery_once() }) {
+      Some(Ok((_,Publication(ep)))) if ep.topic_name() == "rt/preflight_probe" && !got_tx => {
+        show_port(ep, true)
+        got_tx = true
+      }
+      Some(Ok((_,Subscription(ep)))) if ep.topic_name() == "rt/preflight_probe" && !got_rx => {
+        show_port(ep, false)
+        got_rx = true
+      }
+      Some(Err(err)) => println(err)
+      _ => ()
+    }
+    if got_tx && got_rx { return }
+  }
+  println("missing endpoints")
+}
+
+///|
+fn show_port(ep : @d.SedpEndpointData, writer : Bool) -> Unit {
+  let q = ep.qos().unwrap()
+  let gid = StringBuilder()
+  for b in ep.endpoint_guid().to_bytes() {
+    let digit = b.to_hex()
+    if digit.length() == 1 { gid.write_string("0") }
+    gid.write_string(digit)
+  }
+  let supplied = ep.extra_parameters().map(fn(p) { p.id() })
+  let result = Json::object({
+    "direction": @json.to_json(if writer { "publisher" } else { "subscription" }),
+    "gid": @json.to_json(gid.to_string()),
+    "topic": @json.to_json(ep.topic_name()),
+    "message_type": @json.to_json(ep.type_name()),
+    "type_hash": @json.to_json(ep.type_hash().unwrap()),
+    "reliability": if supplied.contains(@core.PID_RELIABILITY) { @json.to_json(q.reliability()) } else { @json.null },
+    "durability": if supplied.contains(@core.PID_DURABILITY) { @json.to_json(q.durability()) } else { @json.null },
+    "seconds": if supplied.contains(@core.PID_DEADLINE) { @json.to_json(q.deadline_seconds()) } else { @json.null },
+    "fraction": if supplied.contains(@core.PID_DEADLINE) { @json.to_json(q.deadline_fraction()) } else { @json.null },
+  })
+  println(result.stringify())
+}

@@ -12,6 +12,19 @@
 
 用 `python scripts/deadline_replay.py` 复验 [deadline 现场记录](evidence/deadline-v0.0.16.json)。采集清单使用 `ros2-qos-capture/v2`，新旧及观测快照统一使用 `ros2-qos-snapshot/v2`。端点 `deadline_ns` 为正整数十进制字符串，最大 `9223372036854775807`。`default` 表示无有限时限，缺失、`null` 或 `unknown` 表示未知。发布端承诺的最大间隔必须小于等于订阅端要求，默认发布端无法满足有限时限。这里只检查[策略匹配](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)，运行中的超期事件需另行观测。v1 继续检查原有两项策略。
 
+MoonBit 调用方可直接使用 `Port`、`Need`、`snapshot()` 和 `rollout()`，枚举限制方向和策略，未观测值使用 `None`。运行 `python scripts/consumer.py` 从公开仓库安装本版并验证[独立调用示例](examples/consumer/review.mbt.in)，加 `--local` 可离线复验。
+
+### 可选的 MoonBit 原生发现对照
+
+运行 `python scripts/bridge_replay.py` 可离线复核[三阶段发现记录](evidence/bridge-v0.0.17.json)。本机 ROS 域 93 的两个 String 端点由 rclpy 创建。原生观察程序通过 SEDP 独立获取 GID、方向、DDS 主题与类型、类型哈希、可靠性、持久性和 deadline。节点名与部署映射由清单提供。两条路径六次端点对比一致，三个阶段分别通过、失败、通过。仅验证该受控主题，不能推断任意 DDS 图的完整性。
+
+在具备 MoonBit RC3、C 编译器和 Jazzy 的 Linux 本机，先激活 ROS 环境，使用空闲域 93 和回环接口。构建命令会单独下载 ros2-mbt 0.15.2，在临时副本适配其与新版 core 不兼容的三个 UDP 调用。核心包和离线 CLI 无需该依赖。
+
+```sh
+python3 scripts/bridge_build.py --out ./observer
+python3 scripts/bridge_case.py --observer ./observer --cli dist/qos-preflight.js --out ./observed.json
+```
+
 ## 从发行包开始
 
 在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下两条命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。

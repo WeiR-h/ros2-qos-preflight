@@ -454,6 +454,8 @@ def main():
     with TemporaryDirectory(prefix="qos-preflight-") as directory:
         evidence = run_suite(args.cli.resolve(), Path(directory))
         if (ROOT / "examples/four-unit/old.json").is_file():
+            from bridge_replay import check_bridge
+            evidence["bridge"] = check_bridge(args.cli.resolve())
             from deadline_replay import replay_deadlines
             evidence["deadline"] = replay_deadlines(args.cli.resolve())
             from sensor_replay import check_temperature

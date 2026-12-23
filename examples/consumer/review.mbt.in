@@ -52,3 +52,23 @@ test "two measured sensor streams remain available one at a time" {
   assert_true(@qos.gate(old, new, replacement, {{both_off}}, 2).verdict() == @qos.Fail)
   assert_true(@qos.gate(old, new, replacement, {{recovered}}, 2).verdict() == @qos.Pass)
 }
+
+///|
+test "typed input checks a nanosecond change without constructing JSON" {
+  let tx : @qos.Port = {
+    id: "out", node: "/source", direction: Publisher, topic: "/reading",
+    message_type: "std_msgs/msg/String", type_hash: Some("RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+    gid: None, reliability: Some(Reliable), durability: Some(Volatile), deadline: Some(Nanoseconds(100000000L)),
+  }
+  let rx = { ..tx, id: "in", node: "/sink", direction: Subscription, }
+  let before = @qos.snapshot("old", 92, "test", [("tx", [tx]), ("rx", [rx])], complete=true, deadlines=true)
+  let faster = Some(@qos.Nanoseconds(20000000L))
+  let after = @qos.snapshot("new", 92, "test", [("tx", [{ ..tx, deadline: faster, }]), ("rx", [{ ..rx, deadline: faster, }])], complete=true, deadlines=true)
+  let need : @qos.Need = {unit: "rx", endpoint: "in", minimum: 1, publisher: None,}
+  let wrong = @qos.rollout([ReplaceUnit("rx"), ReplaceUnit("tx")], [need])
+  let good = @qos.rollout([ReplaceUnit("tx"), ReplaceUnit("rx")], [need], precedence=[("tx","rx")])
+  assert_eq(@qos.analyze(before,after,wrong).first_required_loss(), Some(1))
+  assert_true(@qos.analyze(before,after,good).verdict() == @qos.Pass)
+  let invalid = Some(@qos.snapshot("bad", 92, "test", [("tx",[tx])], complete=true)) catch { _ => None }
+  assert_true(invalid is None)
+}

@@ -1,0 +1,255 @@
+{
+  "schema": "ros2-qos-bridge/v1",
+  "stages": [
+    {
+      "rclpy": {
+        "schema": "ros2-qos-snapshot/v2",
+        "source": "probe-S0",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 93,
+          "config_id": "local"
+        },
+        "units": [
+          {
+            "id": "tx",
+            "endpoints": [
+              {
+                "id": "data",
+                "node": "/probe_tx",
+                "topic": "/preflight_probe",
+                "direction": "publisher",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec0056ae0000000000003003",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE",
+                "deadline_ns": "100000000"
+              }
+            ]
+          },
+          {
+            "id": "rx",
+            "endpoints": [
+              {
+                "id": "data",
+                "node": "/probe_rx",
+                "topic": "/preflight_probe",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec0056ae0000000000003104",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE",
+                "deadline_ns": "100000000"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-23T09:53:50.448420+00:00",
+        "unmapped_peers": []
+      },
+      "sedp": [
+        {
+          "direction": "publisher",
+          "gid": "010fc2bfec0056ae0000000000003003",
+          "topic": "rt/preflight_probe",
+          "message_type": "std_msgs::msg::dds_::String_",
+          "type_hash": [
+            "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18"
+          ],
+          "reliability": 2,
+          "durability": 0,
+          "seconds": 0,
+          "fraction": 429496730
+        },
+        {
+          "direction": "subscription",
+          "gid": "010fc2bfec0056ae0000000000003104",
+          "topic": "rt/preflight_probe",
+          "message_type": "std_msgs::msg::dds_::String_",
+          "type_hash": [
+            "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18"
+          ],
+          "reliability": 2,
+          "durability": 0,
+          "seconds": 0,
+          "fraction": 429496730
+        }
+      ]
+    },
+    {
+      "rclpy": {
+        "schema": "ros2-qos-snapshot/v2",
+        "source": "probe-S1",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 93,
+          "config_id": "local"
+        },
+        "units": [
+          {
+            "id": "tx",
+            "endpoints": [
+              {
+                "id": "data",
+                "node": "/probe_tx",
+                "topic": "/preflight_probe",
+                "direction": "publisher",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec0056ae0000000000003003",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE",
+                "deadline_ns": "100000000"
+              }
+            ]
+          },
+          {
+            "id": "rx",
+            "endpoints": [
+              {
+                "id": "data",
+                "node": "/probe_rx",
+                "topic": "/preflight_probe",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec0056ae0000000000003204",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE",
+                "deadline_ns": "20000000"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-23T09:53:51.333554+00:00",
+        "unmapped_peers": []
+      },
+      "sedp": [
+        {
+          "direction": "publisher",
+          "gid": "010fc2bfec0056ae0000000000003003",
+          "topic": "rt/preflight_probe",
+          "message_type": "std_msgs::msg::dds_::String_",
+          "type_hash": [
+            "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18"
+          ],
+          "reliability": 2,
+          "durability": 0,
+          "seconds": 0,
+          "fraction": 429496730
+        },
+        {
+          "direction": "subscription",
+          "gid": "010fc2bfec0056ae0000000000003204",
+          "topic": "rt/preflight_probe",
+          "message_type": "std_msgs::msg::dds_::String_",
+          "type_hash": [
+            "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18"
+          ],
+          "reliability": 2,
+          "durability": 0,
+          "seconds": 0,
+          "fraction": 85899346
+        }
+      ]
+    },
+    {
+      "rclpy": {
+        "schema": "ros2-qos-snapshot/v2",
+        "source": "probe-S2",
+        "complete": true,
+        "environment": {
+          "distro": "jazzy",
+          "rmw": "rmw_fastrtps_cpp",
+          "domain_id": 93,
+          "config_id": "local"
+        },
+        "units": [
+          {
+            "id": "tx",
+            "endpoints": [
+              {
+                "id": "data",
+                "node": "/probe_tx",
+                "topic": "/preflight_probe",
+                "direction": "publisher",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec0056ae0000000000003303",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE",
+                "deadline_ns": "20000000"
+              }
+            ]
+          },
+          {
+            "id": "rx",
+            "endpoints": [
+              {
+                "id": "data",
+                "node": "/probe_rx",
+                "topic": "/preflight_probe",
+                "direction": "subscription",
+                "message_type": "std_msgs/msg/String",
+                "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                "gid": "010fc2bfec0056ae0000000000003204",
+                "reliability": "RELIABLE",
+                "durability": "VOLATILE",
+                "deadline_ns": "20000000"
+              }
+            ]
+          }
+        ],
+        "captured_at": "2026-12-23T09:53:57.329203+00:00",
+        "unmapped_peers": []
+      },
+      "sedp": [
+        {
+          "direction": "publisher",
+          "gid": "010fc2bfec0056ae0000000000003303",
+          "topic": "rt/preflight_probe",
+          "message_type": "std_msgs::msg::dds_::String_",
+          "type_hash": [
+            "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18"
+          ],
+          "reliability": 2,
+          "durability": 0,
+          "seconds": 0,
+          "fraction": 85899346
+        },
+        {
+          "direction": "subscription",
+          "gid": "010fc2bfec0056ae0000000000003204",
+          "topic": "rt/preflight_probe",
+          "message_type": "std_msgs::msg::dds_::String_",
+          "type_hash": [
+            "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18"
+          ],
+          "reliability": 2,
+          "durability": 0,
+          "seconds": 0,
+          "fraction": 85899346
+        }
+      ]
+    }
+  ],
+  "upstream": "OJII3/ros2-mbt@0.15.2 + temporary RC3 UDP API adaptation",
+  "observer_sha256": "04e47fe2bac2ecfebf978756efae8dd4cac673419a5b953ccd0b06be47fdde53",
+  "cli_sha256": "93a67840c574fe8bd054e443bf98aebcb6d03b944a2a0fa16d7e2abea90ab054",
+  "tool": "ros2-qos-preflight 0.0.17",
+  "status": "pass",
+  "checks": {
+    "endpoints": 6,
+    "statuses": [
+      "pass",
+      "fail",
+      "pass"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 name = "WeiR-h/ros2-qos-preflight"
 
-version = "0.0.16"
+version = "0.0.17"
 
 readme = "README.md"
 

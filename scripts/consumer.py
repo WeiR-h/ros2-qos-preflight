@@ -65,7 +65,7 @@ def exercise(local):
         (app / "review.mbt").write_text(body, encoding="utf-8")
         run("test", "--target", "js", "--deny-warn")
         print("PASS", MODULE + "@" + version, "workspace" if local else "registry",
-              "rollout, duplicate publishers, stage drift, unknown and invalid input, sensor restarts")
+              "rollout, duplicate publishers, stage drift, unknown and invalid input, sensor restarts, typed deadline")
 
 
 if __name__ == "__main__":
