@@ -171,8 +171,17 @@ pub fn Report::summary_zh(self : Report) -> String {
     return self.summary
   }
   let verdict = match self.verdict() {
-    Pass =>
+    Pass => {
+      if label_of(self.data, "objective") == "required" {
+        if lookup(self.data, "first_qos_mismatch") is Number(i, ..) {
+          return "必需订阅通过。S" +
+            i.to_int().to_string() +
+            " 存在单路冲突，详见 --json。"
+        }
+        return "通过。每个阶段的必需订阅均满足最低来源数。"
+      }
       return "通过。所有稳定阶段均通过所选 QoS 与订阅检查。"
+    }
     Fail => "检查失败"
     Unknown => "证据不足"
   }

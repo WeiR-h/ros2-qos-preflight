@@ -468,6 +468,7 @@ pub fn gate(
     deployment.units,
     state,
     plan.required,
+    plan.required_only,
     stage,
     action,
     50000,

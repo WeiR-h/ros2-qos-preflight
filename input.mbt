@@ -65,6 +65,7 @@ priv struct Precedence {
 
 ///|
 priv struct Plan {
+  required_only : Bool
   actions : Array[Action]
   required : Array[Requirement]
   precedence : Array[Precedence]
@@ -365,7 +366,11 @@ fn parse_plan(text : String, path~ : String = "plan") -> Plan raise InputError {
     "ros2-qos-plan/v2" => false
     _ => fail(path + ".schema", "expected ros2-qos-plan/v1 or ros2-qos-plan/v2")
   }
-  keys_allowed(fields, ["schema", "steps", "required", "precedence"], path)
+  keys_allowed(
+    fields,
+    ["schema", "steps", "required", "precedence", "objective"],
+    path,
+  )
   let actions = []
   let raw = list(field(fields, "steps", path), path + ".steps")
   let max = if legacy { 128 } else { 256 }
@@ -444,7 +449,20 @@ fn parse_plan(text : String, path~ : String = "plan") -> Plan raise InputError {
     None => []
     Some(value) => parse_precedence(value, path + ".precedence")
   }
-  { actions, required, precedence, }
+  let required_only = match fields.get("objective") {
+    None | Some(String("strict")) => false
+    Some(String("required")) => {
+      if required.is_empty() {
+        fail(
+          path + ".required",
+          "required objective needs at least one subscription",
+        )
+      }
+      true
+    }
+    _ => fail(path + ".objective", "expected strict or required")
+  }
+  { actions, required, precedence, required_only, }
 }
 
 ///|

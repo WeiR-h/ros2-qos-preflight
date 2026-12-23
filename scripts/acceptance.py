@@ -66,6 +66,10 @@ def publisher_redundancy(cli, work, old, new, bad):
         {"kind": "replace", "unit": "camera"}, {"kind": "replace", "unit": "consumer"},
     ]}
     report = run_cli(cli, work, before, after, restart, 1)
+    required_restart = dict(restart, objective="required")
+    check = run_cli(cli, work, before, after, required_restart, 1)
+    assert check["first_required_loss"] == 1 and check["steps"][1]["action"]["kind"] == "stop"
+    assert run_cli(cli, work, before, after, required_restart, 1, operation="suggest")["recommended_plan"] is None
     assert report["first_required_loss"] == 1
     stages = [stage["required"][0] for stage in report["steps"]]
     assert stages[0]["identity_evidence"] == "logical_units"
@@ -208,6 +212,22 @@ def run_suite(cli, work):
     spare_result = run_cli(cli, work, with_spare(old), with_spare(new), with_backup, 1)
     assert spare_result["first_qos_mismatch"] == 1 and spare_result["first_required_loss"] is None
     assert spare_result["steps"][1]["required"][0]["matched_publishers"] == 1
+    continuity = dict(with_backup, objective="required")
+    protected = run_cli(cli, work, with_spare(old), with_spare(new), continuity, 0)
+    assert protected["first_qos_mismatch"] == 1 and protected["first_failure"] is None
+    assert protected["steps"][1]["issues"][0]["severity"] == "advisory"
+    assert "单路冲突" in run_cli(cli, work, with_spare(old), with_spare(new), continuity, 0, text="zh")
+    route = protected["steps"][1]["required"][0]
+    assert route["confirmed_publisher_units"] == ["backup"] and route["unavailable_publisher_units"] == ["camera"]
+    recommended = run_cli(cli, work, with_spare(old), with_spare(new), continuity, 0, operation="suggest")
+    assert recommended["recommended_plan"]["objective"] == "required"
+    assert recommended["recommended_plan"]["steps"] == continuity["steps"]
+    assert run_cli(cli, work, old, new, dict(bad, objective="required"), 1)["first_required_loss"] == 1
+    for invalid in (dict(bad, objective="other"), dict(bad, objective="required", required=[])):
+        run_cli(cli, work, old, new, invalid, 64)
+    assert "objective" in run_cli(cli, work, old, new, good, 64, operation="compare",
+                                 extra={"--against": dict(bad, objective="required")})
+    run_cli(cli, work, dict(old, complete=False), new, dict(good, objective="required"), 2)
     fixed_source = dict(with_backup, required=[dict(bad["required"][0], publisher_unit="camera")])
     assert run_cli(cli, work, with_spare(old), with_spare(new), fixed_source, 1)["first_required_loss"] == 1
 

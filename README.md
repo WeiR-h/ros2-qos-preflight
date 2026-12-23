@@ -25,6 +25,10 @@ python3 scripts/bridge_build.py --out ./observer
 python3 scripts/bridge_case.py --observer ./observer --cli dist/qos-preflight.js --out ./observed.json
 ```
 
+### 有备用发布端时如何判定
+
+默认 `objective` 为 `strict`，任一路已确认 QoS 冲突会导致失败。若只要求指定订阅持续有足够来源，可在计划中设置 `"objective": "required"` 并非空声明 `required`。此时不兼容链路仍计入 `first_qos_mismatch` 且标为 `advisory`，未知策略或不完整图仍会阻止直接放行。查看每步 `confirmed_publisher_units`、`unresolved_publisher_units`、`unavailable_publisher_units`。`min_publisher_units` 不变，指定发布单元时备机不能代替它。建议顺序保留该目标，比较只允许相同目标。
+
 ## 从发行包开始
 
 在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下两条命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。

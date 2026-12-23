@@ -41,7 +41,12 @@ test "30 interleavings times two independent-source thresholds" {
               min_publisher_units: minimum,
               publisher_unit: None,
             }
-            let plan : Plan = { actions, required: [req], precedence: [], }
+            let plan : Plan = {
+              actions,
+              required: [req],
+              precedence: [],
+              required_only: false,
+            }
             let states = prepare(snapshot, snapshot, plan)
             let result = replay(snapshot, snapshot, plan, states)
             let expected = if minimum == 2 {

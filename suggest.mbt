@@ -21,6 +21,7 @@ priv struct Search {
   radix : Array[Int32]
   prerequisites : Array[Array[Int32]]
   required : Array[Requirement]
+  required_only : Bool
   // The QoS result depends on the generation of each unit, independent of path.
   cache : Array[StateResult?]
   rejections : Array[Json]
@@ -60,6 +61,7 @@ fn Search::inspect(
     self.units,
     state,
     self.required,
+    self.required_only,
     0,
     None,
     self.remaining_pairs,
@@ -308,6 +310,7 @@ pub fn suggest(
     stride,
     prerequisites,
     required: plan.required,
+    required_only: plan.required_only,
     cache: Array::make(count, None),
     rejections: [],
     witnessed: Map([]),
@@ -333,6 +336,7 @@ pub fn suggest(
     let candidate : Plan = {
       actions: order,
       required: plan.required,
+      required_only: plan.required_only,
       precedence: plan.precedence,
     }
     let run = replay(old, new, candidate, prepare(old, new, candidate))
@@ -354,6 +358,9 @@ pub fn suggest(
         @json.to_json(order.map(fn(a) { a.unit }))
       },
       "required": Json::array(plan.required.map(requirement_json)),
+    }
+    if plan.required_only {
+      fields["objective"] = @json.to_json("required")
     }
     if !plan.precedence.is_empty() {
       fields["precedence"] = Json::array(

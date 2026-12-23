@@ -26,7 +26,7 @@ def canonical_json(data):
 
 def command(*argv, cwd=ROOT, env=None, capture=False):
     completed = subprocess.run(list(map(str, argv)), cwd=cwd, env=env,
-                               check=True, timeout=180, capture_output=capture,
+                               check=True, timeout=420, capture_output=capture,
                                encoding="utf-8")
     return completed.stdout.strip() if capture else None
 

@@ -65,6 +65,8 @@ test "typed input checks a nanosecond change without constructing JSON" {
   let faster = Some(@qos.Nanoseconds(20000000L))
   let after = @qos.snapshot("new", 92, "test", [("tx", [{ ..tx, deadline: faster, }]), ("rx", [{ ..rx, deadline: faster, }])], complete=true, deadlines=true)
   let need : @qos.Need = {unit: "rx", endpoint: "in", minimum: 1, publisher: None,}
+  let continuity = @qos.rollout([ReplaceUnit("rx"), ReplaceUnit("tx")], [need], required_only=true)
+  assert_eq(@qos.analyze(before,after,continuity).first_required_loss(), Some(1))
   let wrong = @qos.rollout([ReplaceUnit("rx"), ReplaceUnit("tx")], [need])
   let good = @qos.rollout([ReplaceUnit("tx"), ReplaceUnit("rx")], [need], precedence=[("tx","rx")])
   assert_eq(@qos.analyze(before,after,wrong).first_required_loss(), Some(1))

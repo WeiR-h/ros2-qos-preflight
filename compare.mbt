@@ -63,6 +63,9 @@ pub fn compare(
   let new = parse_snapshot(new_text, "new")
   let primary = parse_plan(plan_text)
   let alternative = parse_plan(against_text, path="against")
+  if primary.required_only != alternative.required_only {
+    fail("against.objective", "both plans must use the same objective")
+  }
   if primary.required != alternative.required {
     fail(
       "against.required", "both plans must declare the same required subscriptions and publisher constraints",

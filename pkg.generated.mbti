@@ -12,7 +12,7 @@ pub fn compare(String, String, String, String) -> Report raise InputError
 
 pub fn gate(String, String, String, String, Int32) -> Report raise InputError
 
-pub fn rollout(Array[Change], Array[Need], precedence? : Array[(String, String)]) -> String raise InputError
+pub fn rollout(Array[Change], Array[Need], precedence? : Array[(String, String)], required_only? : Bool) -> String raise InputError
 
 pub fn snapshot(String, Int32, String, Array[(String, Array[Port])], complete~ : Bool, deadlines? : Bool) -> String raise InputError
 

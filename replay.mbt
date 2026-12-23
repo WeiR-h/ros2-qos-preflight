@@ -262,6 +262,7 @@ fn required_route(
   let mut unique = true
   let mut matched = 0
   let mut unresolved = 0
+  let unavailable_units : Map[String, Bool] = Map([])
   let mut unavailable = 0
   let confirmed_units : Map[String, Bool] = Map([])
   let unresolved_units : Map[String, Bool] = Map([])
@@ -286,7 +287,10 @@ fn required_route(
         unresolved += 1
         unresolved_units[unit] = true
       }
-      _ => unavailable += 1
+      _ => {
+        unavailable += 1
+        unavailable_units[unit] = true
+      }
     }
   }
   let confirmed = []
@@ -302,6 +306,13 @@ fn required_route(
     }
   }
   uncertain.sort()
+  let incompatible = []
+  for unit, _ in unavailable_units {
+    if !confirmed_units.contains(unit) && !unresolved_units.contains(unit) {
+      incompatible.push(unit)
+    }
+  }
+  incompatible.sort()
   let minimum = req.min_publisher_units
   let status = if confirmed.length() >= minimum {
     "matched"
@@ -354,6 +365,7 @@ fn required_route(
     "unavailable_publishers": @json.to_json(unavailable),
     "min_publisher_units": @json.to_json(minimum),
     "confirmed_publisher_units": @json.to_json(confirmed),
+    "unavailable_publisher_units": @json.to_json(incompatible),
     "unresolved_publisher_units": @json.to_json(uncertain),
   })
 }
@@ -370,6 +382,7 @@ fn assess_step(
   units : Array[String],
   state : Array[Generation],
   required : Array[Requirement],
+  required_only : Bool,
   index : Int32,
   action : Action?,
   pair_budget : Int32,
@@ -426,7 +439,12 @@ fn assess_step(
       checked_pairs += 1
       let findings = pair_issues(publisher, subscriber)
       for finding in findings {
-        issues.push(finding)
+        // Classify routes from the original findings. Only the decision changes.
+        if required_only && finding.severity == "failure" {
+          issues.push({ ..finding, severity: "advisory", })
+        } else {
+          issues.push(finding)
+        }
       }
       evaluated.push(
         (
@@ -679,6 +697,7 @@ fn replay(
       deployment.units,
       state,
       plan.required,
+      plan.required_only,
       index,
       action,
       remaining_pairs,
@@ -698,13 +717,13 @@ fn replay(
     let mut failures = 0
     let mut unknowns = 0
     for finding in step.issues {
+      if finding.code == "qos_incompatible" && first_qos_mismatch is None {
+        first_qos_mismatch = Some(index)
+      }
       if finding.severity == "failure" {
         failures += 1
         if first_failure is None {
           first_failure = Some(index)
-        }
-        if finding.code == "qos_incompatible" && first_qos_mismatch is None {
-          first_qos_mismatch = Some(index)
         }
         if finding.code == "required_unavailable" && first_required_loss is None {
           first_required_loss = Some(index)
@@ -748,6 +767,9 @@ fn replay(
     } else {
       " (Jazzy / Fast DDS; reliability + durability)\n"
     })
+  if plan.required_only {
+    header += "Required subscriptions only. Incompatible links remain visible.\n"
+  }
   if first_new_failure is Some(index) {
     header += "First new failure: S\{index}\n"
   }
@@ -773,6 +795,13 @@ fn replay(
         },
       ),
       "environment": environment_json(old.environment),
+      "objective": @json.to_json(
+        if plan.required_only {
+          "required"
+        } else {
+          "strict"
+        },
+      ),
       "old_source": @json.to_json(old.source),
       "new_source": @json.to_json(new.source),
       "first_failure": nullable(first_failure),

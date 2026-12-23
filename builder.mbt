@@ -151,6 +151,7 @@ pub fn rollout(
   steps : Array[Change],
   required : Array[Need],
   precedence~ : Array[(String, String)] = [],
+  required_only~ : Bool = false,
 ) -> String raise InputError {
   let actions = steps.map(fn(change) {
     let action : Action = match change {
@@ -175,6 +176,13 @@ pub fn rollout(
   let text = Json::object({
     "schema": @json.to_json("ros2-qos-plan/v2"),
     "steps": Json::array(actions),
+    "objective": @json.to_json(
+      if required_only {
+        "required"
+      } else {
+        "strict"
+      },
+    ),
     "required": Json::array(needs),
     "precedence": Json::array(rules),
   }).stringify()
