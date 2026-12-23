@@ -316,7 +316,7 @@ def run_suite(cli, work):
     assert indeterminate["reason"] == "unresolved_qos" and indeterminate["recommended_plan"] is None
     assert run_cli(cli, work, old, new, restart, 1, operation="suggest")["reason"] == "no_order_without_known_failure"
     assert "at least one required" in run_cli(cli, work, old, new, dict(bad, required=[]), 64, operation="suggest")
-    too_many = [{"id": f"spare-{i}", "endpoints": []} for i in range(9)]
+    too_many = [{"id": f"spare-{i}", "endpoints": [dict(endpoint(old, 0), node=f"/aux_{i}")]} for i in range(9)]
     wide = dict(bad, steps=[*bad["steps"], *(unit["id"] for unit in too_many)])
     limited = run_cli(cli, work, dict(old, units=[*old["units"], *too_many]),
                       dict(new, units=[*new["units"], *too_many]), wide, 2, operation="suggest")
@@ -474,6 +474,8 @@ def main():
     with TemporaryDirectory(prefix="qos-preflight-") as directory:
         evidence = run_suite(args.cli.resolve(), Path(directory))
         if (ROOT / "examples/four-unit/old.json").is_file():
+            from search_replay import check_groups
+            evidence["scaling"] = check_groups(args.cli.resolve())
             from live_replay import check_live
             evidence["live_gate"] = check_live(args.cli.resolve())
             from bridge_replay import check_bridge

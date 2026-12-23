@@ -256,6 +256,7 @@ fn required_route(
   routes : Map[(String, String), Array[(String, String, String?)]],
   complete : Bool,
   issues : Array[Issue],
+  details : Bool,
 ) -> Json {
   let sub = subscriptions.get((req.unit, req.endpoint))
   let observed : Map[String, String] = Map([])
@@ -346,6 +347,9 @@ fn required_route(
     )
     "unavailable"
   }
+  if !details {
+    return @json.null
+  }
   Json::object({
     "unit": @json.to_json(req.unit),
     "endpoint": @json.to_json(req.endpoint),
@@ -386,6 +390,7 @@ fn assess_step(
   index : Int32,
   action : Action?,
   pair_budget : Int32,
+  details~ : Bool = true,
 ) -> Step raise PairLimit {
   let publishers : Map[String, Array[ActiveEndpoint]] = Map([])
   let subscriptions : Map[(String, String), ActiveEndpoint] = Map([])
@@ -396,7 +401,9 @@ fn assess_step(
   let mut complete = true
   for i, unit in units {
     let generation = state[i].label()
-    versions.push((unit, generation))
+    if details {
+      versions.push((unit, generation))
+    }
     let snapshot = match state[i] {
       Old => old
       New => new
@@ -450,7 +457,11 @@ fn assess_step(
         (
           publisher.unit,
           pair_status(findings),
-          writer_gid(publisher.endpoint.gid),
+          if details {
+            writer_gid(publisher.endpoint.gid)
+          } else {
+            None
+          },
         ),
       )
     }
@@ -458,7 +469,7 @@ fn assess_step(
   }
   for req in required {
     requirements.push(
-      required_route(req, subscriptions, routes, complete, issues),
+      required_route(req, subscriptions, routes, complete, issues, details),
     )
   }
   {

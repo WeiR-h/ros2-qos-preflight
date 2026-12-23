@@ -119,6 +119,11 @@ def freeze(version, home, live_summary=None):
         offline = staging / "offline-current.json"
         command(sys.executable, "scripts/acceptance.py", "--cli", artifact, "--evidence", offline)
         files = sources()
+        benchmark = json.loads(files["evidence/search-v0.0.20.json"])
+        if version == "0.0.20":
+            for file, expected in benchmark["sources"]["head"].items():
+                if sha256(files[file]) != expected:
+                    raise ValueError("benchmark has different source: " + file)
         record = {
             "version": f"v{version}",
             "compiler": compiler,
@@ -131,7 +136,8 @@ def freeze(version, home, live_summary=None):
                              "24 permutations / 360 subscription checks",
                              "offline acceptance", "clean ZIP consumer", "separate MoonBit client",
                              "offline three-scenario demo", "licenses and notices",
-                             "temperature measurements and gate replay"],
+                             "temperature measurements and gate replay", "deadline and native discovery replay",
+                             "freshness and delivery gate", "20-unit search and exhaustive small graph", "quick review"],
         }
         if live_record is not None:
             record["live_validation"] = live_record
@@ -155,6 +161,7 @@ def freeze(version, home, live_summary=None):
         command(sys.executable, "scripts/acceptance.py", "--cli", CLI, cwd=clean)
         command(sys.executable, "scripts/consumer.py", "--local", cwd=clean, env=env)
         command(sys.executable, "scripts/demo.py", cwd=clean)
+        command(sys.executable, "scripts/quick_review.py", cwd=clean)
         for name in ("LICENSE", "THIRD_PARTY.md", "licenses/MoonBit-core-LICENSE.txt",
                      "licenses/MoonBit-core-NOTICE.txt", "CHANGELOG.md", "README.md"):
             if not files[name].strip():

@@ -8,40 +8,20 @@
 
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，判定 reliability、durability、可选的 deadline 和输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
-来源计数按部署单元去重。同一快照内的发布端 GID 若为 32 位非零十六进制值，大小写等价且必须唯一。每步 `required[].identity_evidence` 的 `distinct_gids` 表示每个已确认单元均有不同的端点标识，`logical_units` 表示只依据单元声明，`none` 表示没有已确认来源。GID 无法证明物理设备或故障域相互独立。Linux 上备好 C 编译器后可用 `moon test . --target native --deny-warn --frozen` 复验核心库。
-
-用 `python scripts/deadline_replay.py` 复验 [deadline 现场记录](evidence/deadline-v0.0.16.json)。采集清单使用 `ros2-qos-capture/v2`，新旧及观测快照统一使用 `ros2-qos-snapshot/v2`。端点 `deadline_ns` 为正整数十进制字符串，最大 `9223372036854775807`。`default` 表示无有限时限，缺失、`null` 或 `unknown` 表示未知。发布端承诺的最大间隔必须小于等于订阅端要求，默认发布端无法满足有限时限。这里只检查[策略匹配](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)，运行中的超期事件需另行观测。v1 继续检查原有两项策略。
-
-MoonBit 调用方可直接使用 `Port`、`Need`、`snapshot()` 和 `rollout()`，枚举限制方向和策略，未观测值使用 `None`。运行 `python scripts/consumer.py` 从公开仓库安装本版并验证[独立调用示例](examples/consumer/review.mbt.in)，加 `--local` 可离线复验。
-
-### 可选的 MoonBit 原生发现对照
-
-运行 `python scripts/bridge_replay.py` 可离线复核[三阶段发现记录](evidence/bridge-v0.0.17.json)。本机 ROS 域 93 的两个 String 端点由 rclpy 创建。原生观察程序通过 SEDP 独立获取 GID、方向、DDS 主题与类型、类型哈希、可靠性、持久性和 deadline。节点名与部署映射由清单提供。两条路径六次端点对比一致，三个阶段分别通过、失败、通过。仅验证该受控主题，不能推断任意 DDS 图的完整性。
-
-在具备 MoonBit RC3、C 编译器和 Jazzy 的 Linux 本机，先激活 ROS 环境，使用空闲域 93 和回环接口。构建命令会单独下载 ros2-mbt 0.15.2，在临时副本适配其与新版 core 不兼容的三个 UDP 调用。核心包和离线 CLI 无需该依赖。
-
-```sh
-python3 scripts/bridge_build.py --out ./observer
-python3 scripts/bridge_case.py --observer ./observer --cli dist/qos-preflight.js --out ./observed.json
-```
-
-### 有备用发布端时如何判定
-
-默认 `objective` 为 `strict`，任一路已确认 QoS 冲突会导致失败。若只要求指定订阅持续有足够来源，可在计划中设置 `"objective": "required"` 并非空声明 `required`。此时不兼容链路仍计入 `first_qos_mismatch` 且标为 `advisory`，未知策略或不完整图仍会阻止直接放行。查看每步 `confirmed_publisher_units`、`unresolved_publisher_units`、`unavailable_publisher_units`。`min_publisher_units` 不变，指定发布单元时备机不能代替它。建议顺序保留该目标，比较只允许相同目标。
-
-现场逐步放行可使用 [`live` 命令](docs/live.md)。`gate` 保持离线图核对语义。`live` 另查批次、新鲜度、有效收发序号与用户声明的最低条数和最低百分比。未知数据不会放行。[完整复测](evidence/nav2-v0.0.19.json) 中 S4 记录端同窗收到 32/32。另一次[推荐顺序试验](evidence/nav2-delivery-gap-v0.0.19.json)中，图预检通过，S2 记录端却收到 0/27。建议顺序只证明策略兼容，放行仍需核对现场交付。
-
 ## 从发行包开始
 
-在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下两条命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。
+在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。
 
 ```text
+python scripts/quick_review.py
 python scripts/demo.py
 python scripts/sensor_replay.py
 ```
 
-| 评审问题 | 可复验结果 |
+| 复验问题 | 结果与范围 |
 | --- | --- |
+| 20 个单元能给出可执行的顺序吗 | [分组搜索](docs/search.md)在四单元场景加入 16 个独立心跳发布端后只搜索 11 个状态，合并后重新核对全部 21 个阶段。 |
+| 图匹配就代表收到消息吗 | [现场反例](docs/live.md)中图匹配，记录端在一个窗口收到 0/27。新的 live 命令分别检查图、批次与有效收包数。 |
 | 把通信时限从 100 ms 收紧到 20 ms，先升级谁 | 在本机 Jazzy / Fast DDS 连续三次实测，先改订阅端时 S1 每次均收 0/20。先改发布端时三个阶段每次均收 20/20。共 18 个窗口，不能据此推断长期零丢包。 |
 | 新旧配置各自都通过，中途会怎样 | 四单元 24 种顺序中 22 种会失去必需来源。两轮 Nav2 收发在原顺序 S1、S2 均复现零接收。 |
 | 备机停用后还剩多少独立来源 | 同一主机上的两个发布端点只算一个来源。两个温度源逐台停启可保留至少一个来源。 |
@@ -49,7 +29,7 @@ python scripts/sensor_replay.py
 
 ### MoonBit 调用与中文诊断
 
-`check` 命令加 `--zh` 可查看首个失败阶段、供需两端和独立来源数量。单条连接冲突仍可触发退出码 1，有备用来源时摘要会同时说明订阅是否可用。`--json` 和默认英文输出保持不变。
+`check` 命令加 `--zh` 可查看首个失败阶段、供需两端和独立来源数量。默认严格模式下单条连接冲突仍可触发退出码 1，有备用来源时摘要会同时说明订阅是否可用。`--json` 和默认英文输出保持不变。
 
 ```mbt
 let report = @qos.analyze(old_json, new_json, plan_json)
@@ -76,6 +56,33 @@ node dist/qos-preflight.js suggest --old examples/restart/old.json --new example
 ### 双温度源现场验证
 
 发行包中运行 `python scripts/sensor_replay.py` 即可把两条六阶段计划与[实采图及收发记录](docs/temperature.md)逐项核对。先停两台的计划在第二步没有消息来源，逐台恢复可以持续保留至少一台。若必须同时保留两台，需要增加冗余或调整停机约束。
+
+## 来源、时限和实测边界
+
+来源计数按部署单元去重。同一快照内的发布端 GID 若为 32 位非零十六进制值，大小写等价且必须唯一。每步 `required[].identity_evidence` 的 `distinct_gids` 表示每个已确认单元均有不同的端点标识，`logical_units` 表示只依据单元声明，`none` 表示没有已确认来源。GID 无法证明物理设备或故障域相互独立。Linux 上备好 C 编译器后可用 `moon test . --target native --deny-warn --frozen` 复验核心库。
+
+用 `python scripts/deadline_replay.py` 复验 [deadline 现场记录](evidence/deadline-v0.0.16.json)。采集清单使用 `ros2-qos-capture/v2`，新旧及观测快照统一使用 `ros2-qos-snapshot/v2`。端点 `deadline_ns` 为正整数十进制字符串，最大 `9223372036854775807`。`default` 表示无有限时限，缺失、`null` 或 `unknown` 表示未知。发布端承诺的最大间隔必须小于等于订阅端要求，默认发布端无法满足有限时限。这里只检查[策略匹配](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)，运行中的超期事件需另行观测。v1 继续检查原有两项策略。
+
+MoonBit 调用方可直接使用 `Port`、`Need`、`snapshot()` 和 `rollout()`，枚举限制方向和策略，未观测值使用 `None`。运行 `python scripts/consumer.py` 从公开仓库安装本版并验证[独立调用示例](examples/consumer/review.mbt.in)，加 `--local` 可离线复验。
+
+### 可选的 MoonBit 原生发现对照
+
+运行 `python scripts/bridge_replay.py` 可离线复核[三阶段发现记录](evidence/bridge-v0.0.17.json)。本机 ROS 域 93 的两个 String 端点由 rclpy 创建。原生观察程序通过 SEDP 独立获取 GID、方向、DDS 主题与类型、类型哈希、可靠性、持久性和 deadline。节点名与部署映射由清单提供。两条路径六次端点对比一致，三个阶段分别通过、失败、通过。仅验证该受控主题，不能推断任意 DDS 图的完整性。
+
+在具备 MoonBit RC3、C 编译器和 Jazzy 的 Linux 本机，先激活 ROS 环境，使用空闲域 93 和回环接口。构建命令会单独下载 ros2-mbt 0.15.2，在临时副本适配其与新版 core 不兼容的三个 UDP 调用。核心包和离线 CLI 无需该依赖。
+
+```sh
+python3 scripts/bridge_build.py --out ./observer
+python3 scripts/bridge_case.py --observer ./observer --cli dist/qos-preflight.js --out ./observed.json
+```
+
+### 有备用发布端时如何判定
+
+默认 `objective` 为 `strict`，任一路已确认 QoS 冲突会导致失败。若只要求指定订阅持续有足够来源，可在计划中设置 `"objective": "required"` 并非空声明 `required`。此时不兼容链路仍计入 `first_qos_mismatch` 且标为 `advisory`，未知策略或不完整图仍会阻止直接放行。查看每步 `confirmed_publisher_units`、`unresolved_publisher_units`、`unavailable_publisher_units`。`min_publisher_units` 不变，指定发布单元时备机不能代替它。建议顺序保留该目标，比较只允许相同目标。
+
+### 图匹配与真实收发
+
+现场逐步放行可使用 [`live` 命令](docs/live.md)。`gate` 保持离线图核对语义。`live` 另查批次、新鲜度、有效收发序号与用户声明的最低条数和最低百分比。未知数据不会放行。[完整复测](evidence/nav2-v0.0.19.json) 中 S4 记录端同窗收到 32/32。另一次[推荐顺序试验](evidence/nav2-delivery-gap-v0.0.19.json)中，图预检通过，S2 记录端却收到 0/27。建议顺序只证明策略兼容，放行仍需核对现场交付。
 
 ## CLI 快速复现
 
@@ -104,7 +111,7 @@ node dist/qos-preflight.js compare --old examples/old.json --new examples/new.js
 node dist/qos-preflight.js suggest --old examples/old.json --new examples/new.json --plan examples/consumer-first.json --json
 ```
 
-`suggest` 支持直接替换和显式 `stop/start`，按原动作顺序优先探索，保留订阅门槛与先后约束。要求至少一条必需订阅，最多 10 个单元、50,000 次端点对比较。每个直接替换单元有两个状态，停启单元有旧版、离线和新版三个状态，最多 59,049 种组合。搜索结果会再次回放。退出 0 给出 `recommended_plan`，退出 1 表示所有合法顺序均存在确定失败，退出 2 表示证据或搜索预算不足。
+`suggest` 支持直接替换和显式 `stop/start`，按原动作顺序优先探索，保留订阅门槛与先后约束。要求至少一条必需订阅。按新旧主题、指定发布来源和先后约束分组，整份计划最多 128 个单元，每个关联组最多 10 个单元，共享 50,000 次端点比较预算。每个直接替换单元有两个状态，停启单元有旧版、离线和新版三个状态，每组最多 59,049 种组合。搜索结果会再次回放。退出 0 给出 `recommended_plan`，退出 1 表示所有合法顺序均存在确定失败，退出 2 表示证据或搜索预算不足。
 
 若已经分阶段采集实际图，可核对预期和观测是否一致：
 
