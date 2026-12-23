@@ -6,9 +6,11 @@
 
 [12 月项目申报说明](docs/december-application.md) · [四节点实测复验](docs/four-unit-case.md)
 
-适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
+适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，判定 reliability、durability、可选的 deadline 和输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
 来源计数按部署单元去重。同一快照内的发布端 GID 若为 32 位非零十六进制值，大小写等价且必须唯一。每步 `required[].identity_evidence` 的 `distinct_gids` 表示每个已确认单元均有不同的端点标识，`logical_units` 表示只依据单元声明，`none` 表示没有已确认来源。GID 无法证明物理设备或故障域相互独立。Linux 上备好 C 编译器后可用 `moon test . --target native --deny-warn --frozen` 复验核心库。
+
+用 `python scripts/deadline_replay.py` 复验 [deadline 现场记录](evidence/deadline-v0.0.16.json)。采集清单使用 `ros2-qos-capture/v2`，新旧及观测快照统一使用 `ros2-qos-snapshot/v2`。端点 `deadline_ns` 为正整数十进制字符串，最大 `9223372036854775807`。`default` 表示无有限时限，缺失、`null` 或 `unknown` 表示未知。发布端承诺的最大间隔必须小于等于订阅端要求，默认发布端无法满足有限时限。这里只检查[策略匹配](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)，运行中的超期事件需另行观测。v1 继续检查原有两项策略。
 
 ## 从发行包开始
 
@@ -21,6 +23,7 @@ python scripts/sensor_replay.py
 
 | 评审问题 | 可复验结果 |
 | --- | --- |
+| 把通信时限从 100 ms 收紧到 20 ms，先升级谁 | 在本机 Jazzy / Fast DDS 连续三次实测，先改订阅端时 S1 每次均收 0/20。先改发布端时三个阶段每次均收 20/20。共 18 个窗口，不能据此推断长期零丢包。 |
 | 新旧配置各自都通过，中途会怎样 | 四单元 24 种顺序中 22 种会失去必需来源。两轮 Nav2 收发在原顺序 S1、S2 均复现零接收。 |
 | 备机停用后还剩多少独立来源 | 同一主机上的两个发布端点只算一个来源。两个温度源逐台停启可保留至少一个来源。 |
 | 实际操作偏离推荐计划时能否发现 | `gate` 在 Nav2 第一阶段和温度源第二阶段均能检出归档图的偏离。 |

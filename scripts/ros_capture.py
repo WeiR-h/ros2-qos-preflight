@@ -28,7 +28,7 @@ def environment(node, config_id):
 def node_name(info):
     return info.node_namespace.rstrip("/") + "/" + info.node_name
 
-def discovered(node, topic, direction):
+def discovered(node, topic, direction, deadlines=False):
     getter = (node.get_publishers_info_by_topic if direction == "publisher"
               else node.get_subscriptions_info_by_topic)
     rows = []
@@ -42,11 +42,15 @@ def discovered(node, topic, direction):
             "reliability": info.qos_profile.reliability.name,
             "durability": info.qos_profile.durability.name,
         })
+        if deadlines:
+            ns = info.qos_profile.deadline.nanoseconds
+            rows[-1]["deadline_ns"] = ("default" if ns in (0, 9223372036854775807)
+                                        else str(ns) if 0 < ns < 9223372036854775807 else "unknown")
     return rows
 
 def selectors(manifest):
-    if manifest.get("schema") != "ros2-qos-capture/v1":
-        raise CaptureError("expected capture manifest schema ros2-qos-capture/v1")
+    if manifest.get("schema") not in ("ros2-qos-capture/v1", "ros2-qos-capture/v2"):
+        raise CaptureError("expected capture manifest v1 or v2")
     units = manifest["units"]
     if not units or len({unit["id"] for unit in units}) != len(units):
         raise CaptureError("capture units must be nonempty with unique IDs")
@@ -61,9 +65,9 @@ def selectors(manifest):
                 raise CaptureError("topic and node must be ROS fully qualified names")
     return units
 
-def sample(node, units, allow_partial, previous_gids):
+def sample(node, units, allow_partial, previous_gids, deadlines=False):
     topics = sorted({row["topic"] for unit in units for row in unit["endpoints"]})
-    graph = {(topic, direction): discovered(node, topic, direction) for topic in topics
+    graph = {(topic, direction): discovered(node, topic, direction, deadlines) for topic in topics
              for direction in ("publisher", "subscription")}
     selected = []
     matched_keys = set()
@@ -94,6 +98,7 @@ def sample(node, units, allow_partial, previous_gids):
 
 def capture(node, manifest, config_id, source, *, timeout=20.0, allow_partial=False, previous_gids=None):
     units = selectors(manifest)
+    deadlines = manifest["schema"] == "ros2-qos-capture/v2"
     runtime_env = environment(node, config_id)
     deadline = time.monotonic() + timeout
     last = None
@@ -102,7 +107,7 @@ def capture(node, manifest, config_id, source, *, timeout=20.0, allow_partial=Fa
     while time.monotonic() < deadline:
         rclpy.spin_once(node, timeout_sec=0.25)
         try:
-            current = sample(node, units, allow_partial, previous_gids or {})
+            current = sample(node, units, allow_partial, previous_gids or {}, deadlines)
         except CaptureError as error:
             last, stable, diagnostic = None, 0, str(error)
             continue
@@ -111,7 +116,7 @@ def capture(node, manifest, config_id, source, *, timeout=20.0, allow_partial=Fa
         if stable >= 3:
             selected, extras = current
             return {
-                "schema": "ros2-qos-snapshot/v1", "source": source, "complete": not extras,
+                "schema": "ros2-qos-snapshot/v2" if deadlines else "ros2-qos-snapshot/v1", "source": source, "complete": not extras,
                 "environment": runtime_env, "units": selected,
                 "captured_at": datetime.now(timezone.utc).isoformat(), "unmapped_peers": extras,
             }

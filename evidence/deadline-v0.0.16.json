@@ -1,0 +1,1094 @@
+{
+  "schema": "ros2-qos-deadline-validation/v1",
+  "runs": [
+    {
+      "repetition": 1,
+      "order": [
+        "rx",
+        "tx"
+      ],
+      "stages": [
+        {
+          "index": 0,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "rx-first-r1-S0",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_ea97017429494a69b98d8fa1854f83e0",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003003",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_ea97017429494a69b98d8fa1854f83e0",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003104",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:04.047369+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        },
+        {
+          "index": 1,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "rx-first-r1-S1",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_ea97017429494a69b98d8fa1854f83e0",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003003",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_ea97017429494a69b98d8fa1854f83e0",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003204",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:05.306496+00:00",
+            "unmapped_peers": []
+          },
+          "api": "ERROR",
+          "reason": "ERROR: Subscription deadline is less than publisher deadline;",
+          "matched": 0,
+          "sent": 20,
+          "received": 0
+        },
+        {
+          "index": 2,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "rx-first-r1-S2",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_ea97017429494a69b98d8fa1854f83e0",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003303",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_ea97017429494a69b98d8fa1854f83e0",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003204",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:06.550387+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        }
+      ]
+    },
+    {
+      "repetition": 1,
+      "order": [
+        "tx",
+        "rx"
+      ],
+      "stages": [
+        {
+          "index": 0,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "tx-first-r1-S0",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_a94208fd750649ebb868e389a6da38bc",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003403",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_a94208fd750649ebb868e389a6da38bc",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003504",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:07.791515+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        },
+        {
+          "index": 1,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "tx-first-r1-S1",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_a94208fd750649ebb868e389a6da38bc",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003603",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_a94208fd750649ebb868e389a6da38bc",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003504",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:09.035601+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        },
+        {
+          "index": 2,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "tx-first-r1-S2",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_a94208fd750649ebb868e389a6da38bc",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003603",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_a94208fd750649ebb868e389a6da38bc",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003704",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:10.278340+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "order": [
+        "rx",
+        "tx"
+      ],
+      "stages": [
+        {
+          "index": 0,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "rx-first-r2-S0",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_915a09e283b4416c9d12865e43147aa6",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003803",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_915a09e283b4416c9d12865e43147aa6",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003904",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:11.534729+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        },
+        {
+          "index": 1,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "rx-first-r2-S1",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_915a09e283b4416c9d12865e43147aa6",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003803",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_915a09e283b4416c9d12865e43147aa6",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003a04",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:12.783280+00:00",
+            "unmapped_peers": []
+          },
+          "api": "ERROR",
+          "reason": "ERROR: Subscription deadline is less than publisher deadline;",
+          "matched": 0,
+          "sent": 20,
+          "received": 0
+        },
+        {
+          "index": 2,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "rx-first-r2-S2",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_915a09e283b4416c9d12865e43147aa6",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003b03",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_915a09e283b4416c9d12865e43147aa6",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003a04",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:14.009229+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "order": [
+        "tx",
+        "rx"
+      ],
+      "stages": [
+        {
+          "index": 0,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "tx-first-r2-S0",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_0b7c212898b04c9ab7017d5d3c293a2b",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003c03",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_0b7c212898b04c9ab7017d5d3c293a2b",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003d04",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:15.261482+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        },
+        {
+          "index": 1,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "tx-first-r2-S1",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_0b7c212898b04c9ab7017d5d3c293a2b",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003e03",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_0b7c212898b04c9ab7017d5d3c293a2b",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003d04",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:16.502222+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        },
+        {
+          "index": 2,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "tx-first-r2-S2",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_0b7c212898b04c9ab7017d5d3c293a2b",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003e03",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_0b7c212898b04c9ab7017d5d3c293a2b",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000003f04",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:17.749976+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        }
+      ]
+    },
+    {
+      "repetition": 3,
+      "order": [
+        "rx",
+        "tx"
+      ],
+      "stages": [
+        {
+          "index": 0,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "rx-first-r3-S0",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_4ebc9516dbcf4c2abdf6a44aa319488e",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004003",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_4ebc9516dbcf4c2abdf6a44aa319488e",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004104",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:18.997781+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        },
+        {
+          "index": 1,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "rx-first-r3-S1",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_4ebc9516dbcf4c2abdf6a44aa319488e",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004003",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_4ebc9516dbcf4c2abdf6a44aa319488e",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004204",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:20.248024+00:00",
+            "unmapped_peers": []
+          },
+          "api": "ERROR",
+          "reason": "ERROR: Subscription deadline is less than publisher deadline;",
+          "matched": 0,
+          "sent": 20,
+          "received": 0
+        },
+        {
+          "index": 2,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "rx-first-r3-S2",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_4ebc9516dbcf4c2abdf6a44aa319488e",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004303",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_4ebc9516dbcf4c2abdf6a44aa319488e",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004204",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:21.478285+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        }
+      ]
+    },
+    {
+      "repetition": 3,
+      "order": [
+        "tx",
+        "rx"
+      ],
+      "stages": [
+        {
+          "index": 0,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "tx-first-r3-S0",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_dd74f0929eb24872b391a0fcb3a55c30",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004403",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_dd74f0929eb24872b391a0fcb3a55c30",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004504",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:22.728670+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        },
+        {
+          "index": 1,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "tx-first-r3-S1",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_dd74f0929eb24872b391a0fcb3a55c30",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004603",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_dd74f0929eb24872b391a0fcb3a55c30",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004504",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "100000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:23.966614+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        },
+        {
+          "index": 2,
+          "snapshot": {
+            "schema": "ros2-qos-snapshot/v2",
+            "source": "tx-first-r3-S2",
+            "complete": true,
+            "environment": {
+              "distro": "jazzy",
+              "rmw": "rmw_fastrtps_cpp",
+              "domain_id": 92,
+              "config_id": "deadline-local-v2"
+            },
+            "units": [
+              {
+                "id": "tx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_tx",
+                    "topic": "/qos_preflight/deadline_dd74f0929eb24872b391a0fcb3a55c30",
+                    "direction": "publisher",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004603",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              },
+              {
+                "id": "rx",
+                "endpoints": [
+                  {
+                    "id": "data",
+                    "node": "/qos_deadline_rx",
+                    "topic": "/qos_preflight/deadline_dd74f0929eb24872b391a0fcb3a55c30",
+                    "direction": "subscription",
+                    "message_type": "std_msgs/msg/String",
+                    "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                    "gid": "010fc2bf8e0ba3ac0000000000004704",
+                    "reliability": "RELIABLE",
+                    "durability": "VOLATILE",
+                    "deadline_ns": "20000000"
+                  }
+                ]
+              }
+            ],
+            "captured_at": "2026-12-23T09:43:25.209757+00:00",
+            "unmapped_peers": []
+          },
+          "api": "OK",
+          "reason": "",
+          "matched": 1,
+          "sent": 20,
+          "received": 20
+        }
+      ]
+    }
+  ],
+  "cli_sha256": "296c9be6914b41494a6575e2db22e6c898d29a2ba1e3c3efef4d535096999ce0",
+  "tool": "ros2-qos-preflight 0.0.16",
+  "checks": {
+    "runs": 6,
+    "stages": 18,
+    "mismatches": 3,
+    "compatible": 15
+  },
+  "status": "pass"
+}

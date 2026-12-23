@@ -96,6 +96,17 @@ fn compare_endpoint(
   b : Endpoint,
 ) -> Unit {
   let endpoint = a.id
+  if a.deadline_ns is Some(_) {
+    optional_difference(
+      output,
+      unit,
+      endpoint,
+      "deadline_ns",
+      a.deadline_ns,
+      b.deadline_ns,
+      a.deadline_ns != Some("unknown") && b.deadline_ns != Some("unknown"),
+    )
+  }
   text_difference(output, unit, endpoint, "node", a.node, b.node)
   text_difference(output, unit, endpoint, "topic", a.topic, b.topic)
   text_difference(
@@ -255,6 +266,9 @@ fn snapshot_differences(
       path + ".units",
       "observed snapshot must list the same unit IDs, including offline units",
     )
+  }
+  if observed.deadlines != old.deadlines {
+    fail(path + ".schema", "observation must use the same policy schema")
   }
   if observed.environment != old.environment {
     return [
@@ -501,7 +515,7 @@ pub fn gate(
       "schema": @json.to_json("ros2-qos-gate/v1"),
       "tool_version": @json.to_json(version),
       "scope": @json.to_json(
-        "one captured stable state; observed graph and planned reliability/durability",
+        "one captured stable state, observed graph and all declared policies",
       ),
       "status": @json.to_json(verdict(code)),
       "exit_code": @json.to_json(code),

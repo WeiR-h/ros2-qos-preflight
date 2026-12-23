@@ -87,6 +87,9 @@ fn prepare(
   plan : Plan,
   path~ : String = "plan",
 ) -> Deployment raise InputError {
+  if old.deadlines != new.deadlines {
+    fail("snapshots.schema", "use the same policy schema for both snapshots")
+  }
   if old.environment != new.environment {
     fail(
       "snapshots.environment", "distro, RMW, domain_id and config_id must match",

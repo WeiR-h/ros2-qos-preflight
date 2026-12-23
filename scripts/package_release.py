@@ -93,6 +93,10 @@ def freeze(version, home, live_summary=None):
             if result["source_stage_checks"] != 24 or result["wrong_order_gate"]["graph_status"] != "drift":
                 raise ValueError("temperature observations incomplete")
             live_record.update(message_type=result["message_type"], source_stage_checks=24)
+        elif result.get("schema") == "ros2-qos-deadline-validation/v1":
+            if result["checks"] != {"runs": 6, "stages": 18, "mismatches": 3, "compatible": 15}:
+                raise ValueError("deadline observations incomplete")
+            live_record.update(result["checks"])
         else:
             live_record.update(map_publisher=result["new_map_publisher"], oracle_cases=result["oracle_cases"])
     dist.mkdir(exist_ok=True)

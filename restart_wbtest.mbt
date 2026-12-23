@@ -5,6 +5,7 @@ test "30 interleavings times two independent-source thresholds" {
   let writer = test_endpoint(true, 0).endpoint
   let reader = test_endpoint(false, 0).endpoint
   let snapshot : Snapshot = {
+    deadlines: false,
     environment: {
       distro: "jazzy",
       rmw: "rmw_fastrtps_cpp",

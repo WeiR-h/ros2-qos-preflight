@@ -20,7 +20,7 @@ def read_observations(directory):
     output = []
     for i in range(len(files)):
         doc = json.loads(files[i].read_text(encoding="utf-8"))
-        if doc.get("schema") != "ros2-qos-snapshot/v1":
+        if doc.get("schema") not in ("ros2-qos-snapshot/v1", "ros2-qos-snapshot/v2"):
             raise ValueError(f"invalid snapshot schema: {files[i].name}")
         output.append(doc)
     return output

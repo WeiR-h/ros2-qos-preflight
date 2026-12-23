@@ -35,10 +35,12 @@ priv struct Endpoint {
   gid : String?
   reliability : String?
   durability : String?
+  deadline_ns : String?
 }
 
 ///|
 priv struct Snapshot {
+  deadlines : Bool
   environment : Environment
   source : String
   complete : Bool
@@ -200,7 +202,41 @@ fn writer_gid(value : String?) -> String? {
 }
 
 ///|
-fn parse_endpoint(value : Json, path : String) -> Endpoint raise InputError {
+fn parse_deadline(
+  fields : Map[String, Json],
+  enabled : Bool,
+  path : String,
+) -> String? raise InputError {
+  let location = path + ".deadline_ns"
+  if !enabled {
+    if fields.contains("deadline_ns") {
+      fail(location, "requires ros2-qos-snapshot/v2")
+    }
+    return None
+  }
+  let value = optional_text(fields, "deadline_ns", path).unwrap_or("unknown")
+  if value == "default" || value == "unknown" {
+    return Some(value)
+  }
+  if value.has_prefix("0") ||
+    value.length() > 19 ||
+    (value.length() == 19 && value > "9223372036854775807") {
+    fail(location, "expected a canonical positive int64 nanosecond string")
+  }
+  for c in value {
+    if c < '0' || c > '9' {
+      fail(location, "expected decimal digits, default or unknown")
+    }
+  }
+  Some(value)
+}
+
+///|
+fn parse_endpoint(
+  value : Json,
+  path : String,
+  deadlines : Bool,
+) -> Endpoint raise InputError {
   let fields = object(value, path)
   let node = required_text(fields, "node", path)
   let topic = required_text(fields, "topic", path)
@@ -223,6 +259,7 @@ fn parse_endpoint(value : Json, path : String) -> Endpoint raise InputError {
     message_type: required_text(fields, "message_type", path),
     type_hash: optional_text(fields, "type_hash", path),
     gid: optional_text(fields, "gid", path),
+    deadline_ns: parse_deadline(fields, deadlines, path),
     reliability: optional_text(fields, "reliability", path),
     durability: optional_text(fields, "durability", path),
   }
@@ -236,7 +273,15 @@ fn parse_snapshot(text : String, path : String) -> Snapshot raise InputError {
 ///|
 fn decode_snapshot(value : Json, path : String) -> Snapshot raise InputError {
   let fields = object(value, path)
-  check_schema(fields, "ros2-qos-snapshot/v1", path)
+  let deadlines = match required_text(fields, "schema", path) {
+    "ros2-qos-snapshot/v1" => false
+    "ros2-qos-snapshot/v2" => true
+    _ =>
+      fail(
+        path + ".schema",
+        "expected ros2-qos-snapshot/v1 or ros2-qos-snapshot/v2",
+      )
+  }
   let complete = match field(fields, "complete", path) {
     True => true
     False => false
@@ -268,7 +313,7 @@ fn decode_snapshot(value : Json, path : String) -> Snapshot raise InputError {
     }
     for index, value in values {
       let endpoint_path = "\{unit_path}.endpoints[\{index}]"
-      let endpoint = parse_endpoint(value, endpoint_path)
+      let endpoint = parse_endpoint(value, endpoint_path, deadlines)
       if seen.contains(endpoint.id) {
         fail(endpoint_path + ".id", "duplicate endpoint " + endpoint.id)
       }
@@ -288,6 +333,7 @@ fn decode_snapshot(value : Json, path : String) -> Snapshot raise InputError {
     units[id] = endpoints
   }
   {
+    deadlines,
     environment: parse_environment(
       field(fields, "environment", path),
       path + ".environment",

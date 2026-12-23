@@ -185,6 +185,45 @@ fn pair_issues(
     "VOLATILE",
     "TRANSIENT_LOCAL",
   )
+  if pub_ep.deadline_ns is Some(offered) &&
+    sub_ep.deadline_ns is Some(requested) {
+    let missing = offered == "unknown" || requested == "unknown"
+    // Validated decimal strings avoid floating point rounding on the JS target.
+    if missing ||
+      (
+        requested != "default" &&
+        (
+          offered == "default" ||
+          offered.length() > requested.length() ||
+          (offered.length() == requested.length() && offered > requested)
+        )
+      ) {
+      output.push(
+        issue(
+          if missing {
+            "unknown"
+          } else {
+            "failure"
+          },
+          if missing {
+            "qos_unresolved"
+          } else {
+            "qos_incompatible"
+          },
+          if missing {
+            "Missing deadline evidence."
+          } else {
+            "Offered deadline exceeds the requested duration."
+          },
+          subscription~,
+          publisher~,
+          policy="deadline_ns",
+          offered~,
+          requested~,
+        ),
+      )
+    }
+  }
   output
 }
 
@@ -704,7 +743,11 @@ fn replay(
   }
   let mut header = "ROS 2 QoS preflight: " +
     status +
-    " (Jazzy / Fast DDS; reliability + durability)\n"
+    (if old.deadlines {
+      " (Jazzy / Fast DDS, reliability + durability + deadline)\n"
+    } else {
+      " (Jazzy / Fast DDS; reliability + durability)\n"
+    })
   if first_new_failure is Some(index) {
     header += "First new failure: S\{index}\n"
   }
@@ -723,7 +766,11 @@ fn replay(
       "status": @json.to_json(status),
       "exit_code": @json.to_json(code),
       "scope": @json.to_json(
-        "stable states; same Jazzy/Fast DDS environment; reliability and durability only",
+        if old.deadlines {
+          "stable states, Jazzy/Fast DDS, reliability, durability and deadline"
+        } else {
+          "stable states; same Jazzy/Fast DDS environment; reliability and durability only"
+        },
       ),
       "environment": environment_json(old.environment),
       "old_source": @json.to_json(old.source),
