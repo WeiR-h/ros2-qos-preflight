@@ -214,25 +214,34 @@ priv struct Step {
 fn required_route(
   req : Requirement,
   subscriptions : Map[(String, String), ActiveEndpoint],
-  routes : Map[(String, String), Array[(String, String)]],
+  routes : Map[(String, String), Array[(String, String, String?)]],
   complete : Bool,
   issues : Array[Issue],
 ) -> Json {
   let sub = subscriptions.get((req.unit, req.endpoint))
+  let observed : Map[String, String] = Map([])
+  let mut unique = true
   let mut matched = 0
   let mut unresolved = 0
   let mut unavailable = 0
   let confirmed_units : Map[String, Bool] = Map([])
   let unresolved_units : Map[String, Bool] = Map([])
   for route in routes.get((req.unit, req.endpoint)).unwrap_or([]) {
-    let (unit, status) = route
+    let (unit, status, identity) = route
     if req.publisher_unit is Some(expected) && unit != expected {
       continue
     }
     match status {
       "matched" => {
         matched += 1
-        confirmed_units[unit] = true
+        if identity is Some(gid) {
+          if observed.get(gid) is Some(other) && other != unit {
+            unique = false
+          }
+          observed[gid] = unit
+        }
+        confirmed_units[unit] = confirmed_units.get(unit).unwrap_or(false) ||
+          identity is Some(_)
       }
       "unresolved" => {
         unresolved += 1
@@ -242,7 +251,8 @@ fn required_route(
     }
   }
   let confirmed = []
-  for unit, _ in confirmed_units {
+  for unit, has_gid in confirmed_units {
+    unique = unique && has_gid
     confirmed.push(unit)
   }
   confirmed.sort()
@@ -291,6 +301,15 @@ fn required_route(
     "endpoint": @json.to_json(req.endpoint),
     "publisher_unit": nullable(req.publisher_unit),
     "status": @json.to_json(status),
+    "identity_evidence": @json.to_json(
+      if matched == 0 {
+        "none"
+      } else if unique {
+        "distinct_gids"
+      } else {
+        "logical_units"
+      },
+    ),
     "matched_publishers": @json.to_json(matched),
     "unresolved_publishers": @json.to_json(unresolved),
     "unavailable_publishers": @json.to_json(unavailable),
@@ -357,7 +376,7 @@ fn assess_step(
       ),
     )
   }
-  let routes : Map[(String, String), Array[(String, String)]] = Map([])
+  let routes : Map[(String, String), Array[(String, String, String?)]] = Map([])
   let mut checked_pairs = 0
   for subscriber in ordered_subscriptions {
     let evaluated = []
@@ -370,7 +389,13 @@ fn assess_step(
       for finding in findings {
         issues.push(finding)
       }
-      evaluated.push((publisher.unit, pair_status(findings)))
+      evaluated.push(
+        (
+          publisher.unit,
+          pair_status(findings),
+          writer_gid(publisher.endpoint.gid),
+        ),
+      )
     }
     routes[(subscriber.unit, subscriber.endpoint.id)] = evaluated
   }

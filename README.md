@@ -8,6 +8,8 @@
 
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，只判定 reliability、durability 以及输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
+来源计数按部署单元去重。同一快照内的发布端 GID 若为 32 位非零十六进制值，大小写等价且必须唯一。每步 `required[].identity_evidence` 的 `distinct_gids` 表示每个已确认单元均有不同的端点标识，`logical_units` 表示只依据单元声明，`none` 表示没有已确认来源。GID 无法证明物理设备或故障域相互独立。Linux 上备好 C 编译器后可用 `moon test . --target native --deny-warn --frozen` 复验核心库。
+
 ## 从发行包开始
 
 在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下两条命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。
@@ -109,7 +111,7 @@ node dist/qos-preflight.js gate --old examples/old.json --new examples/new.json 
 ## 输入与报告
 
 - 快照 `ros2-qos-snapshot/v1` 提供 `source`、`complete`、`environment` 和 `units`。两版的 distro、RMW、domain_id 和由操作者指定的 config_id 必须一致。请把快照和配置连同报告存档。
-- 每个单元 ID 代表一个可替换的部署实例，端点 ID 在单元内唯一。端点填写节点全名、方向、主题全名和 ROS 消息类型。用独立的部署单元 ID 区分同名实例。GID 只用于追溯观测，不能用来匹配两个版本。增删单元在另一版用空端点数组表达。
+- 每个单元 ID 代表一个可替换的部署实例，端点 ID 在单元内唯一。端点填写节点全名、方向、主题全名和 ROS 消息类型。用独立的部署单元 ID 区分同名实例。GID 用于单次观测内的身份核对，不能用来匹配两个版本。增删单元在另一版用空端点数组表达。
 - 提供实际的 `type_hash`、`reliability` 和 `durability`。缺失值或 `null`、`SYSTEM_DEFAULT`、`UNKNOWN`、未识别的 QoS 策略值都会保留并进入待核实，已知硬冲突仍然单独列出。
 - 计划 `ros2-qos-plan/v1` 的 `steps` 包含两版都有的所有单元，各一次。阶段 S0 为全旧，每一步替换指定单元的完整端点集，最后为全新。`required` 可选，以 `unit` 和 `endpoint` 指定必须持续得到供给的订阅者，还可填 `publisher_unit` 要求指定单元提供。没有声明的业务依赖不会由同主题名推断。
 - 每条 `required` 可设置 `min_publisher_units`（默认 1）。设为 2 时，必须有两个不同部署单元能向该订阅供给。报告给出 `confirmed_publisher_units` 和 `unresolved_publisher_units`；同一单元的多个端点只算一个单元。未知策略可能补足门槛时返回待核实。指定 `publisher_unit` 时门槛只能为 1。
@@ -137,7 +139,7 @@ python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --confi
 
 归档的 Nav2 和温度源收发结果可以用留存输入离线复验，见 [两轮 Nav2 复测](docs/nav2-v0.0.12.md)、[温度源案例](docs/temperature.md) 和 [各版本验收记录](evidence/iterations.md)。
 
-2026-12-22 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc2+ca74ebe6d`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
+2026-12-23 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc3+59b6157b9`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
 
 ```text
 moonc -v

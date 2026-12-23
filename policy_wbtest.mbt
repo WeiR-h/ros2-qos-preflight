@@ -57,3 +57,14 @@ test "replay keeps offline distinct from replace and rejects a second start" {
   let invalid = Some(update_generation(last, start, "test")) catch { _ => None }
   assert_true(invalid is None)
 }
+
+///|
+test "normalize nonzero Fast DDS writer identities only" {
+  assert_true(writer_gid(Some("00000000000000000000000000000000")) is None)
+  assert_true(writer_gid(Some("not-a-gid")) is None)
+  assert_true(writer_gid(None) is None)
+  assert_true(
+    writer_gid(Some("0123456789ABCDEF0123456789abcdef")) ==
+    Some("0123456789abcdef0123456789abcdef"),
+  )
+}

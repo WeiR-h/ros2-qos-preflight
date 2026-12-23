@@ -1,14 +1,14 @@
 {
   "channel": "latest",
-  "checked_at": "2026-12-22",
-  "moonc": "1.0.0-rc2+ca74ebe6d",
-  "moon": "0.1.20261207",
-  "windows_moonc_sha256": "d3656576dd87c5b370198175606f8dc0ab56ccbd7bb526481b244750fb9f9d31",
-  "linux_moonc_sha256": "ce05be916dee5dfabaacebd623009ea597acdec85161cc46adb9ff8f819cb60e",
-  "windows_sdk_sha256": "013bff21cc02fe9e88136a7fdc0411bdbe5955e40f6a0cb093643fd3d3d849ae",
-  "linux_sdk_sha256": "bfc70b6806cc3f4bee8a15ef5ead4b74f152982801168cee663de4cc77d2d4ca",
-  "windows_core_sha256": "bec6d79ccd6a3c70992c0de346d52f9eb85f068e7ffacc0de62db36bd28fcecf",
-  "linux_core_sha256": "34512ac4ba2847b4c372424dd068baf82a862a7c103bedac259f5b977cff8b64",
+  "checked_at": "2026-12-23",
+  "moonc": "1.0.0-rc3+59b6157b9",
+  "moon": "0.1.20261218",
+  "windows_moonc_sha256": "366b46902d77f39f61499696b7de731882b6532b3f4f436208d5c8a6a320882d",
+  "linux_moonc_sha256": "a3da6291c0485b5cfca9fb531e7d1a40beb3c046f633b991e462c25072fd1201",
+  "windows_sdk_sha256": "185e2d51d0e8f64fbd08b78927f5f3ef10c88b7207adcb3771ecd3222edae1b2",
+  "linux_sdk_sha256": "578dae6dfa7abb5d2a3e7c5072457daeacfeb0ae025623a987a576d43cc10e74",
+  "windows_core_sha256": "c296c4cc51ad9f683c655687c7675af5aee628d781f499fe08b64330d9dc01ff",
+  "linux_core_sha256": "29b5deb23d0deee17dfac59f71a68e74df41d5c6fc3a94a8029a50404c88c5e8",
   "checksum_url": "https://cli.moonbitlang.com/binaries/latest/moonbit-{os}-x86_64.sha256",
   "release_notes": "https://www.moonbitlang.com/blog/moonbit-1-0-rc"
 }

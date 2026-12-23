@@ -68,6 +68,20 @@ def publisher_redundancy(cli, work, old, new, bad):
     report = run_cli(cli, work, before, after, restart, 1)
     assert report["first_required_loss"] == 1
     stages = [stage["required"][0] for stage in report["steps"]]
+    assert stages[0]["identity_evidence"] == "logical_units"
+    identified, renewed = copy.deepcopy(before), copy.deepcopy(after)
+    for i, snap in enumerate((identified, renewed)):
+        endpoint(snap, 0)["gid"] = "a1" * 16
+        endpoint(snap, 2)["gid"] = ("b2" if i == 0 else "c3") * 16
+    checks = run_cli(cli, work, identified, renewed, restart, 1)
+    assert all(s["required"][0]["identity_evidence"] == "distinct_gids" for s in checks["steps"])
+    endpoint(identified, 2)["gid"] = "A1" * 16
+    err = run_cli(cli, work, identified, renewed, restart, 64)
+    assert all(f"old.units[{i}].endpoints[0].gid" in err for i in (0, 2))
+    endpoint(identified, 2)["gid"] = "0" * 32
+    assert run_cli(cli, work, identified, renewed, restart, 1)["steps"][0]["required"][0]["identity_evidence"] == "logical_units"
+    endpoint(identified, 2)["gid"] = ""
+    assert ".gid" in run_cli(cli, work, identified, renewed, restart, 64)
     assert stages[0]["confirmed_publisher_units"] == ["backup", "camera"]
     assert stages[1]["matched_publishers"] == 2 and stages[1]["confirmed_publisher_units"] == ["camera"]
     assert "独立来源不足，已确认 1/2" in run_cli(cli, work, before, after, restart, 1, text="zh")

@@ -181,6 +181,25 @@ fn parse_environment(
 }
 
 ///|
+fn writer_gid(value : String?) -> String? {
+  guard value is Some(s) && s.length() == 32 else { return None }
+  let mut nonzero = false
+  for c in s {
+    if !(('0' <= c && c <= '9') ||
+      ('a' <= c && c <= 'f') ||
+      ('A' <= c && c <= 'F')) {
+      return None
+    }
+    nonzero = nonzero || c != '0'
+  }
+  if nonzero {
+    Some(s.to_lower())
+  } else {
+    None
+  }
+}
+
+///|
 fn parse_endpoint(value : Json, path : String) -> Endpoint raise InputError {
   let fields = object(value, path)
   let node = required_text(fields, "node", path)
@@ -227,6 +246,7 @@ fn decode_snapshot(value : Json, path : String) -> Snapshot raise InputError {
   if raw_units.is_empty() || raw_units.length() > 128 {
     fail(path + ".units", "expected 1 to 128 deployment units")
   }
+  let writers : Map[String, String] = Map([])
   let mut endpoint_count = 0
   let units = Map([])
   for index, value in raw_units {
@@ -251,6 +271,15 @@ fn decode_snapshot(value : Json, path : String) -> Snapshot raise InputError {
       let endpoint = parse_endpoint(value, endpoint_path)
       if seen.contains(endpoint.id) {
         fail(endpoint_path + ".id", "duplicate endpoint " + endpoint.id)
+      }
+      if endpoint.publisher && writer_gid(endpoint.gid) is Some(gid) {
+        if writers.get(gid) is Some(first) {
+          fail(
+            endpoint_path + ".gid",
+            "duplicate publisher GID, first declared at " + first,
+          )
+        }
+        writers[gid] = endpoint_path + ".gid"
       }
       seen[endpoint.id] = true
       endpoints.push(endpoint)

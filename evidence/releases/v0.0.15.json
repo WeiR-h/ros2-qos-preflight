@@ -1,0 +1,53 @@
+{
+  "version": "v0.0.15",
+  "compiler": "v1.0.0-rc3+59b6157b9 (2026-12-22)",
+  "moon": "moon 0.1.20261218 (6ec65ea 2026-12-18)",
+  "node": "v24.13.0",
+  "cli_sha256": "b7ef3de1f8be21c7bbaab8a3ec1517bd7bb0779ee82b144e2b814736cf8ddf14",
+  "source_sha256": {
+    "cmd/qos-preflight/main.mbt": "616fff5e68c6c0ec3aebffa614a0e5220c95470f84accd917e6f3c966bd523ac",
+    "cmd/qos-preflight/moon.pkg": "9d4dce2635c0b0d7a1418ef8ea2236bd4466a7f6d71ab320978531547c3b5a7b",
+    "compare.mbt": "702afa8c5b1c53e49496f4eeac4a8614a921be1771cebd03d2b161b870106944",
+    "deployment.mbt": "be7da43dee66e6a04ecf45984c3344ebeb5fa99a64b6db3137939c5be67687ca",
+    "impact.mbt": "e08ef549b6104452f225ef27629407b70324ba8929dd11a6a681f4e90d738dd2",
+    "input.mbt": "6362ec48220efd86a8f8369a9e064aa5bf83d0d6f1c5cc25c5651cf9e44330c2",
+    "moon.mod": "d5b48b9767f2eef6530df701218985f69f34bd5440eb84a591d1367c128f768c",
+    "moon.pkg": "0c9c8b5768ee43ba43fead81e79b877ec73f2ab9742f23fc18d5c816775b3272",
+    "policy_wbtest.mbt": "67c14a653e06a33609e6923bf8fd01a68c47fe41a502d69ef09d8f132794379a",
+    "replay.mbt": "48f1117a0db385afd9561cd967a0fb65b01e4462f019da12a98b692d6ccbe405",
+    "restart_wbtest.mbt": "784e68a529c6e76e6513b6b0566814e8ece7b16a50b646af3b40cb1feace5e57",
+    "scripts/acceptance.py": "8e923b6ba4cb55efe4d82b1e17974f930d67eee57142d0eb46520efbc679432d",
+    "scripts/bundle_observed.py": "2374129314e1ea29d27e93592faf0feaa9fb919c1bdc94bf7bcd5baef9724591",
+    "scripts/ci_toolchain.py": "bad3f412681a1e2e288d7d69f77bdc402cae7552994fd2f7cf6b4f571a5d2e8f",
+    "scripts/consumer.py": "4e22a97a68d3331fd51cb19ad92a9ee401e50d13d2a02ccfa7b4b090cec5081b",
+    "scripts/demo.py": "b3af88b5aab3c757b368d797902e8dda55cd25b2addfe04ff6091ef8a2251a33",
+    "scripts/order_matrix.py": "6cda0e70d82f41d32264eb9cb3e59ae794a269563bfb83c80f10975a1b37960e",
+    "scripts/package_release.py": "63cd8ac86b7093f9a3c95341285d474c8d17292002ad7557f8ae00132b4acc41",
+    "scripts/release_ros_case.py": "eb028dba2424f7f242c1771ffe6fed84cb278c771d91d48eca3f45bf493836ae",
+    "scripts/restart_matrix.py": "0206aa52fbe2ae009f41bbc18f438c487d5e85e9165f7692e7afef5f022a2f94",
+    "scripts/ros_acceptance.py": "a259cef88c33370b73e70d42234caf1c3020affbede253267169f5915fda1d9a",
+    "scripts/ros_capture.py": "8a667f3bb8d2fa246547c5be3b511f11c94d52468fedb8629671e70fe9226100",
+    "scripts/sensor_case.py": "9b6f6522e5221e4697a849f521a8b02923f96476c567ecf14bd3210710c11a33",
+    "scripts/sensor_replay.py": "db9638d100178e3ab5b28d7c8cedbe9fd5b5c27c0266e6c5532341d3488d68b2",
+    "suggest.mbt": "aef1d99feff0799f874ede6d357a53d06df0cabba673e6366a124e2e032fc0a9",
+    "verify.mbt": "bd7321782d39d1f9421dfa3979595fa58a31015bc51bd26c69d5fc5bd7f0c728",
+    "version.mbt": "ba9310e1ff8fdf950cd833613eadd719e316d4d72e6fb1517468a5d68a1ddc39"
+  },
+  "local_checks": [
+    "moon check --target js --deny-warn",
+    "moon test --target js --deny-warn",
+    "MoonBit JS release build",
+    "24 permutations / 360 subscription checks",
+    "offline acceptance",
+    "clean ZIP consumer",
+    "separate MoonBit client",
+    "offline three-scenario demo",
+    "licenses and notices",
+    "temperature measurements and gate replay"
+  ],
+  "archive": {
+    "file": "qos-preflight-0.0.15.zip",
+    "sha256": "2341c3d436c85f333af64dc2d1f6bc5ecc7bdb118edd86b3855d7ffe1551b927",
+    "entries": 88
+  }
+}
