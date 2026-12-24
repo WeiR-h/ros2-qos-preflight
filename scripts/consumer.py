@@ -1,6 +1,7 @@
 """Build a standalone JS-target MoonBit consumer from an empty directory."""
 import argparse
 import copy
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -29,7 +30,15 @@ def fixtures():
     uncertain["complete"] = False
     measured = load("temperature/original-observed")["stages"]
     fixed = load("temperature/recommended-observed")["stages"]
-    return dict(sensor_old=measured[0]["snapshot"], sensor_new=measured[-1]["snapshot"],
+    case = json.loads((ROOT / "evidence/guarded-v0.0.23.json").read_bytes())["cases"]["recover"][1]
+    # Supply the exact bytes of the archived snapshot and a fixed historical replay clock.
+    snapshot = json.dumps(case["snapshot"], ensure_ascii=False, indent=2) + "\n"
+    windows = case["history"]["windows"]
+    assert hashlib.sha256(snapshot.encode()).hexdigest() == windows[0]["observed_sha256"]
+    return dict(snapshot=snapshot, criteria=case["criteria"], history=case["history"],
+                pending=dict(case["history"], windows=windows[:2]), first=windows[0],
+                digest=windows[0]["observed_sha256"], clock=float(windows[-1]["end_ms"] + 1),
+                sensor_old=measured[0]["snapshot"], sensor_new=measured[-1]["snapshot"],
                 sensor_plan=load("temperature/original-plan"), both_off=measured[2]["snapshot"],
                 recovered=fixed[2]["snapshot"], before=load("four-unit/old"), after=load("four-unit/new"),
                 original=load("four-unit/original-plan"), safe=load("four-unit/recommended-plan"),
@@ -61,11 +70,12 @@ def exercise(local):
         data = dict(fixtures(), version=version)
         for key, item in data.items():
             value = item if isinstance(item, str) else json.dumps(item, separators=(",", ":"))
-            body = body.replace("{{" + key + "}}", json.dumps(value, ensure_ascii=False))
+            literal = value if key == "clock" else json.dumps(value, ensure_ascii=False)
+            body = body.replace("{{" + key + "}}", literal)
         (app / "review.mbt").write_text(body, encoding="utf-8")
         run("test", "--target", "js", "--deny-warn")
         print("PASS", MODULE + "@" + version, "workspace" if local else "registry",
-              "rollout, duplicate publishers, stage drift, unknown and invalid input, sensor restarts, typed deadline")
+              "rollout, duplicate publishers, stage drift, unknown and invalid input, sensor restarts, typed deadline, Nav2 recovery")
 
 
 if __name__ == "__main__":

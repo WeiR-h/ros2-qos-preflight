@@ -18,6 +18,10 @@ def replay(cli):
         for name, count in (("normal", 5), ("recover", 5), ("gap", 2), ("missing", 2)):
             stages = data["cases"][name]
             assert len(stages) == count
+            if name == "recover":
+                assert [d["action"] for d in stages[1]["decisions"]] == ["recheck", "recheck", "continue"]
+            if count == 2:
+                assert len(stages[1]["decisions"]) == 4
             for i, stage in enumerate(stages):
                 snapshot, history = stage["snapshot"], stage["history"]
                 original = (json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n").encode()
@@ -32,6 +36,14 @@ def replay(cli):
                     window["observed_sha256"] = hashlib.sha256(json.dumps(obs).encode()).hexdigest()
                     for key in ("start_ms", "end_ms"):
                         window[key] += shift
+                # Verify each prefix as seen by the deployment driver, not just the last verdict.
+                for end, decision in enumerate(stage["decisions"][:-1], 1):
+                    partial = dict(rebased, windows=rebased["windows"][:end])
+                    step = run_cli(cli, Path(tmp), old, new, plan, decision["code"], operation="recover",
+                                   stage=i, extra={"--observed": obs, "--criteria": stage["criteria"],
+                                                   "--window": partial})
+                    assert step["action"] == decision["action"] == "recheck"
+                    assert step["retries"] == end - 1
                 last = stage["decisions"][-1]
                 result = run_cli(cli, Path(tmp), old, new, plan, last["code"], operation="recover",
                                  stage=i, extra={"--observed": obs, "--criteria": stage["criteria"],
@@ -50,4 +62,6 @@ def replay(cli):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, default=ROOT / "dist/qos-preflight.js")
+    if not __debug__:
+        parser.error("run without -O")
     print(replay(parser.parse_args().cli.resolve()))

@@ -1,31 +1,40 @@
 # ROS 2 滚动升级 QoS 预检
 
-用 MoonBit 把两个版本的 ROS 2 端点快照按部署顺序合成稳定中间态。工具能指出哪个步骤引入 QoS 冲突或失去所需数量的独立发布单元，并搜索通过检查的替代顺序。
+用 MoonBit 在部署前找出会中断通信的升级顺序，在部署中核对每条必需订阅的实际收发。部署脚本只在证据充分时进入下一步。
 
-[下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes 包文档](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md)
+[下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md) · [评审复验](docs/review.md) · [十二月申报说明](docs/december-application.md)
 
-[12 月项目申报说明](docs/december-application.md) · [四节点实测复验](docs/four-unit-case.md)
+## 心跳正常，为什么还要暂停升级？
 
-适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，判定 reliability、durability、可选的 deadline 和输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
+[Nav2 现场对照](docs/live.md)中，规划端即使收不到地图，仍会向显示端和记录端发送心跳。只看通信图或任一心跳都会漏掉这次中断。以下是更换地图服务后 S1 的一次受控恢复记录，数字表示同窗内的唯一收发数。
 
-[现场预检](docs/live.md)支持直接用 `ros_capture.py --batch` 生成带批次和毫秒时间的快照。
+| S1 观测 | 规划端收到地图 | 显示端收到心跳 | 记录端收到心跳 | 动作 |
+| --- | ---: | ---: | ---: | --- |
+| 首次 | 0/4 | 23/23 | 23/23 | 暂停升级 |
+| 复测 1 | 4/4 | 23/23 | 23/23 | 保持暂停 |
+| 复测 2 | 4/4 | 26/26 | 26/26 | 允许进入 S2 |
 
-使用 [live-set](docs/live.md) 一次验证当前阶段全部必需订阅。即使记录与显示正常，也能单独发现规划端没有收到地图。
+另两组试验中，持续失收或缺少地图记录时，用完三次复测仍停在 S1。地图服务使用 Nav2 map_server，三个下游进程受控。实验说明升级判断的行为，未测试实车导航。
 
-## Nav2 升级何时该暂停
+## 三分钟内离线复验
 
-[四组现场对照](docs/live.md)中，规划端受控失收时，显示端和记录端各收到 23/23 条心跳。工具在 S1 暂停，地图消息从 0/4 恢复到连续两轮 4/4 后才进入 S2。持续失收或缺少地图记录时，三次复测后仍停在 S1。
+下载 Release 附件中的 qos-preflight 版本 ZIP 并解压。在解压目录运行以下命令。只需 Python 3.10+ 和 Node.js 22.13+，无需 ROS 2、MoonBit 或网络。输出文件名应未被使用。
 
-## 从发行包开始
+~~~sh
+python scripts/review.py --html review.html
+~~~
 
-在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。
+打开 review.html 查看中文报告，或用 python scripts/review.py --json 获得机器可核对的结果。源码用户先按文末说明构建，传入 --cli 指向生成的 JS。复验会重算推荐顺序、27 个观测窗口的决策、六次原生端点对照和强关联图搜索。
 
-```text
-python scripts/guarded_replay.py
-python scripts/quick_review.py
-python scripts/demo.py
-python scripts/sensor_replay.py
-```
+## 接入自己的升级流程
+
+适用范围为 **ROS 2 Jazzy / Fast DDS（rmw_fastrtps_cpp）**。策略检查包括 reliability、durability、可选的 deadline 和输入提供的主题类型信息。
+
+1. 通过 check、suggest 预检原顺序并搜索可行替代。
+2. 通过 [ros_capture.py --batch](docs/live.md) 采集当前步骤的图，配合同窗收发序号。live-set 报告所有必需订阅的交付结果。
+3. 通过 recover 输入本阶段的完整观测历史。首次未通过后最多复测三次，连续两次全部达标才能继续。缺证据时不放行。
+
+## 其他复验场景
 
 | 复验问题 | 结果与范围 |
 | --- | --- |
@@ -178,7 +187,7 @@ python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --confi
 
 归档的 Nav2 和温度源收发结果可以用留存输入离线复验，见 [两轮 Nav2 复测](docs/nav2-v0.0.12.md)、[温度源案例](docs/temperature.md) 和 [各版本验收记录](evidence/iterations.md)。
 
-2026-12-23 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc3+59b6157b9`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
+2026-12-24 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc3+59b6157b9`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
 
 ```text
 moonc -v

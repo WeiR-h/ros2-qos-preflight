@@ -142,12 +142,15 @@ def freeze(version, home, live_summary=None):
             "cli_sha256": cli_sha,
             "source_sha256": {name: sha256(contents) for name, contents in files.items()
                               if name.endswith((".mbt", ".pkg", ".py")) or name == "moon.mod"},
+            "review_inputs": {name: sha256(contents) for name, contents in files.items()
+                              if name.startswith(("examples/", "evidence/")) and name.endswith(".json")},
             "local_checks": ["moon check --target js --deny-warn", "moon test --target js --deny-warn", "MoonBit JS release build",
                              "24 permutations / 360 subscription checks",
                              "offline acceptance", "clean ZIP consumer", "separate MoonBit client",
                              "offline three-scenario demo", "licenses and notices",
                              "temperature measurements and gate replay", "deadline and native discovery replay",
-                             "freshness and delivery gate", "20-unit search and exhaustive small graph", "quick review"],
+                             "freshness and delivery gate", "20-unit search and exhaustive small graph", "quick review",
+                             "27-window recovery replay", "standalone HTML and JSON reviewer report"],
         }
         if live_record is not None:
             record["live_validation"] = live_record
@@ -172,6 +175,12 @@ def freeze(version, home, live_summary=None):
         command(sys.executable, "scripts/consumer.py", "--local", cwd=clean, env=env)
         command(sys.executable, "scripts/demo.py", cwd=clean)
         command(sys.executable, "scripts/quick_review.py", cwd=clean)
+        review = json.loads(command(sys.executable, "scripts/review.py", "--json", "--html", "review.html",
+                                    cwd=clean, capture=True))
+        if not review["archive_cli_verified"] or review["version"] != version or review["nav2"]["windows"] != 27:
+            raise ValueError("offline review is incomplete")
+        if "S1" not in (clean / "review.html").read_text(encoding="utf-8"):
+            raise ValueError("review HTML missing S1")
         for name in ("LICENSE", "THIRD_PARTY.md", "licenses/MoonBit-core-LICENSE.txt",
                      "licenses/MoonBit-core-NOTICE.txt", "CHANGELOG.md", "README.md"):
             if not files[name].strip():

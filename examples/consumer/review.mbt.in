@@ -74,3 +74,23 @@ test "typed input checks a nanosecond change without constructing JSON" {
   let invalid = Some(@qos.snapshot("bad", 92, "test", [("tx",[tx])], complete=true)) catch { _ => None }
   assert_true(invalid is None)
 }
+
+///|
+test "replay a measured map outage and require two consecutive passes" {
+  let old = {{before}}
+  let new = {{after}}
+  let plan = {{safe}}
+  let snapshot = {{snapshot}}
+  let criteria = {{criteria}}
+  let digest = {{digest}}
+  let now = {{clock}}
+  let outage = @qos.live_set(old, new, plan, snapshot, 1, criteria, {{first}}, digest, now)
+  assert_eq(outage.code, 1)
+  let pending = @qos.recover(old, new, plan, snapshot, 1, criteria, {{pending}}, digest, now)
+  assert_eq(pending.code, 2)
+  let recovered_report = @qos.recover(old, new, plan, snapshot, 1, criteria, {{history}}, digest, now)
+  assert_eq(recovered_report.code, 0)
+  guard recovered_report.data is Object(fields) else { fail("missing decision") }
+  assert_true(fields["action"] is String("continue"))
+  assert_true(fields["consecutive"] is Number(2.0, ..))
+}
