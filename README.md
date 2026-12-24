@@ -76,9 +76,9 @@ MoonBit 调用方可直接使用 `Port`、`Need`、`snapshot()` 和 `rollout()`�
 
 ### 可选的 MoonBit 原生发现对照
 
-运行 `python scripts/bridge_replay.py` 可离线复核[三阶段发现记录](evidence/bridge-v0.0.17.json)。本机 ROS 域 93 的两个 String 端点由 rclpy 创建。原生观察程序通过 SEDP 独立获取 GID、方向、DDS 主题与类型、类型哈希、可靠性、持久性和 deadline。节点名与部署映射由清单提供。两条路径六次端点对比一致，三个阶段分别通过、失败、通过。仅验证该受控主题，不能推断任意 DDS 图的完整性。
+运行 `python scripts/bridge_replay.py` 可离线复核[三阶段发现记录](evidence/bridge-v0.0.24.json)。本机 ROS 域 93 的两个 String 端点由 rclpy 创建。原生观察程序通过 SEDP 独立获取 GID、方向、DDS 主题与类型、类型哈希、可靠性、持久性和 deadline。节点名与部署映射由清单提供。两条路径六次端点对比一致，三个阶段分别通过、失败、通过。仅验证该受控主题，不能推断任意 DDS 图的完整性。
 
-在具备 MoonBit RC3、C 编译器和 Jazzy 的 Linux 本机，先激活 ROS 环境，使用空闲域 93 和回环接口。构建命令会单独下载 ros2-mbt 0.15.2，在临时副本适配其与新版 core 不兼容的三个 UDP 调用。核心包和离线 CLI 无需该依赖。
+在具备 MoonBit RC3、C 编译器和 Jazzy 的 Linux 本机，先激活 ROS 环境，使用空闲域 93 和回环接口。构建命令下载并校验 ros2-mbt 0.17.0 原始公开包，在独立工程内构建，无需修改依赖。也可用 --archive 指定同一份 ZIP。核心包和离线 CLI 无需该依赖。
 
 ```sh
 python3 scripts/bridge_build.py --out ./observer

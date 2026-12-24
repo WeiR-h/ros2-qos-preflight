@@ -3,14 +3,22 @@
 async fn main {
   let prefix = @core.GuidPrefix::from_array([0x51,0x4F,0x53,0x43,0x48,0x45,0x43,0x4B,0,0,0,3]).unwrap()
   let localhost = 0x7F000001U
-  let peer = @transport.RosParticipant::new_ddsi(prefix,@core.VendorId::new(1,15),93U,3U,localhost,15,1L,multicast_interface=localhost).unwrap()
+  let peer = @transport.RosParticipant::new_ddsi({
+    guid_prefix: prefix, vendor_id: @core.VendorId::new(1,15), domain_id:93U, participant_id:3U,
+    ip:localhost, lease_seconds:15, first_sequence_number:1L,
+  },multicast_interface=localhost).unwrap()
   defer peer.close()
-  peer.set_ros_node_identity("/", "preflight_observer").unwrap()
-  peer.register_ros_discovery_info(@core.EntityId::new(b"qos",0x03).unwrap(),@core.EntityId::new(b"qos",0x04).unwrap()).unwrap()
+  peer.register_default_ros_discovery_info().unwrap()
   let mut got_tx = false
   let mut got_rx = false
   for i in 0..<150 {
-    if i % 5 == 0 { peer.announce_spdp_once().unwrap() }
+    // Bound this announcement burst to one send, then resume SEDP reception.
+    if i % 5 == 0 {
+      if @async.with_timeout_opt(20, async fn() { peer.announce_spdp_forever(500) }) is Some(Err(err)) {
+        println(err)
+        return
+      }
+    }
     match @async.with_timeout_opt(120,async fn() { peer.receive_discovery_once() }) {
       Some(Ok((_,Publication(ep)))) if ep.topic_name() == "rt/preflight_probe" && !got_tx => {
         show_port(ep, true)

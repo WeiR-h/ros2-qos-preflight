@@ -28,7 +28,7 @@ def convert(record, template):
 
 def check_bridge(cli, record=None):
     if record is None:
-        record = json.loads((ROOT / "evidence/bridge-v0.0.17.json").read_bytes())
+        record = json.loads((ROOT / "evidence/bridge-v0.0.24.json").read_bytes())
     stages = record["stages"]
     assert len(stages) == 3
     graphs = []

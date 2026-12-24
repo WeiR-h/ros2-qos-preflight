@@ -57,7 +57,7 @@ try:
         rows = [json.loads(line) for line in lines if line.startswith("{")]
         stages.append({"rclpy": actual, "sedp": rows})
     result = dict(schema="ros2-qos-bridge/v1", stages=stages,
-                  upstream="OJII3/ros2-mbt@0.15.2 + temporary RC3 UDP API adaptation",
+                  upstream="OJII3/ros2-mbt@0.17.0 unmodified",
                   observer_sha256=hashlib.sha256(args.observer.read_bytes()).hexdigest(),
                   cli_sha256=hashlib.sha256(args.cli.read_bytes()).hexdigest(),
                   tool=subprocess.check_output(["node", str(args.cli.resolve()), "--version"], text=True).strip())
