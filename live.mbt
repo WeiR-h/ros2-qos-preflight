@@ -71,18 +71,35 @@ pub fn live_gate(
     "criteria",
   )
   let batch = required_text(rules, "batch", "criteria")
+  let plan = parse_plan(plan_text)
+  let obs = object(parse_document(observed_text, "observed"), "observed")
+  let sample = object(parse_document(window_text, "window"), "window")
+  check_schema(sample, "ros2-qos-window/v1", "window")
+  delivery_report(
+    graph, plan, obs, stage, rules, sample, batch, observed_sha256, now_ms,
+  )
+}
+
+///|
+fn delivery_report(
+  graph : Report,
+  plan : Plan,
+  obs : Map[String, Json],
+  stage : Int32,
+  rules : Map[String, Json],
+  sample : Map[String, Json],
+  batch : String,
+  observed_sha256 : String,
+  now_ms : Double,
+) -> Report raise InputError {
   let unit = required_text(rules, "unit", "criteria")
   let endpoint = required_text(rules, "endpoint", "criteria")
   let maximum = integer_field(rules, "max_age_ms", "criteria", 86400000).to_double()
   let minimum = integer_field(rules, "minimum", "criteria", 20000)
   let percent = integer_field(rules, "min_percent", "criteria", 100)
-  let plan = parse_plan(plan_text)
   if !plan.required.any(fn(r) { r.unit == unit && r.endpoint == endpoint }) {
     fail("criteria", "select one required subscription in the plan")
   }
-  let obs = object(parse_document(observed_text, "observed"), "observed")
-  let sample = object(parse_document(window_text, "window"), "window")
-  check_schema(sample, "ros2-qos-window/v1", "window")
   keys_allowed(
     sample,
     [

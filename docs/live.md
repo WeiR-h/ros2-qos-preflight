@@ -43,3 +43,17 @@ Jazzy / Fast DDS，四个部署单元，地图服务替换为 Nav2 map_server，
 ```sh
 python3 scripts/release_ros_case.py --cli dist/qos-preflight.js --out ./run-one --domain 86 --map-publisher nav2
 ```
+
+## 一次检查整个阶段
+
+将 live 命令换成 live-set，其他参数不变。两个输入仍分别使用 --criteria 和 --window。下方是单条规则示意，真实计划的每条必需订阅都要填写规则并记录收发序号。完整三订阅构造见 [set_replay.py](../scripts/set_replay.py)。
+
+~~~json
+{"schema":"ros2-qos-criteria-set/v1","batch":"trial-77","rules":[{"unit":"planner","endpoint":"map_in","max_age_ms":60000,"minimum":1,"min_percent":90}]}
+~~~
+
+~~~json
+{"schema":"ros2-qos-window-set/v1","batch":"trial-77","stage":0,"observed_sha256":"替换为实际快照摘要","start_ms":1798020000000,"end_ms":1798020001600,"routes":[{"unit":"planner","endpoint":"map_in","sent":["map-1"],"received":[]}]}
+~~~
+
+批次、图摘要、阶段和起止时间由整组共享，采集方负责在同一时钟下取数。缺少一条记录记为未知。明确失败优先于未知，只有全部通过才返回 0。重复、计划外的订阅或缺少规则视为输入错误。MoonBit 调用 live_set 的参数顺序与 live_gate 一致。

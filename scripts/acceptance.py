@@ -43,7 +43,7 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
     assert report["exit_code"] == expected and not result.stderr, result
     schemas = {"check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1",
                "suggest": "ros2-qos-suggestion/v1", "verify": "ros2-qos-verification/v1",
-               "gate": "ros2-qos-gate/v1", "live": "ros2-qos-live-gate/v1"}
+               "gate": "ros2-qos-gate/v1", "live": "ros2-qos-live-gate/v1", "live-set": "ros2-qos-live-set/v1"}
     assert report["schema"] == schemas[operation]
     assert report["input_sha256"] == {key: hashlib.sha256(Path(path).read_bytes()).hexdigest()
                                       for key, path in documents.items()}
@@ -478,6 +478,8 @@ def main():
             evidence["scaling"] = check_groups(args.cli.resolve())
             from live_replay import check_live
             evidence["live_gate"] = check_live(args.cli.resolve())
+            from set_replay import check_set
+            evidence["live_set"] = check_set(args.cli.resolve())
             from bridge_replay import check_bridge
             evidence["bridge"] = check_bridge(args.cli.resolve())
             from deadline_replay import replay_deadlines
