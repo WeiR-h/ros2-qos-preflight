@@ -129,6 +129,11 @@ def freeze(version, home, live_summary=None):
             for file, expected in benchmark["sources"]["head"].items():
                 if sha256(files[file]) != expected:
                     raise ValueError("benchmark has different source: " + file)
+        if version == "0.0.25":
+            comparison = json.loads(files["evidence/search-v0.0.25.json"])
+            for file, expected in comparison["sources"]["head"].items():
+                if sha256(files[file]) != expected:
+                    raise ValueError("benchmark has different source: " + file)
         record = {
             "version": f"v{version}",
             "compiler": compiler,

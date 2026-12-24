@@ -155,14 +155,14 @@ fn Search::find_route(
     return None
   }
   let target = self.cache.length() - 1
-  let queue = [0]
   let parent = Array::make(self.cache.length(), -1)
   let action_taken = Array::make(self.cache.length(), -1)
   parent[0] = 0
-  let mut cursor = 0
-  while cursor < queue.length() {
-    let state_key = queue[cursor]
-    cursor += 1
+  // Every edge increments exactly one lifecycle digit. The graph is acyclic,
+  // and every complete path uses the same number of actions. Explore in plan
+  // order, fully exhausting a prefix before trying another path to its state.
+  // At most two actions per unit, so stack depth is bounded by 20.
+  fn visit(state_key : Int32) -> Bool raise PairLimit {
     for action_index, action in self.actions {
       let position = self.positions[action_index]
       let before = match action.kind {
@@ -186,13 +186,17 @@ fn Search::find_route(
       }
       parent[next] = state_key
       action_taken[next] = action_index
-      if next == target {
-        return Some(build_route(self.actions, parent, action_taken, target))
+      if next == target || visit(next) {
+        return true
       }
-      queue.push(next)
     }
+    false
   }
-  None
+  if visit(0) {
+    Some(build_route(self.actions, parent, action_taken, target))
+  } else {
+    None
+  }
 }
 
 ///|
@@ -458,7 +462,10 @@ pub fn suggest(
       }
     }
     let mut blocked = false
-    if !exhausted && result is None {
+    if !exhausted && result is None && search.unresolved == 0 {
+      // The reachable frontier contains no unknown edge to reconsider.
+      blocked = true
+    } else if !exhausted && result is None {
       // A second pass may admit unknown states but never yields a recommendation.
       let possible = search.find_route(true) catch {
         PairLimit => {

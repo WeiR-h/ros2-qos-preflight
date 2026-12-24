@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from acceptance import run_cli, example, endpoint
-from benchmark import scenario
+from benchmark import coupled, scenario
 
 
 def check_groups(cli):
@@ -17,13 +17,40 @@ def check_groups(cli):
         result = suggest(old, new, plan, 0)
         metrics = result["metrics"]
         assert metrics["skipped_independent_units"] == 16
-        assert metrics["states_evaluated"] == 11 and metrics["pair_checks"] == 33
+        assert metrics["states_evaluated"] == 8 and metrics["pair_checks"] == 24
         assert metrics["replay_pair_checks"] == 63 and len(result["replayed"]["steps"]) == 21
         assert result["recommended_plan"]["steps"][4:] == plan["steps"][4:]
         run_cli(cli, path, old, new, result["recommended_plan"], 0)
         chain = [{"before":a, "after":b} for a,b in zip(plan["steps"],plan["steps"][1:])]
         assert suggest(old,new,dict(plan, precedence=chain),2)["reason"] == "unit_limit"
         assert suggest(dict(old,complete=False),new,plan,2)["reason"] == "unit_limit"
+
+        # Exhaust all 120 orders independently. A reliable reader may only
+        # upgrade after the shared publisher changes from best effort.
+        small = coupled(5)
+        permutations = list(itertools.permutations(small[2]["steps"]))
+        valid_fanout = [p for p in permutations if p[0] == "camera"]
+        assert len(valid_fanout) == 24
+        assert tuple(suggest(*small, 0)["recommended_plan"]["steps"]) == valid_fanout[0]
+        fanout = suggest(*coupled(10), 0)
+        assert fanout["metrics"]["states_evaluated"] == 20
+        assert fanout["metrics"]["pair_checks"] == 180
+        assert fanout["metrics"]["replay_pair_checks"] == 99
+        run_cli(cli, path, *coupled(10)[:2], fanout["recommended_plan"], 0)
+        cap = suggest(*coupled(11), 2)
+        assert cap["reason"] == "unit_limit" and cap["recommended_plan"] is None
+
+        # Retiring A first preserves the reader but strands it on the old topic.
+        # B must move first, then the reader, then A. This requires backtracking.
+        before, after = example("old"), example("old")
+        for doc in (before, after):
+            doc["units"].append(dict(id="backup", endpoints=[dict(endpoint(doc, 0), node="/backup")]))
+        endpoint(after, 0)["topic"] = "/archive"
+        endpoint(after, 1)["topic"] = endpoint(after, 2)["topic"] = "/migrated"
+        move = dict(example("camera-first"), steps=["camera", "backup", "consumer"])
+        migration = suggest(before, after, move, 0)
+        assert migration["recommended_plan"]["steps"] == ["backup", "consumer", "camera"]
+        run_cli(cli, path, before, after, migration["recommended_plan"], 0)
 
         # More than ten participants with real, changing subscriptions on all components.
         left,right,links = scenario(4)
@@ -105,4 +132,6 @@ def check_groups(cli):
         fixed = suggest(a,b,explicit,0)["recommended_plan"]
         assert [fixed["steps"][i] for i in (0,3)] == [explicit["steps"][i] for i in (0,3)]
     print("PASS disconnected search: 20 units, 21 replayed stages, exhaustive small orders", counts)
-    return dict(metrics=metrics, groups_with_subscriptions=detail, exhaustive_legal_and_valid=counts)
+    return dict(metrics=metrics, groups_with_subscriptions=detail, exhaustive_legal_and_valid=counts,
+                shared_topic=fanout["metrics"], fanout_orders=[len(permutations), len(valid_fanout)],
+                migration=migration["recommended_plan"]["steps"])
