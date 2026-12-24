@@ -6,8 +6,7 @@ import os
 from pathlib import Path
 import time
 
-import rclpy
-from rclpy.utilities import get_rmw_implementation_identifier
+
 
 class CaptureError(ValueError):
     pass
@@ -18,6 +17,7 @@ def write_new(path, document):
         stream.write("\n")
 
 def environment(node, config_id):
+    from rclpy.utilities import get_rmw_implementation_identifier
     distro = os.environ.get("ROS_DISTRO")
     rmw = get_rmw_implementation_identifier()
     if distro != "jazzy" or rmw != "rmw_fastrtps_cpp":
@@ -96,7 +96,20 @@ def sample(node, units, allow_partial, previous_gids, deadlines=False):
         raise CaptureError(f"unmapped peers on scoped topics: {extras}")
     return selected, extras
 
-def capture(node, manifest, config_id, source, *, timeout=20.0, allow_partial=False, previous_gids=None):
+def capture_stamp(batch):
+    if batch is not None and (not isinstance(batch, str) or not batch.strip() or batch != batch.strip()):
+        raise CaptureError("batch must be a nonempty identifier without surrounding whitespace")
+    ms = time.time_ns() // 1_000_000
+    stamp = {"captured_at": datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(),
+             "captured_ms": ms}
+    if batch is not None:
+        stamp["batch"] = batch
+    return stamp
+
+
+def capture(node, manifest, config_id, source, *, timeout=20.0, allow_partial=False,
+            previous_gids=None, batch=None):
+    import rclpy
     units = selectors(manifest)
     deadlines = manifest["schema"] == "ros2-qos-capture/v2"
     runtime_env = environment(node, config_id)
@@ -118,7 +131,7 @@ def capture(node, manifest, config_id, source, *, timeout=20.0, allow_partial=Fa
             return {
                 "schema": "ros2-qos-snapshot/v2" if deadlines else "ros2-qos-snapshot/v1", "source": source, "complete": not extras,
                 "environment": runtime_env, "units": selected,
-                "captured_at": datetime.now(timezone.utc).isoformat(), "unmapped_peers": extras,
+                **capture_stamp(batch), "unmapped_peers": extras,
             }
     raise CaptureError(f"could not capture a stable graph within {timeout:g}s: {diagnostic}")
 
@@ -128,16 +141,18 @@ def main():
     parser.add_argument("--config-id", required=True)
     parser.add_argument("--source", required=True)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--batch", help="unique ID shared with live criteria and delivery windows")
     parser.add_argument("--timeout", default=20.0, type=float)
     parser.add_argument("--allow-partial", action="store_true")
     flags = parser.parse_args()
     try:
         manifest = json.loads(flags.manifest.read_text(encoding="utf-8"))
+        import rclpy
         rclpy.init(args=[])
         node = rclpy.create_node(f"qos_preflight_capture_{os.getpid()}", enable_rosout=False)
         try:
             data = capture(node, manifest, flags.config_id, flags.source, timeout=flags.timeout,
-                           allow_partial=flags.allow_partial)
+                           allow_partial=flags.allow_partial, batch=flags.batch)
             write_new(flags.out, data)
         finally:
             node.destroy_node()

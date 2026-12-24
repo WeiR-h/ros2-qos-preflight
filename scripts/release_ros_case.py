@@ -189,9 +189,8 @@ def rollout(node, work, order, publisher):
             previous = {(unit["id"], ep["id"]): ep["gid"]
                         for unit in snapshots[-1]["units"] if unit["id"] == replaced
                         for ep in unit["endpoints"]}
-        seen = capture(node, manifest, config, f"{work.name}-S{index}", previous_gids=previous)
+        seen = capture(node, manifest, config, f"{work.name}-S{index}", previous_gids=previous, batch=batch)
         captured = time.time_ns()
-        seen.update(batch=batch, captured_ms=captured // 1_000_000)
         snapshots.append(seen)
         write_new(work / f"state-{index}.json", seen)
         assert all(actor.process.poll() is None for actor in active.values()), "a worker exited before sampling"

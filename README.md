@@ -8,6 +8,8 @@
 
 适用范围是 **ROS 2 Jazzy / Fast DDS（`rmw_fastrtps_cpp`）**，判定 reliability、durability、可选的 deadline 和输入提供的主题类型信息。离线运行要求 Node.js 22.13+，无需 ROS 或 MoonBit。
 
+[现场预检](docs/live.md)支持直接用 `ros_capture.py --batch` 生成带批次和毫秒时间的快照。
+
 ## 从发行包开始
 
 在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。

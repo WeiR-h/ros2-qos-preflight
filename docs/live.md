@@ -6,6 +6,14 @@
 node dist/qos-preflight.js live --old old.json --new new.json --plan plan.json --stage 4 --observed state-4.json --criteria criteria.json --window window.json --json
 ```
 
+运行通用采集器时加上批次。例如在激活 Jazzy 的环境中执行以下命令。每轮实验更换批次和输出文件名，旧的离线采集命令仍可省略批次。
+
+```sh
+python3 scripts/ros_capture.py --manifest scope.json --config-id four-unit-nav2/v1 --source S0 --batch trial-77 --out state-0.json
+```
+
+采集器等到三次连续观测一致后，用同一时刻生成 UTC 时间和毫秒时间。保存后不要改写快照。省略批次、时间过期或与窗口不匹配时，现场检查不会放行。
+
 1. 部署方给本次实验分配唯一批次。采集器在快照中追加 `batch` 和 `captured_ms`，后者是采集完成时的 Unix 毫秒时间。快照保存后计算文件原始字节的 SHA-256。三份文件使用同一可信时钟和批次。
 2. 部署方提前指定需要验证的订阅和门槛。下例要求观测不超过 60 秒，至少收到 10 个唯一新序号，且至少覆盖窗口内发出的 90%。
 3. 在同一时间窗口的发送和接收日志中提取序号，写入窗口文件。序号须由业务方保证在批次和来源范围内唯一。多发布端可使用“发布实例/序号”作为标签。组件根据声明核对数据，不能证明日志真实。

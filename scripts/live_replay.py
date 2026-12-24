@@ -3,7 +3,10 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+from datetime import datetime
+from unittest.mock import patch
 import time
+from ros_capture import capture_stamp, CaptureError
 from tempfile import TemporaryDirectory
 
 from acceptance import run_cli, example, ROOT
@@ -15,7 +18,16 @@ def check_live(cli):
     criteria = {"schema": "ros2-qos-criteria/v1", "unit": "consumer", "endpoint": "input",
                 "batch": "test-batch", "minimum": 2, "min_percent": 75, "max_age_ms": 60000}
     now = time.time_ns() // 1_000_000
-    observed = dict(old, batch=criteria["batch"], captured_ms=now-2500)
+    with patch("ros_capture.time.time_ns", return_value=(now - 2500) * 1_000_000):
+        observed = dict(old, **capture_stamp(criteria["batch"]))
+    assert round(datetime.fromisoformat(observed["captured_at"]).timestamp() * 1000) == observed["captured_ms"]
+    assert "batch" not in capture_stamp(None)
+    for invalid in ("", " ", " a", "b ", 1):
+        try:
+            capture_stamp(invalid)
+        except CaptureError:
+            continue
+        raise AssertionError(invalid)
     sample = {"schema":"ros2-qos-window/v1", "batch":criteria["batch"], "stage":0,
               "unit":"consumer", "endpoint":"input", "sent":["0","1","2","3"],
               "start_ms":now-2000, "end_ms":now-1000, "received":["1","2","3","3","old"]}
@@ -38,6 +50,10 @@ def check_live(cli):
         assert probe(2, end_ms=now+90000)["delivery_status"] == "unknown"
         assert probe(2, stage=1)["evidence"] == "unbound_window"
         assert probe(2, observed_sha256="0"*64)["evidence"] == "unbound_window"
+        for key in ("batch", "captured_ms"):
+            partial = observed.copy()
+            del partial[key]
+            assert probe(2, obs=partial)["delivery_status"] == "unknown"
         changed = copy.deepcopy(observed)
         changed["units"][0]["endpoints"][0]["node"] = "/other"
         assert probe(1, obs=changed)["graph_status"] == "drift"
