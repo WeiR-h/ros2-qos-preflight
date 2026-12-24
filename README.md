@@ -12,11 +12,16 @@
 
 使用 [live-set](docs/live.md) 一次验证当前阶段全部必需订阅。即使记录与显示正常，也能单独发现规划端没有收到地图。
 
+## Nav2 升级何时该暂停
+
+[四组现场对照](docs/live.md)中，规划端受控失收时，显示端和记录端各收到 23/23 条心跳。工具在 S1 暂停，地图消息从 0/4 恢复到连续两轮 4/4 后才进入 S2。持续失收或缺少地图记录时，三次复测后仍停在 S1。
+
 ## 从发行包开始
 
 在解压目录用 Python 3.10+ 和 Node.js 22.13+ 运行以下命令，无需安装 ROS 2。源码仓库用户需先执行下文的构建命令，再通过 `--cli` 指向生成的 JS。
 
 ```text
+python scripts/guarded_replay.py
 python scripts/quick_review.py
 python scripts/demo.py
 python scripts/sensor_replay.py

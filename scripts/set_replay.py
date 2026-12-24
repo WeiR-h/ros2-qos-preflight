@@ -48,3 +48,38 @@ def check_set(cli):
         probe(64, rules=dict(criteria, rules=criteria["rules"] + criteria["rules"][:1]))
     print("PASS live-set: healthy, isolated outage, missing routes and invalid bindings")
     return {"required": 3, "isolated_loss": "planner/map_in", "missing": "unknown"}
+
+
+def check_recovery(cli):
+    old, new, plan, observed, criteria, window = inputs()
+    def sample(index, outcome):
+        t = window["start_ms"] + index * 600
+        routes = []
+        for route in window["routes"]:
+            labels = [str(index * 2), str(index * 2 + 1)]
+            if outcome == "?" and route["unit"] == "planner":
+                continue
+            routes.append(dict(route, sent=labels, received=[] if outcome == "-" and route["unit"] == "planner" else labels))
+        return dict(window, routes=routes, start_ms=t, end_ms=t+500)
+    with TemporaryDirectory() as tmp:
+        def probe(code, seq, repeat=False):
+            history = [sample(0 if repeat else i, outcome) for i, outcome in enumerate(seq)]
+            return run_cli(cli, Path(tmp), old, new, plan, code, operation="recover", stage=0,
+                           extra={"--observed": observed, "--criteria": criteria,
+                                  "--window": dict(schema="ros2-qos-recovery/v1", windows=history)})
+        for seq, action, streak, code in [
+            ("+", "continue", 1, 0), ("-", "recheck", 0, 1), ("-+", "recheck", 1, 2),
+            ("-++", "continue", 2, 0), ("--++", "continue", 2, 0),
+            ("-+-+", "review", 1, 2), ("-+?+", "review", 1, 2), ("----", "review", 0, 1),
+            ("?++", "continue", 2, 0)
+        ]:
+            r = probe(code, seq)
+            assert (r["action"], r["consecutive"], r["retries"]) == (action, streak, len(seq)-1)
+            assert len(r["attempts"]) == len(seq)
+            if seq.startswith("-"):
+                assert r["attempts"][0]["routes"][1]["delivery_status"] == "fail"
+        for invalid in ("", "-----", "-++-", "++"):
+            probe(64, invalid)
+        probe(64, "-++", repeat=True)
+    print("PASS recovery: bounded retries, missing evidence, no window reuse or post-release attempts")
+    return {"max_retries": 3, "consecutive": 2, "cases": 14}

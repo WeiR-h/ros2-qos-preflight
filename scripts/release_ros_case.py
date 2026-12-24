@@ -67,7 +67,7 @@ def worker(unit, version, sent_file, received_file):
                     message.info.origin.orientation.w = 1.0
                     message.data = [0, 100, 0, 100]
                     writer.publish(message)
-                    sent.write(f"{stamp.sec}.{stamp.nanosec}\n")
+                    sent.write(f"{time.time_ns()} {stamp.sec}.{stamp.nanosec}\n")
 
                 node.create_timer(0.05, send_map)
             elif unit == "planner":
@@ -75,10 +75,11 @@ def worker(unit, version, sent_file, received_file):
                 sequence = itertools.count()
                 def record_map(message):
                     stamp = message.header.stamp
-                    received.write(f"{stamp.sec}.{stamp.nanosec}\n")
+                    if not Path(received_file + ".pause").exists():
+                        received.write(f"{time.time_ns()} {stamp.sec}.{stamp.nanosec}\n")
 
                 def heartbeat():
-                    label = str(next(sequence))
+                    label = f"{version}/{next(sequence)}"
                     writer.publish(String(data=label))
                     sent.write(f"{time.time_ns()} {label}\n")
 
@@ -150,6 +151,8 @@ class Nav2Publisher:
         response = service(node, LoadMap, name, LoadMap.Request(map_url=str(self.map_path)))
         assert response.result == response.RESULT_SUCCESS, (name, response.result)
         assert (response.map.info.width, response.map.info.height) == (2, 2)
+        stamp = response.map.header.stamp
+        return f"{stamp.sec}.{stamp.nanosec}"
 
 @dataclass
 class Actor:
@@ -158,7 +161,7 @@ class Actor:
     received: Path
     native: bool
 
-def rollout(node, work, order, publisher):
+def rollout(node, work, order, publisher, guard=None):
     work.mkdir()
     active = {}
     launched = {}
@@ -207,6 +210,8 @@ def rollout(node, work, order, publisher):
                 raise RuntimeError("initial subscriptions did not match before the startup timeout")
             write_new(work / "startup.json", {k: (int(file.read_text()) - captured)/1e6
                                            for k,file in ready_files.items()})
+        if guard is not None:
+            return guard.check(index, active, batch, work / f"state-{index}.json", publisher, node)
         before = {name: (count(actor.sent), count(actor.received)) for name, actor in active.items()}
         start_ns = time.time_ns()
         deadline = time.monotonic() + 1.6
@@ -262,11 +267,13 @@ def rollout(node, work, order, publisher):
     try:
         for unit in UNITS:
             start(unit, "old")
-        observe(0)
+        if observe(0) is False:
+            return
         for index, unit in enumerate(order, 1):
             stop(active.pop(unit).process)
             start(unit, "new")
-            observe(index, unit)
+            if observe(index, unit) is False:
+                return
     finally:
         for actor in active.values():
             stop(actor.process)

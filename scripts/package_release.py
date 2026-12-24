@@ -89,7 +89,12 @@ def freeze(version, home, live_summary=None):
                 or result.get("cli_sha256") != cli_sha):
             raise ValueError("live summary does not verify this exact CLI")
         live_record = {"file": relpath, "sha256": sha256(raw)}
-        if result.get("schema") == "ros2-qos-temperature-validation/v1":
+        if result.get("schema") == "ros2-qos-guarded-case/v1":
+            cases = result["cases"]
+            if [len(cases[name]) for name in ("normal", "recover", "gap", "missing")] != [5, 5, 2, 2]:
+                raise ValueError("incomplete Nav2 recovery evidence")
+            live_record.update(nav2=result["nav2"], cases=list(cases))
+        elif result.get("schema") == "ros2-qos-temperature-validation/v1":
             if result["source_stage_checks"] != 24 or result["wrong_order_gate"]["graph_status"] != "drift":
                 raise ValueError("temperature observations incomplete")
             live_record.update(message_type=result["message_type"], source_stage_checks=24)

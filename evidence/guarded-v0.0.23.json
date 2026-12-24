@@ -1,0 +1,6067 @@
+{
+  "schema": "ros2-qos-guarded-case/v1",
+  "cases": {
+    "normal": [
+      {
+        "stage": 0,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "normal-S0",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf06013b4d0000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf07019e6e0000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf07019e6e0000000000001203",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0801ddf80000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0901dce80000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:03.488000+00:00",
+          "captured_ms": 1798098243488,
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 0,
+              "batch": "6382d5db30814e5683437c57d8b32334",
+              "observed_sha256": "8d8bbda8ec5e2f793360aef0c3f11f3e7e40f7b96ab1988e5d0c24ba15bb2d7b",
+              "start_ms": 1798098243740,
+              "end_ms": 1798098244870,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098243.772775190",
+                    "1798098243.822642694",
+                    "1798098243.872580297",
+                    "1798098243.922740601",
+                    "1798098243.972898204",
+                    "1798098244.22965508",
+                    "1798098244.72657211",
+                    "1798098244.122544215",
+                    "1798098244.172470118",
+                    "1798098244.222680522",
+                    "1798098244.272478025",
+                    "1798098244.322920929",
+                    "1798098244.372613233",
+                    "1798098244.422661636",
+                    "1798098244.472837240",
+                    "1798098244.522942243",
+                    "1798098244.572643147",
+                    "1798098244.622511450",
+                    "1798098244.672482954",
+                    "1798098244.722754657",
+                    "1798098244.772629061",
+                    "1798098244.822601764"
+                  ],
+                  "received": [
+                    "1798098243.772775190",
+                    "1798098243.822642694",
+                    "1798098243.872580297",
+                    "1798098243.922740601",
+                    "1798098243.972898204",
+                    "1798098244.22965508",
+                    "1798098244.72657211",
+                    "1798098244.122544215",
+                    "1798098244.172470118",
+                    "1798098244.222680522",
+                    "1798098244.272478025",
+                    "1798098244.322920929",
+                    "1798098244.372613233",
+                    "1798098244.422661636",
+                    "1798098244.472837240",
+                    "1798098244.522942243",
+                    "1798098244.572643147",
+                    "1798098244.622511450",
+                    "1798098244.672482954",
+                    "1798098244.722754657",
+                    "1798098244.772629061",
+                    "1798098244.822601764"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85",
+                    "old/86",
+                    "old/87",
+                    "old/88",
+                    "old/89",
+                    "old/90",
+                    "old/91",
+                    "old/92",
+                    "old/93",
+                    "old/94"
+                  ],
+                  "received": [
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85",
+                    "old/86",
+                    "old/87",
+                    "old/88",
+                    "old/89",
+                    "old/90",
+                    "old/91",
+                    "old/92",
+                    "old/93",
+                    "old/94"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85",
+                    "old/86",
+                    "old/87",
+                    "old/88",
+                    "old/89",
+                    "old/90",
+                    "old/91",
+                    "old/92",
+                    "old/93",
+                    "old/94"
+                  ],
+                  "received": [
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85",
+                    "old/86",
+                    "old/87",
+                    "old/88",
+                    "old/89",
+                    "old/90",
+                    "old/91",
+                    "old/92",
+                    "old/93",
+                    "old/94"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                22,
+                22
+              ],
+              [
+                "planner",
+                22,
+                22
+              ],
+              [
+                "recorder",
+                22,
+                22
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 1,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "normal-S1",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf45016bc50000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf07019e6e0000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf07019e6e0000000000001203",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0801ddf80000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0901dce80000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:09.175000+00:00",
+          "captured_ms": 1798098249175,
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "6382d5db30814e5683437c57d8b32334",
+              "observed_sha256": "8cd4aefc934c98cf31c00262e9ac313f3892c9eb854b2a7b52b9bbf03cfed073",
+              "start_ms": 1798098249430,
+              "end_ms": 1798098250707,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098249.563680109",
+                    "1798098249.687416414",
+                    "1798098249.811545418",
+                    "1798098249.935428022"
+                  ],
+                  "received": [
+                    "1798098249.563680109",
+                    "1798098249.687416414",
+                    "1798098249.811545418",
+                    "1798098249.935428022"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205",
+                    "old/206",
+                    "old/207",
+                    "old/208",
+                    "old/209",
+                    "old/210",
+                    "old/211"
+                  ],
+                  "received": [
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205",
+                    "old/206",
+                    "old/207",
+                    "old/208",
+                    "old/209",
+                    "old/210",
+                    "old/211"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205",
+                    "old/206",
+                    "old/207",
+                    "old/208",
+                    "old/209",
+                    "old/210",
+                    "old/211"
+                  ],
+                  "received": [
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205",
+                    "old/206",
+                    "old/207",
+                    "old/208",
+                    "old/209",
+                    "old/210",
+                    "old/211"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                25,
+                25
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                25,
+                25
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "normal-S2",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf45016bc50000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf5a0169540000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf5a0169540000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0801ddf80000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0901dce80000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:12.322000+00:00",
+          "captured_ms": 1798098252322,
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 2,
+              "batch": "6382d5db30814e5683437c57d8b32334",
+              "observed_sha256": "9d4016675e447bf17ad15d6b61f2af462864dfa664cfc72f74701e26a71e0795",
+              "start_ms": 1798098252574,
+              "end_ms": 1798098253720,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098252.575875114",
+                    "1798098252.700266618",
+                    "1798098252.823622122",
+                    "1798098252.948578627"
+                  ],
+                  "received": [
+                    "1798098252.823622122",
+                    "1798098252.948578627"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/22",
+                    "new/23",
+                    "new/24",
+                    "new/25",
+                    "new/26",
+                    "new/27",
+                    "new/28",
+                    "new/29",
+                    "new/30",
+                    "new/31",
+                    "new/32",
+                    "new/33",
+                    "new/34",
+                    "new/35",
+                    "new/36",
+                    "new/37",
+                    "new/38",
+                    "new/39",
+                    "new/40",
+                    "new/41",
+                    "new/42",
+                    "new/43",
+                    "new/44"
+                  ],
+                  "received": [
+                    "new/22",
+                    "new/23",
+                    "new/24",
+                    "new/25",
+                    "new/26",
+                    "new/27",
+                    "new/28",
+                    "new/29",
+                    "new/30",
+                    "new/31",
+                    "new/32",
+                    "new/33",
+                    "new/34",
+                    "new/35",
+                    "new/36",
+                    "new/37",
+                    "new/38",
+                    "new/39",
+                    "new/40",
+                    "new/41",
+                    "new/42",
+                    "new/43",
+                    "new/44"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/22",
+                    "new/23",
+                    "new/24",
+                    "new/25",
+                    "new/26",
+                    "new/27",
+                    "new/28",
+                    "new/29",
+                    "new/30",
+                    "new/31",
+                    "new/32",
+                    "new/33",
+                    "new/34",
+                    "new/35",
+                    "new/36",
+                    "new/37",
+                    "new/38",
+                    "new/39",
+                    "new/40",
+                    "new/41",
+                    "new/42",
+                    "new/43",
+                    "new/44"
+                  ],
+                  "received": [
+                    "new/22",
+                    "new/23",
+                    "new/24",
+                    "new/25",
+                    "new/26",
+                    "new/27",
+                    "new/28",
+                    "new/29",
+                    "new/30",
+                    "new/31",
+                    "new/32",
+                    "new/33",
+                    "new/34",
+                    "new/35",
+                    "new/36",
+                    "new/37",
+                    "new/38",
+                    "new/39",
+                    "new/40",
+                    "new/41",
+                    "new/42",
+                    "new/43",
+                    "new/44"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 2,
+              "batch": "6382d5db30814e5683437c57d8b32334",
+              "observed_sha256": "9d4016675e447bf17ad15d6b61f2af462864dfa664cfc72f74701e26a71e0795",
+              "start_ms": 1798098253810,
+              "end_ms": 1798098254962,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098253.814012257",
+                    "1798098253.939539461",
+                    "1798098254.65449566",
+                    "1798098254.190904170"
+                  ],
+                  "received": [
+                    "1798098253.814012257",
+                    "1798098253.939539461",
+                    "1798098254.65449566",
+                    "1798098254.190904170"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/47",
+                    "new/48",
+                    "new/49",
+                    "new/50",
+                    "new/51",
+                    "new/52",
+                    "new/53",
+                    "new/54",
+                    "new/55",
+                    "new/56",
+                    "new/57",
+                    "new/58",
+                    "new/59",
+                    "new/60",
+                    "new/61",
+                    "new/62",
+                    "new/63",
+                    "new/64",
+                    "new/65",
+                    "new/66",
+                    "new/67",
+                    "new/68",
+                    "new/69"
+                  ],
+                  "received": [
+                    "new/47",
+                    "new/48",
+                    "new/49",
+                    "new/50",
+                    "new/51",
+                    "new/52",
+                    "new/53",
+                    "new/54",
+                    "new/55",
+                    "new/56",
+                    "new/57",
+                    "new/58",
+                    "new/59",
+                    "new/60",
+                    "new/61",
+                    "new/62",
+                    "new/63",
+                    "new/64",
+                    "new/65",
+                    "new/66",
+                    "new/67",
+                    "new/68",
+                    "new/69"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/47",
+                    "new/48",
+                    "new/49",
+                    "new/50",
+                    "new/51",
+                    "new/52",
+                    "new/53",
+                    "new/54",
+                    "new/55",
+                    "new/56",
+                    "new/57",
+                    "new/58",
+                    "new/59",
+                    "new/60",
+                    "new/61",
+                    "new/62",
+                    "new/63",
+                    "new/64",
+                    "new/65",
+                    "new/66",
+                    "new/67",
+                    "new/68",
+                    "new/69"
+                  ],
+                  "received": [
+                    "new/47",
+                    "new/48",
+                    "new/49",
+                    "new/50",
+                    "new/51",
+                    "new/52",
+                    "new/53",
+                    "new/54",
+                    "new/55",
+                    "new/56",
+                    "new/57",
+                    "new/58",
+                    "new/59",
+                    "new/60",
+                    "new/61",
+                    "new/62",
+                    "new/63",
+                    "new/64",
+                    "new/65",
+                    "new/66",
+                    "new/67",
+                    "new/68",
+                    "new/69"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 2,
+              "batch": "6382d5db30814e5683437c57d8b32334",
+              "observed_sha256": "9d4016675e447bf17ad15d6b61f2af462864dfa664cfc72f74701e26a71e0795",
+              "start_ms": 1798098255091,
+              "end_ms": 1798098256237,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098255.94365002",
+                    "1798098255.218421708",
+                    "1798098255.341269014",
+                    "1798098255.466161421"
+                  ],
+                  "received": [
+                    "1798098255.94365002",
+                    "1798098255.218421708",
+                    "1798098255.341269014",
+                    "1798098255.466161421"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/72",
+                    "new/73",
+                    "new/74",
+                    "new/75",
+                    "new/76",
+                    "new/77",
+                    "new/78",
+                    "new/79",
+                    "new/80",
+                    "new/81",
+                    "new/82",
+                    "new/83",
+                    "new/84",
+                    "new/85",
+                    "new/86",
+                    "new/87",
+                    "new/88",
+                    "new/89",
+                    "new/90",
+                    "new/91",
+                    "new/92",
+                    "new/93",
+                    "new/94"
+                  ],
+                  "received": [
+                    "new/72",
+                    "new/73",
+                    "new/74",
+                    "new/75",
+                    "new/76",
+                    "new/77",
+                    "new/78",
+                    "new/79",
+                    "new/80",
+                    "new/81",
+                    "new/82",
+                    "new/83",
+                    "new/84",
+                    "new/85",
+                    "new/86",
+                    "new/87",
+                    "new/88",
+                    "new/89",
+                    "new/90",
+                    "new/91",
+                    "new/92",
+                    "new/93",
+                    "new/94"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/72",
+                    "new/73",
+                    "new/74",
+                    "new/75",
+                    "new/76",
+                    "new/77",
+                    "new/78",
+                    "new/79",
+                    "new/80",
+                    "new/81",
+                    "new/82",
+                    "new/83",
+                    "new/84",
+                    "new/85",
+                    "new/86",
+                    "new/87",
+                    "new/88",
+                    "new/89",
+                    "new/90",
+                    "new/91",
+                    "new/92",
+                    "new/93",
+                    "new/94"
+                  ],
+                  "received": [
+                    "new/72",
+                    "new/73",
+                    "new/74",
+                    "new/75",
+                    "new/76",
+                    "new/77",
+                    "new/78",
+                    "new/79",
+                    "new/80",
+                    "new/81",
+                    "new/82",
+                    "new/83",
+                    "new/84",
+                    "new/85",
+                    "new/86",
+                    "new/87",
+                    "new/88",
+                    "new/89",
+                    "new/90",
+                    "new/91",
+                    "new/92",
+                    "new/93",
+                    "new/94"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "recheck",
+            "code": 1,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                2,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "normal",
+            "action": "recheck",
+            "code": 2,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "normal-S3",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf45016bc50000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf5a0169540000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf5a0169540000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf7d01d94c0000000000001204",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0901dce80000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:18.297000+00:00",
+          "captured_ms": 1798098258297,
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 3,
+              "batch": "6382d5db30814e5683437c57d8b32334",
+              "observed_sha256": "c7a6da3f9118aa7bf7a88d12b6d13c440f2165fe00d76cbc6cc1e6569a7d1514",
+              "start_ms": 1798098258548,
+              "end_ms": 1798098259692,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098258.550766478",
+                    "1798098258.674662284",
+                    "1798098258.797362390",
+                    "1798098258.921062297"
+                  ],
+                  "received": [
+                    "1798098258.550766478",
+                    "1798098258.674662284",
+                    "1798098258.797362390",
+                    "1798098258.921062297"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/141",
+                    "new/142",
+                    "new/143",
+                    "new/144",
+                    "new/145",
+                    "new/146",
+                    "new/147",
+                    "new/148",
+                    "new/149",
+                    "new/150",
+                    "new/151",
+                    "new/152",
+                    "new/153",
+                    "new/154",
+                    "new/155",
+                    "new/156",
+                    "new/157",
+                    "new/158",
+                    "new/159",
+                    "new/160",
+                    "new/161",
+                    "new/162",
+                    "new/163"
+                  ],
+                  "received": [
+                    "new/141",
+                    "new/142",
+                    "new/143",
+                    "new/144",
+                    "new/145",
+                    "new/146",
+                    "new/147",
+                    "new/148",
+                    "new/149",
+                    "new/150",
+                    "new/151",
+                    "new/152",
+                    "new/153",
+                    "new/154",
+                    "new/155",
+                    "new/156",
+                    "new/157",
+                    "new/158",
+                    "new/159",
+                    "new/160",
+                    "new/161",
+                    "new/162",
+                    "new/163"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/141",
+                    "new/142",
+                    "new/143",
+                    "new/144",
+                    "new/145",
+                    "new/146",
+                    "new/147",
+                    "new/148",
+                    "new/149",
+                    "new/150",
+                    "new/151",
+                    "new/152",
+                    "new/153",
+                    "new/154",
+                    "new/155",
+                    "new/156",
+                    "new/157",
+                    "new/158",
+                    "new/159",
+                    "new/160",
+                    "new/161",
+                    "new/162",
+                    "new/163"
+                  ],
+                  "received": [
+                    "new/141",
+                    "new/142",
+                    "new/143",
+                    "new/144",
+                    "new/145",
+                    "new/146",
+                    "new/147",
+                    "new/148",
+                    "new/149",
+                    "new/150",
+                    "new/151",
+                    "new/152",
+                    "new/153",
+                    "new/154",
+                    "new/155",
+                    "new/156",
+                    "new/157",
+                    "new/158",
+                    "new/159",
+                    "new/160",
+                    "new/161",
+                    "new/162",
+                    "new/163"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 4,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "normal-S4",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf45016bc50000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf5a0169540000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf5a0169540000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf7d01d94c0000000000001204",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf920168580000000000001204",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:21.261000+00:00",
+          "captured_ms": 1798098261261,
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "6382d5db30814e5683437c57d8b32334",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 4,
+              "batch": "6382d5db30814e5683437c57d8b32334",
+              "observed_sha256": "fe59e6351093f0dfa9b07eda68fca16e8e6fed7f90051228dca7f538a36d8dd8",
+              "start_ms": 1798098261513,
+              "end_ms": 1798098262656,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098261.515614729",
+                    "1798098261.638760335",
+                    "1798098261.762649242",
+                    "1798098261.885745448"
+                  ],
+                  "received": [
+                    "1798098261.515614729",
+                    "1798098261.638760335",
+                    "1798098261.762649242",
+                    "1798098261.885745448"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/201",
+                    "new/202",
+                    "new/203",
+                    "new/204",
+                    "new/205",
+                    "new/206",
+                    "new/207",
+                    "new/208",
+                    "new/209",
+                    "new/210",
+                    "new/211",
+                    "new/212",
+                    "new/213",
+                    "new/214",
+                    "new/215",
+                    "new/216",
+                    "new/217",
+                    "new/218",
+                    "new/219",
+                    "new/220",
+                    "new/221",
+                    "new/222",
+                    "new/223"
+                  ],
+                  "received": [
+                    "new/201",
+                    "new/202",
+                    "new/203",
+                    "new/204",
+                    "new/205",
+                    "new/206",
+                    "new/207",
+                    "new/208",
+                    "new/209",
+                    "new/210",
+                    "new/211",
+                    "new/212",
+                    "new/213",
+                    "new/214",
+                    "new/215",
+                    "new/216",
+                    "new/217",
+                    "new/218",
+                    "new/219",
+                    "new/220",
+                    "new/221",
+                    "new/222",
+                    "new/223"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/201",
+                    "new/202",
+                    "new/203",
+                    "new/204",
+                    "new/205",
+                    "new/206",
+                    "new/207",
+                    "new/208",
+                    "new/209",
+                    "new/210",
+                    "new/211",
+                    "new/212",
+                    "new/213",
+                    "new/214",
+                    "new/215",
+                    "new/216",
+                    "new/217",
+                    "new/218",
+                    "new/219",
+                    "new/220",
+                    "new/221",
+                    "new/222",
+                    "new/223"
+                  ],
+                  "received": [
+                    "new/201",
+                    "new/202",
+                    "new/203",
+                    "new/204",
+                    "new/205",
+                    "new/206",
+                    "new/207",
+                    "new/208",
+                    "new/209",
+                    "new/210",
+                    "new/211",
+                    "new/212",
+                    "new/213",
+                    "new/214",
+                    "new/215",
+                    "new/216",
+                    "new/217",
+                    "new/218",
+                    "new/219",
+                    "new/220",
+                    "new/221",
+                    "new/222",
+                    "new/223"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "recover": [
+      {
+        "stage": 0,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "recover-S0",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfa701208c0000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfa8013cf80000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfa8013cf80000000000001203",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfa90156450000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfaa0170f70000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:27.304000+00:00",
+          "captured_ms": 1798098267304,
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 0,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "943638d06803ddc47b95ec795b9d83515e95364ff1621d1376f5b7633f2fdc01",
+              "start_ms": 1798098267556,
+              "end_ms": 1798098268686,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098267.556117403",
+                    "1798098267.606342305",
+                    "1798098267.656122607",
+                    "1798098267.706276709",
+                    "1798098267.755937812",
+                    "1798098267.805936814",
+                    "1798098267.856082416",
+                    "1798098267.906215918",
+                    "1798098267.955956120",
+                    "1798098268.5917122",
+                    "1798098268.56205225",
+                    "1798098268.106239027",
+                    "1798098268.156157129",
+                    "1798098268.206234531",
+                    "1798098268.256383833",
+                    "1798098268.306190336",
+                    "1798098268.356286238",
+                    "1798098268.406277940",
+                    "1798098268.456274642",
+                    "1798098268.506049844",
+                    "1798098268.556057546",
+                    "1798098268.606128649",
+                    "1798098268.656229551"
+                  ],
+                  "received": [
+                    "1798098267.556117403",
+                    "1798098267.606342305",
+                    "1798098267.656122607",
+                    "1798098267.706276709",
+                    "1798098267.755937812",
+                    "1798098267.805936814",
+                    "1798098267.856082416",
+                    "1798098267.906215918",
+                    "1798098267.955956120",
+                    "1798098268.5917122",
+                    "1798098268.56205225",
+                    "1798098268.106239027",
+                    "1798098268.156157129",
+                    "1798098268.206234531",
+                    "1798098268.256383833",
+                    "1798098268.306190336",
+                    "1798098268.356286238",
+                    "1798098268.406277940",
+                    "1798098268.456274642",
+                    "1798098268.506049844",
+                    "1798098268.556057546",
+                    "1798098268.606128649",
+                    "1798098268.656229551"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85",
+                    "old/86",
+                    "old/87",
+                    "old/88",
+                    "old/89",
+                    "old/90",
+                    "old/91"
+                  ],
+                  "received": [
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85",
+                    "old/86",
+                    "old/87",
+                    "old/88",
+                    "old/89",
+                    "old/90",
+                    "old/91"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85",
+                    "old/86",
+                    "old/87",
+                    "old/88",
+                    "old/89",
+                    "old/90",
+                    "old/91"
+                  ],
+                  "received": [
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85",
+                    "old/86",
+                    "old/87",
+                    "old/88",
+                    "old/89",
+                    "old/90",
+                    "old/91"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                22,
+                22
+              ],
+              [
+                "planner",
+                23,
+                23
+              ],
+              [
+                "recorder",
+                22,
+                22
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 1,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "recover-S1",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfe60127050000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfa8013cf80000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfa8013cf80000000000001203",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfa90156450000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfaa0170f70000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:30.059000+00:00",
+          "captured_ms": 1798098270059,
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "eeb073f2aea9125b037df93c4f91f6dd82eb67bc066e6c5520be96f81cb41e8a",
+              "start_ms": 1798098270311,
+              "end_ms": 1798098271459,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098270.313581923",
+                    "1798098270.438632428",
+                    "1798098270.563253533",
+                    "1798098270.687419339"
+                  ],
+                  "received": []
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130",
+                    "old/131",
+                    "old/132",
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139",
+                    "old/140",
+                    "old/141",
+                    "old/142",
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147"
+                  ],
+                  "received": [
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130",
+                    "old/131",
+                    "old/132",
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139",
+                    "old/140",
+                    "old/141",
+                    "old/142",
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130",
+                    "old/131",
+                    "old/132",
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139",
+                    "old/140",
+                    "old/141",
+                    "old/142",
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147"
+                  ],
+                  "received": [
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130",
+                    "old/131",
+                    "old/132",
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139",
+                    "old/140",
+                    "old/141",
+                    "old/142",
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "eeb073f2aea9125b037df93c4f91f6dd82eb67bc066e6c5520be96f81cb41e8a",
+              "start_ms": 1798098271559,
+              "end_ms": 1798098272710,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098271.562552161",
+                    "1798098271.686989062",
+                    "1798098271.811610663",
+                    "1798098271.937337265"
+                  ],
+                  "received": [
+                    "1798098271.562552161",
+                    "1798098271.686989062",
+                    "1798098271.811610663",
+                    "1798098271.937337265"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155",
+                    "old/156",
+                    "old/157",
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165",
+                    "old/166",
+                    "old/167",
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172"
+                  ],
+                  "received": [
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155",
+                    "old/156",
+                    "old/157",
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165",
+                    "old/166",
+                    "old/167",
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155",
+                    "old/156",
+                    "old/157",
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165",
+                    "old/166",
+                    "old/167",
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172"
+                  ],
+                  "received": [
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155",
+                    "old/156",
+                    "old/157",
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165",
+                    "old/166",
+                    "old/167",
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "eeb073f2aea9125b037df93c4f91f6dd82eb67bc066e6c5520be96f81cb41e8a",
+              "start_ms": 1798098272898,
+              "end_ms": 1798098274165,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098272.903362274",
+                    "1798098273.53452876",
+                    "1798098273.180918977",
+                    "1798098273.391551779"
+                  ],
+                  "received": [
+                    "1798098272.903362274",
+                    "1798098273.53452876",
+                    "1798098273.180918977",
+                    "1798098273.391551779"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180",
+                    "old/181",
+                    "old/182",
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201"
+                  ],
+                  "received": [
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180",
+                    "old/181",
+                    "old/182",
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180",
+                    "old/181",
+                    "old/182",
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201"
+                  ],
+                  "received": [
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180",
+                    "old/181",
+                    "old/182",
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "gap",
+            "action": "recheck",
+            "code": 1,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                0,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "normal",
+            "action": "recheck",
+            "code": 2,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                26,
+                26
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                26,
+                26
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "recover-S2",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfe60127050000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf0902c7db0000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0902c7db0000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfa90156450000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfaa0170f70000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:36.278000+00:00",
+          "captured_ms": 1798098276278,
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 2,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "cea72b44a278b59681020feda3d81e88513facdd43d2dd1315c482ec8f3815d4",
+              "start_ms": 1798098276529,
+              "end_ms": 1798098277673,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098276.531278810",
+                    "1798098276.654702511",
+                    "1798098276.778675212",
+                    "1798098276.902033713"
+                  ],
+                  "received": [
+                    "1798098276.531278810",
+                    "1798098276.654702511",
+                    "1798098276.778675212",
+                    "1798098276.902033713"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/32",
+                    "new/33",
+                    "new/34",
+                    "new/35",
+                    "new/36",
+                    "new/37",
+                    "new/38",
+                    "new/39",
+                    "new/40",
+                    "new/41",
+                    "new/42",
+                    "new/43",
+                    "new/44",
+                    "new/45",
+                    "new/46",
+                    "new/47",
+                    "new/48",
+                    "new/49",
+                    "new/50",
+                    "new/51",
+                    "new/52",
+                    "new/53",
+                    "new/54"
+                  ],
+                  "received": [
+                    "new/32",
+                    "new/33",
+                    "new/34",
+                    "new/35",
+                    "new/36",
+                    "new/37",
+                    "new/38",
+                    "new/39",
+                    "new/40",
+                    "new/41",
+                    "new/42",
+                    "new/43",
+                    "new/44",
+                    "new/45",
+                    "new/46",
+                    "new/47",
+                    "new/48",
+                    "new/49",
+                    "new/50",
+                    "new/51",
+                    "new/52",
+                    "new/53",
+                    "new/54"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/32",
+                    "new/33",
+                    "new/34",
+                    "new/35",
+                    "new/36",
+                    "new/37",
+                    "new/38",
+                    "new/39",
+                    "new/40",
+                    "new/41",
+                    "new/42",
+                    "new/43",
+                    "new/44",
+                    "new/45",
+                    "new/46",
+                    "new/47",
+                    "new/48",
+                    "new/49",
+                    "new/50",
+                    "new/51",
+                    "new/52",
+                    "new/53",
+                    "new/54"
+                  ],
+                  "received": [
+                    "new/32",
+                    "new/33",
+                    "new/34",
+                    "new/35",
+                    "new/36",
+                    "new/37",
+                    "new/38",
+                    "new/39",
+                    "new/40",
+                    "new/41",
+                    "new/42",
+                    "new/43",
+                    "new/44",
+                    "new/45",
+                    "new/46",
+                    "new/47",
+                    "new/48",
+                    "new/49",
+                    "new/50",
+                    "new/51",
+                    "new/52",
+                    "new/53",
+                    "new/54"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "recover-S3",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfe60127050000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf0902c7db0000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0902c7db0000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf1e02a53e0000000000001204",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfaa0170f70000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:39.487000+00:00",
+          "captured_ms": 1798098279487,
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 3,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "dd63c2623b44a776127499826887829cfb9adcc01c9c2802b3af135ac593ac3d",
+              "start_ms": 1798098279739,
+              "end_ms": 1798098280891,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098279.743628254",
+                    "1798098279.869724658",
+                    "1798098279.995553462",
+                    "1798098280.119782366"
+                  ],
+                  "received": [
+                    "1798098279.743628254",
+                    "1798098279.869724658",
+                    "1798098279.995553462",
+                    "1798098280.119782366"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/96",
+                    "new/97",
+                    "new/98",
+                    "new/99",
+                    "new/100",
+                    "new/101",
+                    "new/102",
+                    "new/103",
+                    "new/104",
+                    "new/105",
+                    "new/106",
+                    "new/107",
+                    "new/108",
+                    "new/109",
+                    "new/110",
+                    "new/111",
+                    "new/112",
+                    "new/113",
+                    "new/114",
+                    "new/115",
+                    "new/116",
+                    "new/117",
+                    "new/118"
+                  ],
+                  "received": [
+                    "new/96",
+                    "new/97",
+                    "new/98",
+                    "new/99",
+                    "new/100",
+                    "new/101",
+                    "new/102",
+                    "new/103",
+                    "new/104",
+                    "new/105",
+                    "new/106",
+                    "new/107",
+                    "new/108",
+                    "new/109",
+                    "new/110",
+                    "new/111",
+                    "new/112",
+                    "new/113",
+                    "new/114",
+                    "new/115",
+                    "new/116",
+                    "new/117",
+                    "new/118"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/96",
+                    "new/97",
+                    "new/98",
+                    "new/99",
+                    "new/100",
+                    "new/101",
+                    "new/102",
+                    "new/103",
+                    "new/104",
+                    "new/105",
+                    "new/106",
+                    "new/107",
+                    "new/108",
+                    "new/109",
+                    "new/110",
+                    "new/111",
+                    "new/112",
+                    "new/113",
+                    "new/114",
+                    "new/115",
+                    "new/116",
+                    "new/117",
+                    "new/118"
+                  ],
+                  "received": [
+                    "new/96",
+                    "new/97",
+                    "new/98",
+                    "new/99",
+                    "new/100",
+                    "new/101",
+                    "new/102",
+                    "new/103",
+                    "new/104",
+                    "new/105",
+                    "new/106",
+                    "new/107",
+                    "new/108",
+                    "new/109",
+                    "new/110",
+                    "new/111",
+                    "new/112",
+                    "new/113",
+                    "new/114",
+                    "new/115",
+                    "new/116",
+                    "new/117",
+                    "new/118"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 4,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "recover-S4",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfe60127050000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf0902c7db0000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf0902c7db0000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf1e02a53e0000000000001204",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf3302db920000000000001204",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:42.441000+00:00",
+          "captured_ms": 1798098282441,
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "725628c833094f05a2bdee7481e77b74",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 4,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "5425a22e273fb11e8747aefc30b929f8f45af76a387cefe1c56e7e28efd0aaeb",
+              "start_ms": 1798098282692,
+              "end_ms": 1798098283835,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098282.694483445",
+                    "1798098282.818327449",
+                    "1798098282.941903952",
+                    "1798098283.64783456"
+                  ],
+                  "received": [
+                    "1798098282.694483445",
+                    "1798098282.818327449",
+                    "1798098282.941903952",
+                    "1798098283.64783456"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/155",
+                    "new/156",
+                    "new/157",
+                    "new/158",
+                    "new/159",
+                    "new/160",
+                    "new/161",
+                    "new/162",
+                    "new/163",
+                    "new/164",
+                    "new/165",
+                    "new/166",
+                    "new/167",
+                    "new/168",
+                    "new/169",
+                    "new/170",
+                    "new/171",
+                    "new/172",
+                    "new/173",
+                    "new/174",
+                    "new/175",
+                    "new/176",
+                    "new/177"
+                  ],
+                  "received": [
+                    "new/155",
+                    "new/156",
+                    "new/157",
+                    "new/158",
+                    "new/159",
+                    "new/160",
+                    "new/161",
+                    "new/162",
+                    "new/163",
+                    "new/164",
+                    "new/165",
+                    "new/166",
+                    "new/167",
+                    "new/168",
+                    "new/169",
+                    "new/170",
+                    "new/171",
+                    "new/172",
+                    "new/173",
+                    "new/174",
+                    "new/175",
+                    "new/176",
+                    "new/177"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/155",
+                    "new/156",
+                    "new/157",
+                    "new/158",
+                    "new/159",
+                    "new/160",
+                    "new/161",
+                    "new/162",
+                    "new/163",
+                    "new/164",
+                    "new/165",
+                    "new/166",
+                    "new/167",
+                    "new/168",
+                    "new/169",
+                    "new/170",
+                    "new/171",
+                    "new/172",
+                    "new/173",
+                    "new/174",
+                    "new/175",
+                    "new/176",
+                    "new/177"
+                  ],
+                  "received": []
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 4,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "5425a22e273fb11e8747aefc30b929f8f45af76a387cefe1c56e7e28efd0aaeb",
+              "start_ms": 1798098283913,
+              "end_ms": 1798098285060,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098283.916291182",
+                    "1798098284.40616286",
+                    "1798098284.164726490",
+                    "1798098284.288712394"
+                  ],
+                  "received": [
+                    "1798098283.916291182",
+                    "1798098284.40616286",
+                    "1798098284.164726490",
+                    "1798098284.288712394"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/180",
+                    "new/181",
+                    "new/182",
+                    "new/183",
+                    "new/184",
+                    "new/185",
+                    "new/186",
+                    "new/187",
+                    "new/188",
+                    "new/189",
+                    "new/190",
+                    "new/191",
+                    "new/192",
+                    "new/193",
+                    "new/194",
+                    "new/195",
+                    "new/196",
+                    "new/197",
+                    "new/198",
+                    "new/199",
+                    "new/200",
+                    "new/201",
+                    "new/202"
+                  ],
+                  "received": [
+                    "new/180",
+                    "new/181",
+                    "new/182",
+                    "new/183",
+                    "new/184",
+                    "new/185",
+                    "new/186",
+                    "new/187",
+                    "new/188",
+                    "new/189",
+                    "new/190",
+                    "new/191",
+                    "new/192",
+                    "new/193",
+                    "new/194",
+                    "new/195",
+                    "new/196",
+                    "new/197",
+                    "new/198",
+                    "new/199",
+                    "new/200",
+                    "new/201",
+                    "new/202"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/180",
+                    "new/181",
+                    "new/182",
+                    "new/183",
+                    "new/184",
+                    "new/185",
+                    "new/186",
+                    "new/187",
+                    "new/188",
+                    "new/189",
+                    "new/190",
+                    "new/191",
+                    "new/192",
+                    "new/193",
+                    "new/194",
+                    "new/195",
+                    "new/196",
+                    "new/197",
+                    "new/198",
+                    "new/199",
+                    "new/200",
+                    "new/201",
+                    "new/202"
+                  ],
+                  "received": [
+                    "new/190",
+                    "new/191",
+                    "new/192",
+                    "new/193",
+                    "new/194",
+                    "new/195",
+                    "new/196",
+                    "new/197",
+                    "new/198",
+                    "new/199",
+                    "new/200",
+                    "new/201",
+                    "new/202"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 4,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "5425a22e273fb11e8747aefc30b929f8f45af76a387cefe1c56e7e28efd0aaeb",
+              "start_ms": 1798098285146,
+              "end_ms": 1798098286292,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098285.149139020",
+                    "1798098285.272405224",
+                    "1798098285.396368528",
+                    "1798098285.520678132"
+                  ],
+                  "received": [
+                    "1798098285.149139020",
+                    "1798098285.272405224",
+                    "1798098285.396368528",
+                    "1798098285.520678132"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/205",
+                    "new/206",
+                    "new/207",
+                    "new/208",
+                    "new/209",
+                    "new/210",
+                    "new/211",
+                    "new/212",
+                    "new/213",
+                    "new/214",
+                    "new/215",
+                    "new/216",
+                    "new/217",
+                    "new/218",
+                    "new/219",
+                    "new/220",
+                    "new/221",
+                    "new/222",
+                    "new/223",
+                    "new/224",
+                    "new/225",
+                    "new/226"
+                  ],
+                  "received": [
+                    "new/205",
+                    "new/206",
+                    "new/207",
+                    "new/208",
+                    "new/209",
+                    "new/210",
+                    "new/211",
+                    "new/212",
+                    "new/213",
+                    "new/214",
+                    "new/215",
+                    "new/216",
+                    "new/217",
+                    "new/218",
+                    "new/219",
+                    "new/220",
+                    "new/221",
+                    "new/222",
+                    "new/223",
+                    "new/224",
+                    "new/225",
+                    "new/226"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/205",
+                    "new/206",
+                    "new/207",
+                    "new/208",
+                    "new/209",
+                    "new/210",
+                    "new/211",
+                    "new/212",
+                    "new/213",
+                    "new/214",
+                    "new/215",
+                    "new/216",
+                    "new/217",
+                    "new/218",
+                    "new/219",
+                    "new/220",
+                    "new/221",
+                    "new/222",
+                    "new/223",
+                    "new/224",
+                    "new/225",
+                    "new/226"
+                  ],
+                  "received": [
+                    "new/205",
+                    "new/206",
+                    "new/207",
+                    "new/208",
+                    "new/209",
+                    "new/210",
+                    "new/211",
+                    "new/212",
+                    "new/213",
+                    "new/214",
+                    "new/215",
+                    "new/216",
+                    "new/217",
+                    "new/218",
+                    "new/219",
+                    "new/220",
+                    "new/221",
+                    "new/222",
+                    "new/223",
+                    "new/224",
+                    "new/225",
+                    "new/226"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 4,
+              "batch": "725628c833094f05a2bdee7481e77b74",
+              "observed_sha256": "5425a22e273fb11e8747aefc30b929f8f45af76a387cefe1c56e7e28efd0aaeb",
+              "start_ms": 1798098286378,
+              "end_ms": 1798098287524,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098286.381468358",
+                    "1798098286.505539662",
+                    "1798098286.628721966",
+                    "1798098286.752579169"
+                  ],
+                  "received": [
+                    "1798098286.381468358",
+                    "1798098286.505539662",
+                    "1798098286.628721966",
+                    "1798098286.752579169"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/229",
+                    "new/230",
+                    "new/231",
+                    "new/232",
+                    "new/233",
+                    "new/234",
+                    "new/235",
+                    "new/236",
+                    "new/237",
+                    "new/238",
+                    "new/239",
+                    "new/240",
+                    "new/241",
+                    "new/242",
+                    "new/243",
+                    "new/244",
+                    "new/245",
+                    "new/246",
+                    "new/247",
+                    "new/248",
+                    "new/249",
+                    "new/250",
+                    "new/251"
+                  ],
+                  "received": [
+                    "new/229",
+                    "new/230",
+                    "new/231",
+                    "new/232",
+                    "new/233",
+                    "new/234",
+                    "new/235",
+                    "new/236",
+                    "new/237",
+                    "new/238",
+                    "new/239",
+                    "new/240",
+                    "new/241",
+                    "new/242",
+                    "new/243",
+                    "new/244",
+                    "new/245",
+                    "new/246",
+                    "new/247",
+                    "new/248",
+                    "new/249",
+                    "new/250",
+                    "new/251"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "new/229",
+                    "new/230",
+                    "new/231",
+                    "new/232",
+                    "new/233",
+                    "new/234",
+                    "new/235",
+                    "new/236",
+                    "new/237",
+                    "new/238",
+                    "new/239",
+                    "new/240",
+                    "new/241",
+                    "new/242",
+                    "new/243",
+                    "new/244",
+                    "new/245",
+                    "new/246",
+                    "new/247",
+                    "new/248",
+                    "new/249",
+                    "new/250",
+                    "new/251"
+                  ],
+                  "received": [
+                    "new/229",
+                    "new/230",
+                    "new/231",
+                    "new/232",
+                    "new/233",
+                    "new/234",
+                    "new/235",
+                    "new/236",
+                    "new/237",
+                    "new/238",
+                    "new/239",
+                    "new/240",
+                    "new/241",
+                    "new/242",
+                    "new/243",
+                    "new/244",
+                    "new/245",
+                    "new/246",
+                    "new/247",
+                    "new/248",
+                    "new/249",
+                    "new/250",
+                    "new/251"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "recheck",
+            "code": 1,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                0,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "normal",
+            "action": "recheck",
+            "code": 1,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                13,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "normal",
+            "action": "recheck",
+            "code": 2,
+            "counts": [
+              [
+                "display",
+                22,
+                22
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                22,
+                22
+              ]
+            ]
+          },
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                4,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "gap": [
+      {
+        "stage": 0,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "gap-S0",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf5d0231bb0000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf5e0256a30000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf5e0256a30000000000001203",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf5f02eaae0000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf600272330000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:51.759000+00:00",
+          "captured_ms": 1798098291759,
+          "batch": "587a0e3f43de4e43bea63eb11b681dce",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "587a0e3f43de4e43bea63eb11b681dce",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 0,
+              "batch": "587a0e3f43de4e43bea63eb11b681dce",
+              "observed_sha256": "7ff41d3297930a31a8c12e29d664555f72d0752a6c3a92efd063a842ffd2db3c",
+              "start_ms": 1798098292010,
+              "end_ms": 1798098293141,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098292.36122439",
+                    "1798098292.86129841",
+                    "1798098292.136005842",
+                    "1798098292.186042044",
+                    "1798098292.236122745",
+                    "1798098292.285902247",
+                    "1798098292.335918549",
+                    "1798098292.385928350",
+                    "1798098292.436109052",
+                    "1798098292.486146554",
+                    "1798098292.536782055",
+                    "1798098292.585957657",
+                    "1798098292.636123158",
+                    "1798098292.686125160",
+                    "1798098292.736001962",
+                    "1798098292.785962063",
+                    "1798098292.836191565",
+                    "1798098292.886167166",
+                    "1798098292.936121468",
+                    "1798098292.986043470",
+                    "1798098293.36237371",
+                    "1798098293.86078773",
+                    "1798098293.136072574"
+                  ],
+                  "received": [
+                    "1798098292.36122439",
+                    "1798098292.86129841",
+                    "1798098292.136005842",
+                    "1798098292.186042044",
+                    "1798098292.236122745",
+                    "1798098292.285902247",
+                    "1798098292.335918549",
+                    "1798098292.385928350",
+                    "1798098292.436109052",
+                    "1798098292.486146554",
+                    "1798098292.536782055",
+                    "1798098292.585957657",
+                    "1798098292.636123158",
+                    "1798098292.686125160",
+                    "1798098292.736001962",
+                    "1798098292.785962063",
+                    "1798098292.836191565",
+                    "1798098292.886167166",
+                    "1798098292.936121468",
+                    "1798098292.986043470",
+                    "1798098293.36237371",
+                    "1798098293.86078773",
+                    "1798098293.136072574"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/63",
+                    "old/64",
+                    "old/65",
+                    "old/66",
+                    "old/67",
+                    "old/68",
+                    "old/69",
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85"
+                  ],
+                  "received": [
+                    "old/63",
+                    "old/64",
+                    "old/65",
+                    "old/66",
+                    "old/67",
+                    "old/68",
+                    "old/69",
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/63",
+                    "old/64",
+                    "old/65",
+                    "old/66",
+                    "old/67",
+                    "old/68",
+                    "old/69",
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85"
+                  ],
+                  "received": [
+                    "old/63",
+                    "old/64",
+                    "old/65",
+                    "old/66",
+                    "old/67",
+                    "old/68",
+                    "old/69",
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82",
+                    "old/83",
+                    "old/84",
+                    "old/85"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                23,
+                23
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 1,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "gap-S1",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf9c02bb2f0000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf5e0256a30000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf5e0256a30000000000001203",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf5f02eaae0000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bf600272330000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:44:54.014000+00:00",
+          "captured_ms": 1798098294014,
+          "batch": "587a0e3f43de4e43bea63eb11b681dce",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "587a0e3f43de4e43bea63eb11b681dce",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "587a0e3f43de4e43bea63eb11b681dce",
+              "observed_sha256": "3e5bf75db723e9eed56f1497d0ded6bc26cf75648355e5f8942d38913e2a645a",
+              "start_ms": 1798098294266,
+              "end_ms": 1798098295416,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098294.269386911",
+                    "1798098294.394084515",
+                    "1798098294.518613219",
+                    "1798098294.644016923"
+                  ],
+                  "received": []
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/108",
+                    "old/109",
+                    "old/110",
+                    "old/111",
+                    "old/112",
+                    "old/113",
+                    "old/114",
+                    "old/115",
+                    "old/116",
+                    "old/117",
+                    "old/118",
+                    "old/119",
+                    "old/120",
+                    "old/121",
+                    "old/122",
+                    "old/123",
+                    "old/124",
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130"
+                  ],
+                  "received": [
+                    "old/108",
+                    "old/109",
+                    "old/110",
+                    "old/111",
+                    "old/112",
+                    "old/113",
+                    "old/114",
+                    "old/115",
+                    "old/116",
+                    "old/117",
+                    "old/118",
+                    "old/119",
+                    "old/120",
+                    "old/121",
+                    "old/122",
+                    "old/123",
+                    "old/124",
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/108",
+                    "old/109",
+                    "old/110",
+                    "old/111",
+                    "old/112",
+                    "old/113",
+                    "old/114",
+                    "old/115",
+                    "old/116",
+                    "old/117",
+                    "old/118",
+                    "old/119",
+                    "old/120",
+                    "old/121",
+                    "old/122",
+                    "old/123",
+                    "old/124",
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130"
+                  ],
+                  "received": [
+                    "old/108",
+                    "old/109",
+                    "old/110",
+                    "old/111",
+                    "old/112",
+                    "old/113",
+                    "old/114",
+                    "old/115",
+                    "old/116",
+                    "old/117",
+                    "old/118",
+                    "old/119",
+                    "old/120",
+                    "old/121",
+                    "old/122",
+                    "old/123",
+                    "old/124",
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "587a0e3f43de4e43bea63eb11b681dce",
+              "observed_sha256": "3e5bf75db723e9eed56f1497d0ded6bc26cf75648355e5f8942d38913e2a645a",
+              "start_ms": 1798098295530,
+              "end_ms": 1798098296681,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098295.535038651",
+                    "1798098295.659006354",
+                    "1798098295.783847158",
+                    "1798098295.908800862"
+                  ],
+                  "received": []
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139",
+                    "old/140",
+                    "old/141",
+                    "old/142",
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147",
+                    "old/148",
+                    "old/149",
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155"
+                  ],
+                  "received": [
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139",
+                    "old/140",
+                    "old/141",
+                    "old/142",
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147",
+                    "old/148",
+                    "old/149",
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139",
+                    "old/140",
+                    "old/141",
+                    "old/142",
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147",
+                    "old/148",
+                    "old/149",
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155"
+                  ],
+                  "received": [
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139",
+                    "old/140",
+                    "old/141",
+                    "old/142",
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147",
+                    "old/148",
+                    "old/149",
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "587a0e3f43de4e43bea63eb11b681dce",
+              "observed_sha256": "3e5bf75db723e9eed56f1497d0ded6bc26cf75648355e5f8942d38913e2a645a",
+              "start_ms": 1798098296771,
+              "end_ms": 1798098297919,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098296.775147387",
+                    "1798098296.900150291",
+                    "1798098297.24054294",
+                    "1798098297.147066998"
+                  ],
+                  "received": []
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165",
+                    "old/166",
+                    "old/167",
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172",
+                    "old/173",
+                    "old/174",
+                    "old/175",
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180"
+                  ],
+                  "received": [
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165",
+                    "old/166",
+                    "old/167",
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172",
+                    "old/173",
+                    "old/174",
+                    "old/175",
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165",
+                    "old/166",
+                    "old/167",
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172",
+                    "old/173",
+                    "old/174",
+                    "old/175",
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180"
+                  ],
+                  "received": [
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165",
+                    "old/166",
+                    "old/167",
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172",
+                    "old/173",
+                    "old/174",
+                    "old/175",
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "587a0e3f43de4e43bea63eb11b681dce",
+              "observed_sha256": "3e5bf75db723e9eed56f1497d0ded6bc26cf75648355e5f8942d38913e2a645a",
+              "start_ms": 1798098298001,
+              "end_ms": 1798098299143,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098298.3036423",
+                    "1798098298.126528327",
+                    "1798098298.249646130",
+                    "1798098298.372430834"
+                  ],
+                  "received": []
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205"
+                  ],
+                  "received": [
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205"
+                  ],
+                  "received": [
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190",
+                    "old/191",
+                    "old/192",
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "gap",
+            "action": "recheck",
+            "code": 1,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                0,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "gap",
+            "action": "recheck",
+            "code": 1,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                0,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "gap",
+            "action": "recheck",
+            "code": 1,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                0,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "gap",
+            "action": "review",
+            "code": 1,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                0,
+                4
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "missing": [
+      {
+        "stage": 0,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "missing-S0",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfc6026cf10000000000001203",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfc702bb080000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfc702bb080000000000001203",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfc8020d390000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfc90201900000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:45:03.309000+00:00",
+          "captured_ms": 1798098303309,
+          "batch": "9ded5eb4cc7541adab3b4ff5f041daab",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "9ded5eb4cc7541adab3b4ff5f041daab",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 0,
+              "batch": "9ded5eb4cc7541adab3b4ff5f041daab",
+              "observed_sha256": "c836c7c979afaed2f95a273b2eff74ce4f61416c0428530b8d59fc3880be1b83",
+              "start_ms": 1798098303561,
+              "end_ms": 1798098304691,
+              "routes": [
+                {
+                  "unit": "planner",
+                  "endpoint": "map_in",
+                  "sent": [
+                    "1798098303.574909375",
+                    "1798098303.625028675",
+                    "1798098303.767890775",
+                    "1798098303.774965875",
+                    "1798098303.825023775",
+                    "1798098303.874946676",
+                    "1798098303.925037776",
+                    "1798098303.975181676",
+                    "1798098304.25231776",
+                    "1798098304.75341576",
+                    "1798098304.124985376",
+                    "1798098304.175204376",
+                    "1798098304.225201176",
+                    "1798098304.275197976",
+                    "1798098304.325187076",
+                    "1798098304.375184677",
+                    "1798098304.425131977",
+                    "1798098304.475069377",
+                    "1798098304.524914077",
+                    "1798098304.575053377",
+                    "1798098304.625173777",
+                    "1798098304.674930577"
+                  ],
+                  "received": [
+                    "1798098303.574909375",
+                    "1798098303.625028675",
+                    "1798098303.767890775",
+                    "1798098303.774965875",
+                    "1798098303.825023775",
+                    "1798098303.874946676",
+                    "1798098303.925037776",
+                    "1798098303.975181676",
+                    "1798098304.25231776",
+                    "1798098304.75341576",
+                    "1798098304.124985376",
+                    "1798098304.175204376",
+                    "1798098304.225201176",
+                    "1798098304.275197976",
+                    "1798098304.325187076",
+                    "1798098304.375184677",
+                    "1798098304.425131977",
+                    "1798098304.475069377",
+                    "1798098304.524914077",
+                    "1798098304.575053377",
+                    "1798098304.625173777",
+                    "1798098304.674930577"
+                  ]
+                },
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/62",
+                    "old/63",
+                    "old/64",
+                    "old/65",
+                    "old/66",
+                    "old/67",
+                    "old/68",
+                    "old/69",
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82"
+                  ],
+                  "received": [
+                    "old/62",
+                    "old/63",
+                    "old/64",
+                    "old/65",
+                    "old/66",
+                    "old/67",
+                    "old/68",
+                    "old/69",
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/62",
+                    "old/63",
+                    "old/64",
+                    "old/65",
+                    "old/66",
+                    "old/67",
+                    "old/68",
+                    "old/69",
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82"
+                  ],
+                  "received": [
+                    "old/62",
+                    "old/63",
+                    "old/64",
+                    "old/65",
+                    "old/66",
+                    "old/67",
+                    "old/68",
+                    "old/69",
+                    "old/70",
+                    "old/71",
+                    "old/72",
+                    "old/73",
+                    "old/74",
+                    "old/75",
+                    "old/76",
+                    "old/77",
+                    "old/78",
+                    "old/79",
+                    "old/80",
+                    "old/81",
+                    "old/82"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "normal",
+            "action": "continue",
+            "code": 0,
+            "counts": [
+              [
+                "display",
+                21,
+                21
+              ],
+              [
+                "planner",
+                22,
+                22
+              ],
+              [
+                "recorder",
+                21,
+                21
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 1,
+        "snapshot": {
+          "schema": "ros2-qos-snapshot/v1",
+          "source": "missing-S1",
+          "complete": true,
+          "environment": {
+            "distro": "jazzy",
+            "rmw": "rmw_fastrtps_cpp",
+            "domain_id": 86,
+            "config_id": "four-unit-nav2/v1"
+          },
+          "units": [
+            {
+              "id": "map",
+              "endpoints": [
+                {
+                  "id": "map_out",
+                  "node": "/rollout_map",
+                  "topic": "/rollout_qos/map",
+                  "direction": "publisher",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bf190343560000000000002103",
+                  "reliability": "RELIABLE",
+                  "durability": "TRANSIENT_LOCAL"
+                }
+              ]
+            },
+            {
+              "id": "planner",
+              "endpoints": [
+                {
+                  "id": "map_in",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/map",
+                  "direction": "subscription",
+                  "message_type": "nav_msgs/msg/OccupancyGrid",
+                  "type_hash": "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7",
+                  "gid": "010fc2bfc702bb080000000000001304",
+                  "reliability": "RELIABLE",
+                  "durability": "VOLATILE"
+                },
+                {
+                  "id": "plan_out",
+                  "node": "/rollout_planner",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "publisher",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfc702bb080000000000001203",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "display",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_display",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfc8020d390000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            },
+            {
+              "id": "recorder",
+              "endpoints": [
+                {
+                  "id": "plan_in",
+                  "node": "/rollout_recorder",
+                  "topic": "/rollout_qos/plan",
+                  "direction": "subscription",
+                  "message_type": "std_msgs/msg/String",
+                  "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+                  "gid": "010fc2bfc90201900000000000001204",
+                  "reliability": "BEST_EFFORT",
+                  "durability": "VOLATILE"
+                }
+              ]
+            }
+          ],
+          "captured_at": "2026-12-24T07:45:06.019000+00:00",
+          "captured_ms": 1798098306019,
+          "batch": "9ded5eb4cc7541adab3b4ff5f041daab",
+          "unmapped_peers": []
+        },
+        "criteria": {
+          "schema": "ros2-qos-criteria-set/v1",
+          "batch": "9ded5eb4cc7541adab3b4ff5f041daab",
+          "rules": [
+            {
+              "unit": "planner",
+              "endpoint": "map_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "display",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            },
+            {
+              "unit": "recorder",
+              "endpoint": "plan_in",
+              "minimum": 2,
+              "min_percent": 80,
+              "max_age_ms": 60000
+            }
+          ]
+        },
+        "history": {
+          "schema": "ros2-qos-recovery/v1",
+          "windows": [
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "9ded5eb4cc7541adab3b4ff5f041daab",
+              "observed_sha256": "e194d631af9ffc44dbf780e41353671cfa088ea97496f12ab81029ff8870a21b",
+              "start_ms": 1798098306273,
+              "end_ms": 1798098307525,
+              "routes": [
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/115",
+                    "old/116",
+                    "old/117",
+                    "old/118",
+                    "old/119",
+                    "old/120",
+                    "old/121",
+                    "old/122",
+                    "old/123",
+                    "old/124",
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130",
+                    "old/131",
+                    "old/132",
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139"
+                  ],
+                  "received": [
+                    "old/115",
+                    "old/116",
+                    "old/117",
+                    "old/118",
+                    "old/119",
+                    "old/120",
+                    "old/121",
+                    "old/122",
+                    "old/123",
+                    "old/124",
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130",
+                    "old/131",
+                    "old/132",
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/115",
+                    "old/116",
+                    "old/117",
+                    "old/118",
+                    "old/119",
+                    "old/120",
+                    "old/121",
+                    "old/122",
+                    "old/123",
+                    "old/124",
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130",
+                    "old/131",
+                    "old/132",
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139"
+                  ],
+                  "received": [
+                    "old/115",
+                    "old/116",
+                    "old/117",
+                    "old/118",
+                    "old/119",
+                    "old/120",
+                    "old/121",
+                    "old/122",
+                    "old/123",
+                    "old/124",
+                    "old/125",
+                    "old/126",
+                    "old/127",
+                    "old/128",
+                    "old/129",
+                    "old/130",
+                    "old/131",
+                    "old/132",
+                    "old/133",
+                    "old/134",
+                    "old/135",
+                    "old/136",
+                    "old/137",
+                    "old/138",
+                    "old/139"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "9ded5eb4cc7541adab3b4ff5f041daab",
+              "observed_sha256": "e194d631af9ffc44dbf780e41353671cfa088ea97496f12ab81029ff8870a21b",
+              "start_ms": 1798098307672,
+              "end_ms": 1798098308826,
+              "routes": [
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147",
+                    "old/148",
+                    "old/149",
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155",
+                    "old/156",
+                    "old/157",
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165"
+                  ],
+                  "received": [
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147",
+                    "old/148",
+                    "old/149",
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155",
+                    "old/156",
+                    "old/157",
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147",
+                    "old/148",
+                    "old/149",
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155",
+                    "old/156",
+                    "old/157",
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165"
+                  ],
+                  "received": [
+                    "old/143",
+                    "old/144",
+                    "old/145",
+                    "old/146",
+                    "old/147",
+                    "old/148",
+                    "old/149",
+                    "old/150",
+                    "old/151",
+                    "old/152",
+                    "old/153",
+                    "old/154",
+                    "old/155",
+                    "old/156",
+                    "old/157",
+                    "old/158",
+                    "old/159",
+                    "old/160",
+                    "old/161",
+                    "old/162",
+                    "old/163",
+                    "old/164",
+                    "old/165"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "9ded5eb4cc7541adab3b4ff5f041daab",
+              "observed_sha256": "e194d631af9ffc44dbf780e41353671cfa088ea97496f12ab81029ff8870a21b",
+              "start_ms": 1798098308929,
+              "end_ms": 1798098310081,
+              "routes": [
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172",
+                    "old/173",
+                    "old/174",
+                    "old/175",
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180",
+                    "old/181",
+                    "old/182",
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190"
+                  ],
+                  "received": [
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172",
+                    "old/173",
+                    "old/174",
+                    "old/175",
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180",
+                    "old/181",
+                    "old/182",
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172",
+                    "old/173",
+                    "old/174",
+                    "old/175",
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180",
+                    "old/181",
+                    "old/182",
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190"
+                  ],
+                  "received": [
+                    "old/168",
+                    "old/169",
+                    "old/170",
+                    "old/171",
+                    "old/172",
+                    "old/173",
+                    "old/174",
+                    "old/175",
+                    "old/176",
+                    "old/177",
+                    "old/178",
+                    "old/179",
+                    "old/180",
+                    "old/181",
+                    "old/182",
+                    "old/183",
+                    "old/184",
+                    "old/185",
+                    "old/186",
+                    "old/187",
+                    "old/188",
+                    "old/189",
+                    "old/190"
+                  ]
+                }
+              ]
+            },
+            {
+              "schema": "ros2-qos-window-set/v1",
+              "stage": 1,
+              "batch": "9ded5eb4cc7541adab3b4ff5f041daab",
+              "observed_sha256": "e194d631af9ffc44dbf780e41353671cfa088ea97496f12ab81029ff8870a21b",
+              "start_ms": 1798098310201,
+              "end_ms": 1798098311353,
+              "routes": [
+                {
+                  "unit": "display",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205",
+                    "old/206",
+                    "old/207",
+                    "old/208",
+                    "old/209",
+                    "old/210",
+                    "old/211",
+                    "old/212",
+                    "old/213",
+                    "old/214",
+                    "old/215"
+                  ],
+                  "received": [
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205",
+                    "old/206",
+                    "old/207",
+                    "old/208",
+                    "old/209",
+                    "old/210",
+                    "old/211",
+                    "old/212",
+                    "old/213",
+                    "old/214",
+                    "old/215"
+                  ]
+                },
+                {
+                  "unit": "recorder",
+                  "endpoint": "plan_in",
+                  "sent": [
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205",
+                    "old/206",
+                    "old/207",
+                    "old/208",
+                    "old/209",
+                    "old/210",
+                    "old/211",
+                    "old/212",
+                    "old/213",
+                    "old/214",
+                    "old/215"
+                  ],
+                  "received": [
+                    "old/193",
+                    "old/194",
+                    "old/195",
+                    "old/196",
+                    "old/197",
+                    "old/198",
+                    "old/199",
+                    "old/200",
+                    "old/201",
+                    "old/202",
+                    "old/203",
+                    "old/204",
+                    "old/205",
+                    "old/206",
+                    "old/207",
+                    "old/208",
+                    "old/209",
+                    "old/210",
+                    "old/211",
+                    "old/212",
+                    "old/213",
+                    "old/214",
+                    "old/215"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "decisions": [
+          {
+            "mode": "missing",
+            "action": "recheck",
+            "code": 2,
+            "counts": [
+              [
+                "display",
+                25,
+                25
+              ],
+              [
+                "planner",
+                null,
+                null
+              ],
+              [
+                "recorder",
+                25,
+                25
+              ]
+            ]
+          },
+          {
+            "mode": "missing",
+            "action": "recheck",
+            "code": 2,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                null,
+                null
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "missing",
+            "action": "recheck",
+            "code": 2,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                null,
+                null
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          },
+          {
+            "mode": "missing",
+            "action": "review",
+            "code": 2,
+            "counts": [
+              [
+                "display",
+                23,
+                23
+              ],
+              [
+                "planner",
+                null,
+                null
+              ],
+              [
+                "recorder",
+                23,
+                23
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tool": "ros2-qos-preflight 0.0.23",
+  "cli_sha256": "19227d58c328321aa7dc68a2b05315bcbe7c2cccfe4c3273c224adf56ba11e8c",
+  "nav2": "1.3.14",
+  "status": "pass",
+  "scope": "Jazzy Fast DDS; Nav2 map_server; three controlled participants"
+}
