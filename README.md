@@ -4,6 +4,10 @@
 
 [下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md) · [评审复验](docs/review.md) · [十二月申报说明](docs/december-application.md)
 
+## 地图更新到达了吗
+
+按需启用[地图更新检查](docs/map.md)。没有加载请求时，静态地图可以保持安静。发起加载后，即使收到 4/4 条消息，也要核对请求、实际内容与交付时限。
+
 ## 重启后仍需连续两次通过
 
 使用[持久复测](docs/session.md)逐次提交观测。进程重启后保留首次故障、剩余次数和输入绑定，重复的观测不能充当第二次恢复。原有无状态接口继续可用。

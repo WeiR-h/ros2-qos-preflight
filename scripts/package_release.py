@@ -151,7 +151,7 @@ def freeze(version, home, live_summary=None):
                              "temperature measurements and gate replay", "deadline and native discovery replay",
                              "freshness and delivery gate", "20-unit search and exhaustive small graph", "quick review",
                              "27-window recovery replay", "standalone HTML and JSON reviewer report",
-                             "persistent recovery across forced exits"],
+                             "persistent recovery across forced exits", "event-bound map delivery"],
         }
         if live_record is not None:
             record["live_validation"] = live_record

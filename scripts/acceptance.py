@@ -486,6 +486,8 @@ def main():
             evidence["guarded_replay"] = replay_guarded(args.cli.resolve())
             from session_test import check_sessions
             evidence["sessions"] = check_sessions(args.cli.resolve())
+            from update_test import check_updates
+            evidence["updates"] = check_updates(args.cli.resolve())
             from bridge_replay import check_bridge
             evidence["bridge"] = check_bridge(args.cli.resolve())
             from deadline_replay import replay_deadlines

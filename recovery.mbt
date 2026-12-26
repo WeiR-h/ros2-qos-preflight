@@ -24,6 +24,7 @@ pub fn recover(
     fail("windows", "expected initial observation and at most three retries")
   }
   let mut streak = 0
+  let requests : Map[String, Bool] = Map([])
   let mut last = -1.0
   let mut action = "recheck"
   let mut code = 2
@@ -43,6 +44,15 @@ pub fn recover(
       )
     }
     last = b
+    if fields.get("update") is Some(Object(update)) {
+      guard strict else { fail("history", "map updates require v2 history") }
+      if update.get("request") is Some(String(id)) {
+        if requests.contains(id) {
+          fail("windows", "reused map request")
+        }
+        requests[id] = true
+      }
+    }
     if strict {
       for row in list(field(fields, "routes", "window"), "routes") {
         let route = object(row, "route")

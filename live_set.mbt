@@ -17,12 +17,28 @@ pub fn live_set(
     fail("plan.required", "live-set needs at least one subscription")
   }
   let rules = object(parse_document(criteria_text, "criteria"), "criteria")
-  check_schema(rules, "ros2-qos-criteria-set/v1", "criteria")
-  keys_allowed(rules, ["schema", "batch", "rules"], "criteria")
+  let check_update = required_text(rules, "schema", "criteria") ==
+    "ros2-qos-criteria-set/v2"
+  if check_update {
+    keys_allowed(rules, ["schema", "batch", "rules", "map"], "criteria")
+  } else {
+    check_schema(rules, "ros2-qos-criteria-set/v1", "criteria")
+    keys_allowed(rules, ["schema", "batch", "rules"], "criteria")
+  }
   let batch = required_text(rules, "batch", "criteria")
   let indexed = index_routes(rules, "rules", plan, true)
   let obs = object(parse_document(observed_text, "observed"), "observed")
   let window = object(parse_document(window_text, "window"), "window")
+  if check_update {
+    let policy = object(field(rules, "map", "criteria"), "map")
+    let update = window.get("update")
+    window.remove("update")
+    let (status, reason) = map_delivery(policy, window, update, indexed)
+    let transport = check_set(
+      graph, plan, obs, stage, batch, indexed, window, observed_sha256, now_ms,
+    )
+    return merge_update(transport, status, reason)
+  }
   check_set(
     graph, plan, obs, stage, batch, indexed, window, observed_sha256, now_ms,
   )
