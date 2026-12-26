@@ -24,6 +24,8 @@ pub fn snapshot(String, Int32, String, Array[(String, Array[Port])], complete~ :
 
 pub fn suggest(String, String, String) -> Report raise InputError
 
+pub fn transition(String, String, String, String) -> Report raise InputError
+
 pub fn verify(String, String, String, String) -> Report raise InputError
 
 pub let version : String

@@ -63,7 +63,7 @@ extern "js" fn now_ms() -> Double =
 ///|
 let help : String = "ros2-qos-preflight " +
   @preflight.version +
-  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json] (check also accepts --zh)\nCommands: check, compare (--against ALTERNATIVE.json), suggest, verify (--observed STAGES.json), gate (--stage N --observed SNAPSHOT.json), live, live-set or recover (gate flags plus --criteria RULES.json --window DELIVERY.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
+  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json] (check also accepts --zh)\nCommands: check, compare (--against ALTERNATIVE.json), suggest, transition (--options ALLOWED.json), verify (--observed STAGES.json), gate (--stage N --observed SNAPSHOT.json), live, live-set or recover (gate flags plus --criteria RULES.json --window DELIVERY.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
 
 ///|
 suberror CliError {
@@ -99,6 +99,7 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   let command = if args.is_empty() { "" } else { args[0] }
   let required = match command {
     "check" | "suggest" => ["--old", "--new", "--plan"]
+    "transition" => ["--old", "--new", "--plan", "--options"]
     "compare" => ["--old", "--new", "--plan", "--against"]
     "verify" => ["--old", "--new", "--plan", "--observed"]
     "live" | "live-set" | "recover" =>
@@ -108,7 +109,7 @@ fn run(args : ArrayView[String]) -> Int32 raise {
     "gate" => ["--old", "--new", "--plan", "--observed", "--stage"]
     _ =>
       raise CliError(
-        "expected check, compare, suggest, verify, gate, live, live-set or recover (see --help)",
+        "expected check, compare, suggest, transition (--options ALLOWED.json), verify, gate, live, live-set or recover (see --help)",
       )
   }
   let options : Map[String, String] = Map([])
@@ -156,6 +157,8 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   let plan = files["--plan"].text()
   let report = match command {
     "compare" => @preflight.compare(old, new, plan, files["--against"].text())
+    "transition" =>
+      @preflight.transition(old, new, plan, files["--options"].text())
     "suggest" => @preflight.suggest(old, new, plan)
     "verify" => @preflight.verify(old, new, plan, files["--observed"].text())
     "gate" | "live" | "live-set" | "recover" => {

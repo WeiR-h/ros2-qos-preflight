@@ -1,0 +1,20 @@
+{
+  "schema": "ros2-qos-transition-options/v1",
+  "capacity": 1,
+  "sources": [
+    {
+      "unit": "relay",
+      "origin": "relay",
+      "publisher": {
+        "id": "output",
+        "node": "/relay",
+        "direction": "publisher",
+        "topic": "/demo/scan",
+        "message_type": "std_msgs/msg/String",
+        "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reliability": "RELIABLE",
+        "durability": "TRANSIENT_LOCAL"
+      }
+    }
+  ]
+}

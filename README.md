@@ -6,6 +6,14 @@
 
 **快速复验**　解压发行包，运行 `python scripts/review.py --html review.html`，打开报告查看地图上的新旧路径、暂停与恢复过程，以及下面这个只用两个节点的示例。
 
+## 让两端在升级期间继续通信
+
+旧版要求可靠传输，新版要求为迟加入的订阅保留消息。先换任一端都会断供。用 transition 检查能否让获准的独立发布端临时接替，升级完成后再撤场。示例通过额外两次操作完成过渡。[约束、成本与独立穷举](docs/transition.md)
+
+~~~sh
+node dist/qos-preflight.js transition --old examples/cross/old.json --new examples/cross/new.json --plan examples/cross/plan.json --options examples/cross/options.json --json
+~~~
+
 ## 所有升级顺序都断供时
 
 suggest 会给出发生阻塞的单元组和首个失败原因的分布。缺证、预算超限均单独返回未知。[怎样复核顺序搜索](docs/search.md)

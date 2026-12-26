@@ -1,0 +1,59 @@
+{
+  "schema": "ros2-qos-plan/v2",
+  "steps": [
+    {
+      "unit": "left",
+      "kind": "stop"
+    },
+    {
+      "unit": "left",
+      "kind": "start"
+    },
+    {
+      "unit": "middle",
+      "kind": "stop"
+    },
+    {
+      "unit": "middle",
+      "kind": "start"
+    },
+    {
+      "unit": "right",
+      "kind": "stop"
+    },
+    {
+      "unit": "right",
+      "kind": "start"
+    },
+    {
+      "unit": "monitor",
+      "kind": "replace"
+    }
+  ],
+  "objective": "required",
+  "precedence": [
+    {
+      "before": "left",
+      "after": "middle"
+    },
+    {
+      "before": "middle",
+      "after": "right"
+    },
+    {
+      "before": "right",
+      "after": "monitor"
+    }
+  ],
+  "required": [
+    {
+      "unit": "monitor",
+      "endpoint": "input",
+      "min_publisher_units": 2
+    },
+    {
+      "unit": "monitor",
+      "endpoint": "middle"
+    }
+  ]
+}

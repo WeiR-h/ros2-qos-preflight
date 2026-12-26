@@ -1,0 +1,14 @@
+{
+  "schema": "ros2-qos-plan/v1",
+  "steps": [
+    "camera",
+    "consumer"
+  ],
+  "objective": "required",
+  "required": [
+    {
+      "unit": "consumer",
+      "endpoint": "input"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "ros2-qos-transition-options/v1",
+  "capacity": 2,
+  "sources": [
+    {
+      "unit": "tx1",
+      "origin": "tx1",
+      "publisher": {
+        "id": "output",
+        "node": "/tx1",
+        "direction": "publisher",
+        "topic": "/demo/scan",
+        "message_type": "std_msgs/msg/String",
+        "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE"
+      }
+    },
+    {
+      "unit": "ty",
+      "origin": "ty",
+      "publisher": {
+        "id": "output",
+        "node": "/ty",
+        "direction": "publisher",
+        "topic": "/demo/middle",
+        "message_type": "std_msgs/msg/String",
+        "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE"
+      }
+    },
+    {
+      "unit": "tx2",
+      "origin": "tx2",
+      "publisher": {
+        "id": "output",
+        "node": "/tx2",
+        "direction": "publisher",
+        "topic": "/demo/scan",
+        "message_type": "std_msgs/msg/String",
+        "type_hash": "RIHS01_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE"
+      }
+    }
+  ]
+}

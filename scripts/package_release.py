@@ -156,7 +156,8 @@ def freeze(version, home, live_summary=None):
                              "paired replay on eight classes, full matrix input digest",
                              "ros2cli six stages, independent demo/wave consumer",
                              "per-source writer delivery and duplicate origins",
-                             "independent enumeration of 32 QoS orders"],
+                             "independent enumeration of 32 QoS orders",
+                             "bounded transition vs independent enumeration"],
         }
         if live_record is not None:
             record["live_validation"] = live_record

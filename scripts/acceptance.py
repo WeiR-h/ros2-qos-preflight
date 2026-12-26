@@ -41,7 +41,7 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
         return result.stdout
     report = json.loads(result.stdout)
     assert report["exit_code"] == expected and not result.stderr, result
-    schemas = {"check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1",
+    schemas = {"transition": "ros2-qos-transition/v1", "check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1",
                "suggest": "ros2-qos-suggestion/v1", "verify": "ros2-qos-verification/v1",
                "gate": "ros2-qos-gate/v1", "live": "ros2-qos-live-gate/v1", "live-set": "ros2-qos-live-set/v1", "recover": "ros2-qos-recovery-report/v1"}
     assert report["schema"] == schemas[operation]
@@ -492,6 +492,8 @@ def main():
             evidence["planner"] = check_planner(args.cli.resolve())
             from effect import check_comparison
             evidence["paired_cases"] = check_comparison(args.cli.resolve())
+            from transition_case import check_transition
+            evidence["transition"] = check_transition(args.cli.resolve())
             from order_oracle import check_oracle
             evidence['orders'] = check_oracle(args.cli.resolve())
             from source_case import check_sources
