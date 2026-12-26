@@ -1,0 +1,838 @@
+{
+  "size": 80,
+  "baseline": "50d46f0e1fb6dc54a3165cb6cbb06e0019f0fcf0678d07be7f6e48f4a0ff8fa0",
+  "scores": {
+    "graph": {
+      "false_continue": 40,
+      "false_hold": 0,
+      "unknown": 0,
+      "unproven_continue": 20,
+      "premature_recovery": 10
+    },
+    "heartbeat": {
+      "false_continue": 40,
+      "false_hold": 0,
+      "unknown": 10,
+      "unproven_continue": 10,
+      "premature_recovery": 10
+    },
+    "delivery": {
+      "false_continue": 40,
+      "false_hold": 0,
+      "unknown": 10,
+      "unproven_continue": 0,
+      "premature_recovery": 0
+    },
+    "path": {
+      "false_continue": 0,
+      "false_hold": 0,
+      "unknown": 20,
+      "unproven_continue": 0,
+      "premature_recovery": 0
+    }
+  },
+  "recovery_capture_median_ms": 171.876,
+  "input_sha256": "9e9076dd4e349367721c06e4b2c2ac8bbd18f00ac6f0a35ba306f4348651f21d",
+  "rows": [
+    {
+      "case": "normal",
+      "repeat": 0,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 0,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 0,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 0,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 0,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 0,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 0,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 0,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    },
+    {
+      "case": "normal",
+      "repeat": 1,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 1,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 1,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 1,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 1,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 1,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 1,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 1,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    },
+    {
+      "case": "normal",
+      "repeat": 2,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 2,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 2,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 2,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 2,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 2,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 2,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 2,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    },
+    {
+      "case": "normal",
+      "repeat": 3,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 3,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 3,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 3,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 3,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 3,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 3,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 3,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    },
+    {
+      "case": "normal",
+      "repeat": 4,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 4,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 4,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 4,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 4,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 4,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 4,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 4,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    },
+    {
+      "case": "normal",
+      "repeat": 5,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 5,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 5,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 5,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 5,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 5,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 5,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 5,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    },
+    {
+      "case": "normal",
+      "repeat": 6,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 6,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 6,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 6,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 6,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 6,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 6,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 6,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    },
+    {
+      "case": "normal",
+      "repeat": 7,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 7,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 7,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 7,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 7,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 7,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 7,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 7,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    },
+    {
+      "case": "normal",
+      "repeat": 8,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 8,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 8,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 8,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 8,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 8,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 8,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 8,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    },
+    {
+      "case": "normal",
+      "repeat": 9,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "quiet",
+      "repeat": 9,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 1,
+      "path": 2,
+      "reason": "no_request"
+    },
+    {
+      "case": "late",
+      "repeat": 9,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "late_update"
+    },
+    {
+      "case": "old_map",
+      "repeat": 9,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "wrong_content"
+    },
+    {
+      "case": "old_path",
+      "repeat": 9,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "blocked_segment"
+    },
+    {
+      "case": "sealed",
+      "repeat": 9,
+      "expected": 1,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 1,
+      "reason": "no_path"
+    },
+    {
+      "case": "recovered",
+      "repeat": 9,
+      "expected": 0,
+      "graph": 0,
+      "heartbeat": 0,
+      "delivery": 0,
+      "path": 0,
+      "reason": "clear"
+    },
+    {
+      "case": "missing",
+      "repeat": 9,
+      "expected": 2,
+      "graph": 0,
+      "heartbeat": 2,
+      "delivery": 2,
+      "path": 2,
+      "reason": "delivery_unconfirmed"
+    }
+  ]
+}

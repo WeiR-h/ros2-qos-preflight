@@ -152,7 +152,8 @@ def freeze(version, home, live_summary=None):
                              "freshness and delivery gate", "20-unit search and exhaustive small graph", "quick review",
                              "27-window recovery replay", "standalone HTML and JSON reviewer report",
                              "persistent recovery across forced exits", "event-bound map delivery",
-                             "Nav2 route geometry, obstacle and restart controls"],
+                             "Nav2 route geometry, obstacle and restart controls",
+                             "paired replay on eight classes, full matrix input digest"],
         }
         if live_record is not None:
             record["live_validation"] = live_record

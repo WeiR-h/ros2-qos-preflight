@@ -15,6 +15,8 @@ from acceptance import ROOT, run_cli, example
 from benchmark import coupled
 from bridge_replay import check_bridge
 from guarded_replay import replay
+from effect import check_comparison
+from nav_check import check_planner
 
 
 def digest(file):
@@ -47,7 +49,10 @@ def review(cli):
     with redirect_stdout(io.StringIO()):
         counts = replay(cli)
         bridge = check_bridge(cli)
-    inputs = ["guarded-v0.0.23.json", "bridge-v0.0.24.json", "search-v0.0.25.json"]
+        planner = check_planner(cli)
+        comparison = check_comparison(cli)
+    inputs = ["guarded-v0.0.23.json", "bridge-v0.0.24.json", "search-v0.0.25.json",
+              "planner-v0.0.29.json", "matrix-v0.0.30.json", "comparison-v0.0.30.json"]
     files = [ROOT / "evidence" / name for name in inputs]
     archive = json.loads(files[0].read_bytes())
     baseline, current = [row for row in json.loads(files[2].read_bytes())["rows"] if row["units"] == 10]
@@ -62,11 +67,24 @@ def review(cli):
     return dict(schema="ros2-qos-review/v1", mode="offline", version=version, cli_sha256=digest(cli),
                 archive_cli_verified=receipt.exists(), evidence_sha256={p.name: digest(p) for p in files},
                 original=bad["steps"], first_required_loss=failure["first_required_loss"],
-                recommended=plan["steps"], nav2=counts, s1=s1,
+                recommended=plan["steps"], nav2=counts, s1=s1, planner=planner, comparison=comparison,
                 outcomes={name: dict(last_stage=steps[-1]["stage"], action=steps[-1]["decisions"][-1]["action"],
                                     attempts=len(steps[1]["decisions"])) for name, steps in cases.items()},
                 native=bridge, search=metrics, baseline=baseline["metrics"], above_limit=limit["reason"],
                 elapsed_seconds=round(time.monotonic()-start, 3))
+
+
+def route_figure():
+    a,b,_ = json.loads((ROOT/"evidence/planner-v0.0.29.json").read_bytes())
+    def points(row):
+        return " ".join(f"{x:.3f},{60-y:.3f}" for x,y in row["path"])
+    return f'''<svg viewBox="0 0 80 54" role="img" aria-label="地图 B 上的旧直线穿墙，新路径从上方绕行"
+      style="width:100%;max-height:310px;background:#f3f6f6;border-radius:6px">
+      <rect x="38" y="20" width="4" height="34" fill="#30485a"/>
+      <polyline fill="none" stroke="#c34b2a" stroke-width=".65" stroke-dasharray="1.3 1" points="{points(a)}"/>
+      <polyline fill="none" stroke="#007c69" stroke-width=".8" points="{points(b)}"/>
+      <g font-size="3" fill="#142c37"><text x="7" y="46">起点</text><text x="66" y="46">终点</text>
+      <text x="31" y="9">新图可通行侧门</text></g></svg>'''
 
 
 def render(data):
@@ -92,7 +110,13 @@ th,td{{padding:10px;border-bottom:1px solid #d5e0df}}thead{{background:#f0f6f5}}
 tbody tr:last-child{{background:#e2f5ec;color:#045a48}}small{{display:block;margin-top:22px;color:#526775;overflow-wrap:anywhere}}
 code{{font-size:.92em}}@media print{{main{{margin:0;padding:10px}}body{{background:white}}}}
 </style><main><header>ROS 2 &nbsp; / &nbsp; MOONBIT &nbsp; · &nbsp; v{escape(data['version'])} &nbsp; · &nbsp; 离线复验</header>
-<h1>心跳正常，规划端却没收到地图</h1>
+<h1>地图已送达，升级可以继续吗？</h1>
+<p>绿色实线是 Nav2 在地图 B 上规划的绕行路径。红色虚线来自旧地图 A，继续沿用会穿过新障碍。两条线取自真实软件规划，旧路径复用为受控注入。</p>
+{route_figure()}
+<h2>80 组配对实验</h2>
+<p>对 40 组必须暂停的构造场景，按通信量判断会放行 {data['comparison']['delivery']['false_continue']} 组，启用地图与路径检查后放行 {data['comparison']['path']['false_continue']} 组。20 组合格，另 20 组证据不足，单独统计。</p>
+<p>本页重算 8 个代表用例并核对归档输入，完整复算可运行 <code>python scripts/effect.py</code>。结果限于给定的实验分布。</p>
+<h2>心跳正常，规划端却没收到地图</h2>
 <p>原顺序在 S{data['first_required_loss']} 失去必需来源。重新搜索后，以下顺序通过通信图预检。</p>
 <p><b>{escape(" → ".join(data['recommended']))}</b></p>
 <h2>S1　更换地图服务后，升级暂停了两次</h2>

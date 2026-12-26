@@ -4,6 +4,10 @@
 
 [下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md) · [评审复验](docs/review.md) · [十二月申报说明](docs/december-application.md)
 
+## 80 组配对实验
+
+20 组可继续、40 组应暂停、20 组证据不足。针对刻意构造的 40 组通信正常但任务条件不满足的情况，v0.0.26 收发规则允许继续 40 组，启用地图和路径验证后为 0 组。结果只适用于该组输入。[方法、负例与完整数据](docs/effect.md) · 发行包内运行 `python scripts/effect.py` 复算。
+
 ## 收到新地图后，规划器真的改道了吗
 
 在 ROS 2 Jazzy 运行真实 Nav2 Planner Server 和 NavFn。固定起终点，先走直路，再封闭直道只留侧门，最后彻底封路。[查看地图、实验和复验方式](docs/planner.md)。仅启用路径验证的任务增加此条件。新图已到但仍沿用旧路径时暂停升级。通信、路径错误、目标不可达和证据不足分别报告。
