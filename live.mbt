@@ -97,14 +97,17 @@ fn delivery_report(
   let maximum = integer_field(rules, "max_age_ms", "criteria", 86400000).to_double()
   let minimum = integer_field(rules, "minimum", "criteria", 20000)
   let percent = integer_field(rules, "min_percent", "criteria", 100)
-  if !plan.required.any(fn(r) { r.unit == unit && r.endpoint == endpoint }) {
+  guard first_where(plan.required, fn(r) {
+      r.unit == unit && r.endpoint == endpoint
+    })
+    is Some(need) else {
     fail("criteria", "select one required subscription in the plan")
   }
   keys_allowed(
     sample,
     [
       "schema", "batch", "unit", "endpoint", "stage", "observed_sha256", "start_ms",
-      "end_ms", "sent", "received",
+      "end_ms", "sent", "received", "sources",
     ],
     "window",
   )
@@ -113,7 +116,7 @@ fn delivery_report(
   let end = time_field(sample, "end_ms")
   let sent = sequences(sample, "sent")
   let received = sequences(sample, "received")
-  let reason = if optional_text(obs, "batch", "observed") != Some(batch) ||
+  let mut reason = if optional_text(obs, "batch", "observed") != Some(batch) ||
     optional_text(sample, "batch", "window") != Some(batch) {
     "batch_mismatch"
   } else if optional_text(sample, "unit", "window") != Some(unit) ||
@@ -126,6 +129,10 @@ fn delivery_report(
   } else if captured is Some(c) && start is Some(a) && end is Some(b) {
     if !(c <= a && a < b && b <= now_ms && now_ms - c <= maximum) {
       "expired_or_invalid_time"
+    } else if sample.contains("sources") {
+      "by_source"
+    } else if need.min_publisher_units > 1 {
+      "missing_sources"
     } else if sent is None || received is None {
       "missing_sequences"
     } else {
@@ -135,10 +142,32 @@ fn delivery_report(
     "missing_time"
   }
   let mut fresh = 0
-  let total = sent.map(fn(s) { s.length() }).unwrap_or(0)
+  let mut total = sent.map(fn(s) { s.length() }).unwrap_or(0)
   let mut delivery = "unknown"
   let mut has_new : Bool? = None
-  if reason == "current" && sent is Some(tx) && received is Some(rx) {
+  let mut details : Array[Json] = []
+  if reason == "by_source" && start is Some(a) {
+    if sent is Some(_) || received is Some(_) {
+      fail("sources", "do not mix aggregate and per-source observations")
+    }
+    let (status, n, hits, rows) = source_counts(
+      list(field(sample, "sources", "window"), "sources"),
+      decode_snapshot(Json::object(obs), "observed"),
+      need,
+      stage,
+      a,
+      minimum,
+      percent,
+    )
+    details = rows
+    total = n
+    fresh = hits
+    reason = status
+    if status == "current" || status == "source_shortfall" {
+      delivery = if status == "current" { "pass" } else { "fail" }
+      has_new = Some(fresh > 0)
+    }
+  } else if reason == "current" && sent is Some(tx) && received is Some(rx) {
     for id, _ in rx {
       if tx.contains(id) {
         fresh += 1
@@ -175,16 +204,17 @@ fn delivery_report(
       "gate": graph.data,
       "evidence": @json.to_json(reason),
       "new_message": nullable(has_new),
-      "sent_unique": if reason == "current" {
+      "sent_unique": if reason == "current" || reason == "source_shortfall" {
         @json.to_json(total)
       } else {
         @json.null
       },
-      "received_unique": if reason == "current" {
+      "received_unique": if reason == "current" || reason == "source_shortfall" {
         @json.to_json(fresh)
       } else {
         @json.null
       },
+      "sources": Json::array(details),
       "delivery_status": @json.to_json(delivery),
       "minimum": @json.to_json(minimum),
       "min_percent": @json.to_json(percent),

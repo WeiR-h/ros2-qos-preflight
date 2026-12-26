@@ -70,7 +70,7 @@ fn index_routes(
       if is_rule {
         ["unit", "endpoint", "minimum", "min_percent", "max_age_ms"]
       } else {
-        ["unit", "endpoint", "sent", "received"]
+        ["unit", "endpoint", "sent", "received", "sources"]
       },
       field_name,
     )
