@@ -14,7 +14,7 @@ TOPIC = "/demo/scan"
 SEED = 260035
 
 
-def worker(steps, wrong, output):
+def worker(steps, wrong, output, approve=None):
     import rclpy
     from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
     from std_msgs.msg import String
@@ -89,6 +89,8 @@ def worker(steps, wrong, output):
             spin(.04)
             stage.update(end=ms(),end_ms=time.time_ns()//1000000)
             output.write_text(json.dumps(record))
+            if approve:
+                approve(record, i)
     except Exception:
         record["error"] = traceback.format_exc()
         raise

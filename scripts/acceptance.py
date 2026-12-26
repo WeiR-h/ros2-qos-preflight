@@ -492,6 +492,8 @@ def main():
             evidence["planner"] = check_planner(args.cli.resolve())
             from effect import check_comparison
             evidence["paired_cases"] = check_comparison(args.cli.resolve())
+            from host_client import check_host_data
+            evidence["host_tasks"] = check_host_data(args.cli.resolve())
             from handoff_check import check_handoff
             evidence["handoff"] = check_handoff(args.cli.resolve())
             from transition_case import check_transition

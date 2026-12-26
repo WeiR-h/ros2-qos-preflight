@@ -1,0 +1,26 @@
+///|
+/// JS handles JSON transport only. All three verdicts come from the installed module.
+extern "js" fn arg(i : Int32) -> String =
+  #| i => (globalThis.fixture ??= JSON.parse(process.getBuiltinModule('node:fs').readFileSync(0,'utf8')))[i]
+
+///|
+extern "js" fn number(i : Int32) -> Double =
+  #| i => Number(globalThis.fixture[i])
+
+///|
+fn run() -> @qos.Report raise {
+  match arg(0) {
+    "plan" => @qos.transition(arg(1), arg(2), arg(3), arg(4))
+    "audit" => @qos.audit_stage(arg(1), arg(2), arg(3), number(4).to_int(), arg(5), arg(6), arg(7))
+    "task" => @qos.live_set(arg(1), arg(2), arg(3), arg(4), 0, arg(5), arg(6), arg(7), number(8))
+    _ => fail("unknown request")
+  }
+}
+
+///|
+fn main {
+  let report = run() catch {
+    err => abort(err.to_string())
+  }
+  println(report.data.stringify())
+}

@@ -118,6 +118,7 @@ def run(record):
             raise TimeoutError("planner action")
         def measure(label):
             begin = time.monotonic_ns()
+            clock = dict(requested=time.time_ns()//1000000)
             req = LoadMap.Request()
             req.map_url = str(Path(label+".yaml").resolve())
             res = wait(node, loader.call_async(req))
@@ -141,10 +142,14 @@ def run(record):
                            for y in range(H)]
             if actual_grid != expected or len(maps[-1].data) != W*H:
                 raise RuntimeError("unexpected costmap dimensions")
+            clock['effective'] = time.time_ns()//1000000
             request = ComputePathToPose.Goal()
             request.use_start = True
             request.start, request.goal = pose(START), pose(GOAL)
             request.planner_id = "GridBased"
+            while time.time_ns()//1000000 <= clock['effective']:
+                time.sleep(.001)
+            clock['started'] = time.time_ns()//1000000
             handle = wait(node, action.send_goal_async(request))
             if not handle.accepted:
                 raise RuntimeError("planning rejected")
@@ -152,7 +157,8 @@ def run(record):
             path = [[round(q.pose.position.x*10, 5), round(q.pose.position.y*10, 5)]
                     for q in response.result.path.poses]
             stamp = res.map.info.map_load_time
-            sample = dict(label=label, costmap=actual_grid, map_stamp=f"{stamp.sec}.{stamp.nanosec:09}",
+            clock['completed'] = time.time_ns()//1000000
+            sample = dict(label=label, clock=clock, costmap=actual_grid, map_stamp=f"{stamp.sec}.{stamp.nanosec:09}",
                           request=bytes(handle.goal_id.uuid).hex(), status=response.status,
                           code=response.result.error_code, path=path,
                           elapsed_ms=round((time.monotonic_ns()-begin)/1e6, 3))

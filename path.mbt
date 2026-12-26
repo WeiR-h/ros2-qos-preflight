@@ -101,7 +101,7 @@ fn path_check(
   window : Map[String, Json],
 ) -> (Int32, String) raise InputError {
   let policy = object(config, "path")
-  keys_allowed(policy, ["grid", "start", "goal"], "path")
+  keys_allowed(policy, ["grid", "start", "goal", "require_start"], "path")
   let g = raster(field(policy, "grid", "path"))
   let start = g.point(field(policy, "start", "path"))
   let goal = g.point(field(policy, "goal", "path"))
@@ -111,7 +111,7 @@ fn path_check(
   guard u.get("planning") is Some(Object(p)) else { return (2, "missing_plan") }
   keys_allowed(
     p,
-    ["request", "grid", "result", "points", "completed_ms"],
+    ["request", "grid", "result", "points", "completed_ms", "started_ms"],
     "planning",
   )
   guard p.get("request") == u.get("request") &&
@@ -121,6 +121,19 @@ fn path_check(
     time_field(window, "end_ms") is Some(last) &&
     done <= last else {
     return (2, "unbound_plan")
+  }
+  let strict_start = match policy.get("require_start") {
+    None => false
+    Some(True) => true
+    Some(False) => false
+    _ => fail("require_start", "expected a boolean")
+  }
+  if strict_start || p.contains("started_ms") {
+    guard time_field(p, "started_ms") is Some(begin) &&
+      received < begin &&
+      begin <= done else {
+      return (2, "unbound_start")
+    }
   }
   guard p.get("grid") is Some(grid) else { return (2, "missing_costmap") }
   if raster(grid).rows != g.rows {

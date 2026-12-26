@@ -158,7 +158,8 @@ def freeze(version, home, live_summary=None):
                              "per-source writer delivery and duplicate origins",
                              "independent enumeration of 32 QoS orders",
                              "bounded transition vs independent enumeration",
-                             "40 randomized Jazzy runs / 160 historical stage audits"],
+                             "40 randomized Jazzy runs / 160 historical stage audits",
+                             "standalone host and 6 Nav2 plans in two processes"],
         }
         if live_record is not None:
             record["live_validation"] = live_record
@@ -181,6 +182,7 @@ def freeze(version, home, live_summary=None):
             raise ValueError("clean consumer artifact differs from checked CLI")
         command(sys.executable, "scripts/acceptance.py", "--cli", CLI, cwd=clean)
         command(sys.executable, "scripts/consumer.py", "--local", cwd=clean, env=env)
+        command(sys.executable, "scripts/host_client.py", "--local", cwd=clean, env=env)
         command(sys.executable, "scripts/demo.py", cwd=clean)
         command(sys.executable, "scripts/quick_review.py", cwd=clean)
         review = json.loads(command(sys.executable, "scripts/review.py", "--json", "--html", "review.html",
