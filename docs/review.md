@@ -1,5 +1,11 @@
 # 复验一轮 ROS 2 滚动升级
 
+## 三分钟看懂核心结果
+
+先看许可接替和错误节点接替。两组都收齐了交叉阶段的消息，只有许可来源可以通过。再切换三个检修约束，比较额外操作、临时峰值和撤场时刻。最后用下方的 80 组表格看地图核对与路径检查各自拦住哪些错误。
+
+完整复算入口见[交付历史审计](handoff.md)、[应用接入](host.md)和[跨后端复核](matrix.md)。交互只切换预先计算的合法方案，不操作外部节点。
+
 ## 发行包
 
 下载 [GitHub Release](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) 的版本 ZIP 和同名 .sha256 文件。在终端计算文件 SHA-256，与发布值核对后解压。Windows 可用 Get-FileHash，Linux 可用 sha256sum。使用 Python 3.10+ 和 Node.js 22.13+。命令只读取发行包内的归档与本机 CLI，HTML 报告没有外部资源或脚本。

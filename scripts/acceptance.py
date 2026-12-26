@@ -492,6 +492,13 @@ def main():
             evidence["planner"] = check_planner(args.cli.resolve())
             from effect import check_comparison
             evidence["paired_cases"] = check_comparison(args.cli.resolve())
+            from award_matrix import check_report
+            from host_client import validate_nav
+            evidence["matrix"] = check_report()
+            public=json.loads((ROOT/"evidence/public-host-v0.0.36.json").read_bytes())
+            assert public["tool"] == public["registry"]["version"] == "0.0.36"
+            assert public["rollout"]["decisions"] == [0]*5
+            validate_nav(public["nav"])
             from host_client import check_host_data
             evidence["host_tasks"] = check_host_data(args.cli.resolve())
             from handoff_check import check_handoff

@@ -1,2 +1,2 @@
 ///|
-pub let version : String = "0.0.36"
+pub let version : String = "0.0.37"

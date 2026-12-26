@@ -18,6 +18,7 @@ from guarded_replay import replay
 from effect import check_comparison
 from nav_check import check_planner
 from wave_case import check_wave
+import award_review
 
 
 def digest(file):
@@ -37,6 +38,7 @@ def review(cli):
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
         old, new, bad = [example("four-unit/" + x) for x in ("old", "new", "original-plan")]
+        award = award_review.summary(cli, work)
         failure = run_cli(cli, work, old, new, bad, 1)
         assert failure["first_required_loss"] == 1
         plan = run_cli(cli, work, old, new, bad, 0, operation="suggest")["recommended_plan"]
@@ -55,7 +57,8 @@ def review(cli):
         wave = check_wave(cli)
     inputs = ["guarded-v0.0.23.json", "bridge-v0.0.24.json", "search-v0.0.25.json",
               "planner-v0.0.29.json", "matrix-v0.0.30.json", "comparison-v0.0.30.json",
-              "wave-v0.0.31.json"]
+              "wave-v0.0.31.json","transition-v0.0.35.json","host-v0.0.36.json",
+              "public-host-v0.0.36.json","matrix-v0.0.37.json"]
     files = [ROOT / "evidence" / name for name in inputs]
     archive = json.loads(files[0].read_bytes())
     baseline, current = [row for row in json.loads(files[2].read_bytes())["rows"] if row["units"] == 10]
@@ -71,7 +74,7 @@ def review(cli):
                 archive_cli_verified=receipt.exists(), evidence_sha256={p.name: digest(p) for p in files},
                 original=bad["steps"], first_required_loss=failure["first_required_loss"],
                 recommended=plan["steps"], nav2=counts, s1=s1, planner=planner, comparison=comparison,
-                ros2cli=wave,
+                ros2cli=wave,transition=award,
                 outcomes={name: dict(last_stage=steps[-1]["stage"], action=steps[-1]["decisions"][-1]["action"],
                                     attempts=len(steps[1]["decisions"])) for name, steps in cases.items()},
                 native=bridge, search=metrics, baseline=baseline["metrics"], above_limit=limit["reason"],
@@ -112,14 +115,14 @@ header,b{{color:#00675c}}header{{font-size:14px;font-weight:bold;letter-spacing:
 p{{margin:8px 0}}section{{overflow:auto}}table{{width:100%;text-align:left;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}}
 th,td{{padding:10px;border-bottom:1px solid #d5e0df}}thead{{background:#f0f6f5}}tbody tr:first-child td:nth-child(3){{color:#ac372a;font-weight:bold}}
 tbody tr:last-child{{background:#e2f5ec;color:#045a48}}small{{display:block;margin-top:22px;color:#526775;overflow-wrap:anywhere}}
-code{{font-size:.92em}}@media print{{main{{margin:0;padding:10px}}body{{background:white}}}}
+code{{font-size:.92em;overflow-wrap:anywhere}}@media print{{main{{margin:0;padding:10px}}body{{background:white}}}}
 </style><main><header>ROS 2 &nbsp; / &nbsp; MOONBIT &nbsp; · &nbsp; v{escape(data['version'])} &nbsp; · &nbsp; 离线复验</header>
-<h1>地图已送达，升级可以继续吗？</h1>
+{award_review.render(data['transition'])}
 <p>绿色实线是 Nav2 在地图 B 上规划的绕行路径。红色虚线来自旧地图 A，继续沿用会穿过新障碍。两条线取自真实软件规划，旧路径复用为受控注入。</p>
 {route_figure()}
-<h2>80 组配对实验</h2>
+<h2>如何复核规划路径</h2>
 <p>对 40 组必须暂停的构造场景，按通信量判断会放行 {data['comparison']['delivery']['false_continue']} 组，启用地图与路径检查后放行 {data['comparison']['path']['false_continue']} 组。20 组合格，另 20 组证据不足，单独统计。</p>
-<p>本页重算 8 个代表用例并核对归档输入，完整复算可运行 <code>python scripts/effect.py</code>。结果限于给定的实验分布。</p>
+<p>本页重算 8 个代表用例和 3 个成本示例，核对其他归档输入。完整复算旧版配对实验可运行 <code>python scripts/effect.py</code>。结果限于给定的实验分布。</p>
 <h2>另一个场景　发布端和订阅端应该先改谁？</h2>
 <p>用 ROS 2 命令行收发字符串，将两端从可靠传输切换到尽力传输。下表是同一窗口内两端的日志条数，按接收 / 发送排列。</p>
 <section><table><thead><tr><th>顺序</th><th>初始</th><th>中间阶段</th><th>完成</th></tr></thead>
@@ -156,6 +159,9 @@ if __name__ == "__main__":
         print(json.dumps(result, indent=2))
     else:
         print("ROS 2 QoS · 离线复验 v" + result["version"])
+        m = result["transition"]["matrix"]
+        print("合成迁移任务 48 个，仅重排可完成",m["before"],"个，允许临时接替后",m["solved"],"个")
+        print("按收发、地图、路径逐项增加检查的错误放行", [m["scores"][k]["false_continue"] for k in ("transport","map","path")])
         print("Nav2 直行、绕行、无路的路径点数",result["planner"]["points"])
         print("80 组归档，抽查 8 组。40 组应暂停任务的错误放行",result["comparison"]["delivery"]["false_continue"],"→",result["comparison"]["path"]["false_continue"])
         print("ROS 2 命令行示例推荐顺序"," → ".join(result["ros2cli"]["order"]))

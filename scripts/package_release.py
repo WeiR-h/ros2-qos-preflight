@@ -159,7 +159,8 @@ def freeze(version, home, live_summary=None):
                              "independent enumeration of 32 QoS orders",
                              "bounded transition vs independent enumeration",
                              "40 randomized Jazzy runs / 160 historical stage audits",
-                             "standalone host and 6 Nav2 plans in two processes"],
+                             "standalone host and 6 Nav2 plans in two processes",
+                             "48 enumerated cases and fixed 80-row three-layer evidence"],
         }
         if live_record is not None:
             record["live_validation"] = live_record
@@ -192,7 +193,7 @@ def freeze(version, home, live_summary=None):
         if "S1" not in (clean / "review.html").read_text(encoding="utf-8"):
             raise ValueError("review HTML missing S1")
         html = (clean / "review.html").read_text(encoding="utf-8")
-        if not all(marker in html for marker in ("<polyline", "80 组", "先订阅端", "四节点场景")):
+        if not all(marker in html for marker in ("<polyline", "80 组", "先订阅端", "四节点场景", "允许重排", "整套检查通过")):
             raise ValueError("missing review scenario or plot")
         if review["ros2cli"]["order"] != ["rx", "tx"] or review["comparison"]["path"]["false_continue"]:
             raise ValueError("release review differs from paired controls")

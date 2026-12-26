@@ -1,10 +1,18 @@
 # ROS 2 滚动升级 QoS 预检
 
-用 MoonBit 在部署前找出会中断通信的升级顺序，在部署中核对每条必需订阅的实际收发。部署脚本只在证据充分时进入下一步。
+当 ROS 2 两端先升级谁都会断供时，用 MoonBit 算出最少还需哪些临时操作。部署时核对实际来源、收发和可选的 Nav2 规划结果。
 
 [下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md) · [评审复验](docs/review.md) · [十二月申报说明](docs/december-application.md)
 
-**快速复验**　解压发行包，运行 `python scripts/review.py --html review.html`，打开报告查看地图上的新旧路径、暂停与恢复过程，以及下面这个只用两个节点的示例。
+**[下载可交互离线报告](https://github.com/WeiR-h/ros2-qos-preflight/releases/download/v0.0.37/Ros2QosPreflight-v0.0.37-review.html)**　打开 HTML 即可切换并发上限和检修次序。要重新计算，解压发行包并运行 python scripts/review.py --html review.html。
+
+| 证据 | 结果 | 复核方法 |
+| --- | --- | --- |
+| 40 次独立启动 ROS 2 软件进程 | 两种原顺序均断供。许可接替 10/10 通过，错误节点接替 0/10 通过 | [原始交付与撤场](docs/handoff.md) |
+| 48 个独立枚举的合成迁移 | 只重排能完成 13 个，允许临时接替后为 35 个，余下 13 个无解 | [三后端对照](docs/matrix.md) |
+| 80 组含受控重放的 Nav2 输入 | 应暂停的 40 组，错误放行随收发、地图、路径检查依次降为 40、20、0 | [分层复算](docs/matrix.md) |
+
+以下验证由自动程序执行。真实软件实验、合成样本和历史回放分开统计。
 
 ## 两种任务共用同一个 MoonBit 库
 
