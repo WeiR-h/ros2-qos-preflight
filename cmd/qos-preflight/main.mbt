@@ -63,7 +63,7 @@ extern "js" fn now_ms() -> Double =
 ///|
 let help : String = "ros2-qos-preflight " +
   @preflight.version +
-  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json] (check also accepts --zh)\nCommands: check, compare (--against ALTERNATIVE.json), suggest, transition (--options ALLOWED.json), verify (--observed STAGES.json), gate (--stage N --observed SNAPSHOT.json), live, live-set or recover (gate flags plus --criteria RULES.json --window DELIVERY.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
+  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json] (check also accepts --zh)\nCommands: check, compare (--against ALTERNATIVE.json), suggest, transition (--options ALLOWED.json), verify (--observed STAGES.json), gate (--stage N --observed SNAPSHOT.json), live, live-set, audit-stage (offline only) or recover (gate flags plus --criteria RULES.json --window DELIVERY.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
 
 ///|
 suberror CliError {
@@ -102,14 +102,14 @@ fn run(args : ArrayView[String]) -> Int32 raise {
     "transition" => ["--old", "--new", "--plan", "--options"]
     "compare" => ["--old", "--new", "--plan", "--against"]
     "verify" => ["--old", "--new", "--plan", "--observed"]
-    "live" | "live-set" | "recover" =>
+    "live" | "live-set" | "audit-stage" | "recover" =>
       [
         "--old", "--new", "--plan", "--observed", "--stage", "--criteria", "--window",
       ]
     "gate" => ["--old", "--new", "--plan", "--observed", "--stage"]
     _ =>
       raise CliError(
-        "expected check, compare, suggest, transition (--options ALLOWED.json), verify, gate, live, live-set or recover (see --help)",
+        "expected check, compare, suggest, transition (--options ALLOWED.json), verify, gate, live, live-set, audit-stage (offline only) or recover (see --help)",
       )
   }
   let options : Map[String, String] = Map([])
@@ -161,7 +161,7 @@ fn run(args : ArrayView[String]) -> Int32 raise {
       @preflight.transition(old, new, plan, files["--options"].text())
     "suggest" => @preflight.suggest(old, new, plan)
     "verify" => @preflight.verify(old, new, plan, files["--observed"].text())
-    "gate" | "live" | "live-set" | "recover" => {
+    "gate" | "live" | "live-set" | "audit-stage" | "recover" => {
       let value = options["--stage"]
       let stage = @string.parse_int(value[:]) catch {
         _ => raise CliError("--stage must be a non-negative integer")
@@ -169,7 +169,22 @@ fn run(args : ArrayView[String]) -> Int32 raise {
       guard stage >= 0 && value == stage.to_string() else {
         raise CliError("--stage must be a non-negative integer")
       }
-      if command != "gate" {
+      if command == "audit-stage" {
+        guard old == new else {
+          raise CliError(
+            "audit-stage needs the same projected snapshot for old and new",
+          )
+        }
+        @preflight.audit_stage(
+          old,
+          plan,
+          files["--observed"].text(),
+          stage,
+          files["--criteria"].text(),
+          files["--window"].text(),
+          files["--observed"].hash(),
+        )
+      } else if command != "gate" {
         let evaluate = match command {
           "live" => @preflight.live_gate
           "recover" => @preflight.recover

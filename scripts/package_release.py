@@ -157,7 +157,8 @@ def freeze(version, home, live_summary=None):
                              "ros2cli six stages, independent demo/wave consumer",
                              "per-source writer delivery and duplicate origins",
                              "independent enumeration of 32 QoS orders",
-                             "bounded transition vs independent enumeration"],
+                             "bounded transition vs independent enumeration",
+                             "40 randomized Jazzy runs / 160 historical stage audits"],
         }
         if live_record is not None:
             record["live_validation"] = live_record

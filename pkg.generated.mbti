@@ -8,6 +8,8 @@ import {
 // Values
 pub fn analyze(String, String, String) -> Report raise InputError
 
+pub fn audit_stage(String, String, String, Int32, String, String, String) -> Report raise InputError
+
 pub fn compare(String, String, String, String) -> Report raise InputError
 
 pub fn gate(String, String, String, String, Int32) -> Report raise InputError
