@@ -12,7 +12,12 @@ pub fn recover(
   now_ms : Double,
 ) -> Report raise InputError {
   let history = object(parse_document(window_text, "history"), "history")
-  check_schema(history, "ros2-qos-recovery/v1", "history")
+  let strict = required_text(history, "schema", "history") ==
+    "ros2-qos-recovery/v2"
+  if !strict {
+    check_schema(history, "ros2-qos-recovery/v1", "history")
+  }
+  let seen : Map[(String, String, String), Bool] = Map([])
   keys_allowed(history, ["schema", "windows"], "history")
   let windows = list(field(history, "windows", "history"), "windows")
   guard windows.length() > 0 && windows.length() <= 4 else {
@@ -38,6 +43,22 @@ pub fn recover(
       )
     }
     last = b
+    if strict {
+      for row in list(field(fields, "routes", "window"), "routes") {
+        let route = object(row, "route")
+        let unit = required_text(route, "unit", "route")
+        let endpoint = required_text(route, "endpoint", "route")
+        if sequences(route, "sent") is Some(ids) {
+          for id, _ in ids {
+            let key = (unit, endpoint, id)
+            if seen.contains(key) {
+              fail("windows", "reused sequence for this subscription")
+            }
+            seen[key] = true
+          }
+        }
+      }
+    }
     let result = live_set(
       old_text,
       new_text,

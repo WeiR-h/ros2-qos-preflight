@@ -4,6 +4,10 @@
 
 [下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md) · [评审复验](docs/review.md) · [十二月申报说明](docs/december-application.md)
 
+## 重启后仍需连续两次通过
+
+使用[持久复测](docs/session.md)逐次提交观测。进程重启后保留首次故障、剩余次数和输入绑定，重复的观测不能充当第二次恢复。原有无状态接口继续可用。
+
 ## 心跳正常，为什么还要暂停升级？
 
 [Nav2 现场对照](docs/live.md)中，规划端即使收不到地图，仍会向显示端和记录端发送心跳。只看通信图或任一心跳都会漏掉这次中断。以下是更换地图服务后 S1 的一次受控恢复记录，数字表示同窗内的唯一收发数。
@@ -187,7 +191,7 @@ python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --confi
 
 归档的 Nav2 和温度源收发结果可以用留存输入离线复验，见 [两轮 Nav2 复测](docs/nav2-v0.0.12.md)、[温度源案例](docs/temperature.md) 和 [各版本验收记录](evidence/iterations.md)。
 
-2026-12-24 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc3+59b6157b9`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
+2026-12-26 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc3+59b6157b9`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
 
 ```text
 moonc -v
