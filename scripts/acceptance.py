@@ -492,6 +492,8 @@ def main():
             evidence["planner"] = check_planner(args.cli.resolve())
             from effect import check_comparison
             evidence["paired_cases"] = check_comparison(args.cli.resolve())
+            from order_oracle import check_oracle
+            evidence['orders'] = check_oracle(args.cli.resolve())
             from source_case import check_sources
             evidence["sources"] = check_sources(args.cli.resolve())
             from wave_case import check_wave

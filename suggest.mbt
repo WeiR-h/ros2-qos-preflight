@@ -201,6 +201,7 @@ fn Search::find_route(
 
 ///|
 priv struct Totals {
+  mut blocked_group : Json
   mut evaluated : Int32
   mut failed : Int32
   mut unresolved : Int32
@@ -373,6 +374,9 @@ fn suggestion_report(
       "status": @json.to_json(status),
       "reason": @json.to_json(reason),
       "initial_order": @json.to_json(initial),
+      "blocking_component": search
+      .map(fn(s) { s.blocked_group })
+      .unwrap_or(@json.null),
       "recommended_plan": recommendation,
       "replayed": replayed,
       "metrics": metrics,
@@ -409,6 +413,7 @@ pub fn suggest(
     )
   }
   let totals : Totals = {
+    blocked_group: @json.null,
     evaluated: 0,
     failed: 0,
     unresolved: 0,
@@ -495,6 +500,7 @@ pub fn suggest(
       )
     }
     if blocked {
+      totals.blocked_group = search.blockers()
       return suggestion_report(
         1,
         "no_order_without_known_failure",
@@ -587,4 +593,26 @@ pub fn suggest(
     Json::object(fields),
     run.report.data,
   )
+}
+
+///|
+/// Summarize the complete failed component, independent of the eight examples.
+/// Each failed state contributes exactly its first blocking issue.
+fn Search::blockers(self : Search) -> Json {
+  let counts : Map[String, Int32] = Map([])
+  for state in self.cache {
+    if state is Some(result) &&
+      result.status == "fail" &&
+      result.witness is Some(issue) {
+      counts[issue.code] = counts.get(issue.code).unwrap_or(0) + 1
+    }
+  }
+  Json::object({
+    "units": @json.to_json(self.units),
+    "first_failures": @json.to_json(counts),
+    "failed_states": @json.to_json(self.failed),
+    "unknown_states": @json.to_json(self.unresolved),
+    "explored_states": @json.to_json(self.evaluated),
+    "scope": Json::string("original_actions_only"),
+  })
 }
