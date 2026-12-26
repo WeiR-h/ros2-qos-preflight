@@ -6,7 +6,11 @@ fn map_delivery(
   update : Json?,
   rules : Map[(String, String), Map[String, Json]],
 ) -> (Int32, String) raise InputError {
-  keys_allowed(policy, ["unit", "endpoint", "expected", "deadline_ms"], "map")
+  keys_allowed(
+    policy,
+    ["unit", "endpoint", "expected", "deadline_ms", "path"],
+    "map",
+  )
   let target = (
     required_text(policy, "unit", "map"),
     required_text(policy, "endpoint", "map"),
@@ -32,7 +36,7 @@ fn map_delivery(
   let u = object(value, "update")
   keys_allowed(
     u,
-    ["request", "requested_ms", "event", "received_ms", "content"],
+    ["request", "requested_ms", "event", "received_ms", "content", "planning"],
     "update",
   )
   if u.get("request") is Some(Null) {
@@ -102,6 +106,7 @@ fn merge_update(
   fields["transport_status"] = Json::string(verdict(transport.code))
   fields["map_status"] = Json::string(verdict(status))
   fields["map_reason"] = Json::string(reason)
+  fields["path_status"] = Json::string("disabled")
   fields["status"] = Json::string(verdict(code))
   fields["exit_code"] = @json.to_json(code)
   {

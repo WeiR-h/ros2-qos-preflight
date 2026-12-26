@@ -37,7 +37,17 @@ pub fn live_set(
     let transport = check_set(
       graph, plan, obs, stage, batch, indexed, window, observed_sha256, now_ms,
     )
-    return merge_update(transport, status, reason)
+    let delivery = merge_update(transport, status, reason)
+    if policy.get("path") is Some(config) {
+      let (path_code, detail) = path_check(
+        config,
+        update,
+        delivery.code,
+        window,
+      )
+      return merge_path(delivery, path_code, detail)
+    }
+    return delivery
   }
   check_set(
     graph, plan, obs, stage, batch, indexed, window, observed_sha256, now_ms,
