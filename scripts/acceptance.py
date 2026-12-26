@@ -492,6 +492,8 @@ def main():
             evidence["planner"] = check_planner(args.cli.resolve())
             from effect import check_comparison
             evidence["paired_cases"] = check_comparison(args.cli.resolve())
+            from wave_case import check_wave
+            evidence["ros2cli"] = check_wave(args.cli.resolve())
             from bridge_replay import check_bridge
             evidence["bridge"] = check_bridge(args.cli.resolve())
             from deadline_replay import replay_deadlines

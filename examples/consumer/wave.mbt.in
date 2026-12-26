@@ -1,0 +1,20 @@
+///|
+test "choose a safe order for the two ROS CLI endpoints" {
+  assert_eq(@qos.version, {{version}})
+  let before = {{wave_before}}
+  let after = {{wave_after}}
+  let plan = {{wave_plan}}
+  let original = @qos.analyze(before, after, plan)
+  assert_eq(original.first_affected_step(), Some(1))
+  guard original.first_impact() is Some(issue) else { fail("expected outage") }
+  assert_eq(issue.unit, "rx")
+  assert_eq(issue.endpoint, "wave")
+  assert_eq(issue.policy, Some("reliability"))
+  let suggested = @qos.suggest(before, after, plan)
+  guard suggested.data is Object(result) && result["recommended_plan"] is Object(revised) else {
+    fail("no safe order")
+  }
+  assert_eq(revised["steps"].stringify(), "[\"rx\",\"tx\"]")
+  let safe = @qos.analyze(before, after, result["recommended_plan"].stringify())
+  assert_true(safe.verdict() == @qos.Pass)
+}

@@ -4,6 +4,12 @@
 
 [下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md) · [评审复验](docs/review.md) · [十二月申报说明](docs/december-application.md)
 
+**快速复验**　解压发行包，运行 `python scripts/review.py --html review.html`，打开报告查看地图上的新旧路径、暂停与恢复过程，以及下面这个只用两个节点的示例。
+
+## 先改发布端，还是先改订阅端
+
+用 ROS 2 自带命令收发字符串，两端从可靠传输迁移至尽力传输。初始和最终都能收到消息。先改发布端，中间阶段接收 0/14。MoonBit 推荐先改订阅端，实测中间阶段接收 14/14。[用独立项目接入公开包](docs/wave.md)，无需安装 Nav2。
+
 ## 80 组配对实验
 
 20 组可继续、40 组应暂停、20 组证据不足。针对刻意构造的 40 组通信正常但任务条件不满足的情况，v0.0.26 收发规则允许继续 40 组，启用地图和路径验证后为 0 组。结果只适用于该组输入。[方法、负例与完整数据](docs/effect.md) · 发行包内运行 `python scripts/effect.py` 复算。

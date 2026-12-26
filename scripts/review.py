@@ -17,6 +17,7 @@ from bridge_replay import check_bridge
 from guarded_replay import replay
 from effect import check_comparison
 from nav_check import check_planner
+from wave_case import check_wave
 
 
 def digest(file):
@@ -51,8 +52,10 @@ def review(cli):
         bridge = check_bridge(cli)
         planner = check_planner(cli)
         comparison = check_comparison(cli)
+        wave = check_wave(cli)
     inputs = ["guarded-v0.0.23.json", "bridge-v0.0.24.json", "search-v0.0.25.json",
-              "planner-v0.0.29.json", "matrix-v0.0.30.json", "comparison-v0.0.30.json"]
+              "planner-v0.0.29.json", "matrix-v0.0.30.json", "comparison-v0.0.30.json",
+              "wave-v0.0.31.json"]
     files = [ROOT / "evidence" / name for name in inputs]
     archive = json.loads(files[0].read_bytes())
     baseline, current = [row for row in json.loads(files[2].read_bytes())["rows"] if row["units"] == 10]
@@ -68,6 +71,7 @@ def review(cli):
                 archive_cli_verified=receipt.exists(), evidence_sha256={p.name: digest(p) for p in files},
                 original=bad["steps"], first_required_loss=failure["first_required_loss"],
                 recommended=plan["steps"], nav2=counts, s1=s1, planner=planner, comparison=comparison,
+                ros2cli=wave,
                 outcomes={name: dict(last_stage=steps[-1]["stage"], action=steps[-1]["decisions"][-1]["action"],
                                     attempts=len(steps[1]["decisions"])) for name, steps in cases.items()},
                 native=bridge, search=metrics, baseline=baseline["metrics"], above_limit=limit["reason"],
@@ -116,10 +120,15 @@ code{{font-size:.92em}}@media print{{main{{margin:0;padding:10px}}body{{backgrou
 <h2>80 组配对实验</h2>
 <p>对 40 组必须暂停的构造场景，按通信量判断会放行 {data['comparison']['delivery']['false_continue']} 组，启用地图与路径检查后放行 {data['comparison']['path']['false_continue']} 组。20 组合格，另 20 组证据不足，单独统计。</p>
 <p>本页重算 8 个代表用例并核对归档输入，完整复算可运行 <code>python scripts/effect.py</code>。结果限于给定的实验分布。</p>
-<h2>心跳正常，规划端却没收到地图</h2>
-<p>原顺序在 S{data['first_required_loss']} 失去必需来源。重新搜索后，以下顺序通过通信图预检。</p>
+<h2>另一个场景　发布端和订阅端应该先改谁？</h2>
+<p>用 ROS 2 命令行收发字符串，将两端从可靠传输切换到尽力传输。下表是同一窗口内两端的日志条数，按接收 / 发送排列。</p>
+<section><table><thead><tr><th>顺序</th><th>初始</th><th>中间阶段</th><th>完成</th></tr></thead>
+<tbody>{''.join('<tr><th>'+name+'</th>'+''.join(f'<td>{r}/{s}</td>' for r,s in row)+'</tr>' for name,row in zip(['先发布端','先订阅端'],data['ros2cli']['counts']))}</tbody></table></section>
+<p>MoonBit 推荐先改订阅端。独立调用示例见 <code>python scripts/consumer.py --wave-only</code>，需要 MoonBit 工具链与网络。</p>
+<h2>四节点场景　怎样确认地图供应已经恢复？</h2>
+<p>这里使用地图服务、规划、显示、记录四个节点。原顺序在 S{data['first_required_loss']} 失去必需来源。重新搜索后，以下顺序通过通信图预检。</p>
 <p><b>{escape(" → ".join(data['recommended']))}</b></p>
-<h2>S1　更换地图服务后，升级暂停了两次</h2>
+<p><b>S1　更换地图服务后，连续两次复测通过才恢复升级</b></p>
 <p>每格表示同一时间窗内收到的唯一消息数与发送数。规划端受控忽略第一次输入，此后连续两次全部达标才放行。</p>
 <section><table><thead><tr><th>观测</th><th>显示心跳</th><th>规划地图</th><th>记录心跳</th><th>决策</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></section>
@@ -147,6 +156,9 @@ if __name__ == "__main__":
         print(json.dumps(result, indent=2))
     else:
         print("ROS 2 QoS · 离线复验 v" + result["version"])
+        print("Nav2 直行、绕行、无路的路径点数",result["planner"]["points"])
+        print("80 组归档，抽查 8 组。40 组应暂停任务的错误放行",result["comparison"]["delivery"]["false_continue"],"→",result["comparison"]["path"]["false_continue"])
+        print("ROS 2 命令行示例推荐顺序"," → ".join(result["ros2cli"]["order"]))
         print("原顺序 S1 失去必需来源。建议顺序", " → ".join(result["recommended"]))
         for i, d in enumerate(result["s1"]):
             print("S1", i, "  ".join(f"{unit} {a}/{b}" for unit, a, b in d["counts"]), d["action"])

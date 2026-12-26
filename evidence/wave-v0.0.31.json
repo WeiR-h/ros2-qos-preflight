@@ -1,0 +1,171 @@
+{
+  "ros2topic": "ros-jazzy-ros2topic\t0.32.14-1noble.20261212.153012",
+  "cases": [
+    {
+      "order": [
+        "tx",
+        "rx"
+      ],
+      "states": [
+        {
+          "sent": 14,
+          "received": 14,
+          "tx": {
+            "node": "/_ros2cli_1069",
+            "topic": "/preflight_wave",
+            "direction": "publisher",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf2d04c87a0000000000000703",
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE"
+          },
+          "rx": {
+            "node": "/_ros2cli_1068",
+            "topic": "/preflight_wave",
+            "direction": "subscription",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf2c0464a50000000000000704",
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE"
+          }
+        },
+        {
+          "sent": 14,
+          "received": 0,
+          "tx": {
+            "node": "/_ros2cli_1096",
+            "topic": "/preflight_wave",
+            "direction": "publisher",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf4804d13e0000000000000703",
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE"
+          },
+          "rx": {
+            "node": "/_ros2cli_1068",
+            "topic": "/preflight_wave",
+            "direction": "subscription",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf2c0464a50000000000000704",
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE"
+          }
+        },
+        {
+          "sent": 14,
+          "received": 14,
+          "tx": {
+            "node": "/_ros2cli_1096",
+            "topic": "/preflight_wave",
+            "direction": "publisher",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf4804d13e0000000000000703",
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE"
+          },
+          "rx": {
+            "node": "/_ros2cli_1110",
+            "topic": "/preflight_wave",
+            "direction": "subscription",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf5604a89a0000000000000704",
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE"
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "rx",
+        "tx"
+      ],
+      "states": [
+        {
+          "sent": 13,
+          "received": 13,
+          "tx": {
+            "node": "/_ros2cli_1125",
+            "topic": "/preflight_wave",
+            "direction": "publisher",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf65044d030000000000000703",
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE"
+          },
+          "rx": {
+            "node": "/_ros2cli_1124",
+            "topic": "/preflight_wave",
+            "direction": "subscription",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf6404e1e00000000000000704",
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE"
+          }
+        },
+        {
+          "sent": 14,
+          "received": 14,
+          "tx": {
+            "node": "/_ros2cli_1125",
+            "topic": "/preflight_wave",
+            "direction": "publisher",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf65044d030000000000000703",
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE"
+          },
+          "rx": {
+            "node": "/_ros2cli_1152",
+            "topic": "/preflight_wave",
+            "direction": "subscription",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf8004b2070000000000000704",
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE"
+          }
+        },
+        {
+          "sent": 14,
+          "received": 14,
+          "tx": {
+            "node": "/_ros2cli_1166",
+            "topic": "/preflight_wave",
+            "direction": "publisher",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf8e04b3db0000000000000703",
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE"
+          },
+          "rx": {
+            "node": "/_ros2cli_1152",
+            "topic": "/preflight_wave",
+            "direction": "subscription",
+            "message_type": "std_msgs/msg/String",
+            "type_hash": "RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18",
+            "gid": "010fc2bf8004b2070000000000000704",
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE"
+          }
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "distro": "jazzy",
+    "rmw": "rmw_fastrtps_cpp",
+    "domain_id": 91,
+    "config_id": "ros2cli-jazzy/v1"
+  }
+}

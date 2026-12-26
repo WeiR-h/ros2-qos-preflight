@@ -153,7 +153,8 @@ def freeze(version, home, live_summary=None):
                              "27-window recovery replay", "standalone HTML and JSON reviewer report",
                              "persistent recovery across forced exits", "event-bound map delivery",
                              "Nav2 route geometry, obstacle and restart controls",
-                             "paired replay on eight classes, full matrix input digest"],
+                             "paired replay on eight classes, full matrix input digest",
+                             "ros2cli six stages, independent demo/wave consumer"],
         }
         if live_record is not None:
             record["live_validation"] = live_record
@@ -184,6 +185,11 @@ def freeze(version, home, live_summary=None):
             raise ValueError("offline review is incomplete")
         if "S1" not in (clean / "review.html").read_text(encoding="utf-8"):
             raise ValueError("review HTML missing S1")
+        html = (clean / "review.html").read_text(encoding="utf-8")
+        if not all(marker in html for marker in ("<polyline", "80 组", "先订阅端", "四节点场景")):
+            raise ValueError("missing review scenario or plot")
+        if review["ros2cli"]["order"] != ["rx", "tx"] or review["comparison"]["path"]["false_continue"]:
+            raise ValueError("release review differs from paired controls")
         for name in ("LICENSE", "THIRD_PARTY.md", "licenses/MoonBit-core-LICENSE.txt",
                      "licenses/MoonBit-core-NOTICE.txt", "CHANGELOG.md", "README.md"):
             if not files[name].strip():

@@ -46,7 +46,7 @@ def fixtures():
                 cameras=old, upgraded=new, restart=restart, uncertain=uncertain)
 
 
-def exercise(local):
+def exercise(local, wave=False):
     version = re.search(r'^version = "([^"]+)"', (ROOT / "moon.mod").read_text(encoding="utf-8"), re.M)[1]
     with TemporaryDirectory(prefix="qos-consumer-") as name:
         work = Path(name)
@@ -55,6 +55,8 @@ def exercise(local):
         def run(*args, cwd=app):
             subprocess.run(["moon", *args], check=True, cwd=cwd, timeout=120)
         manifest = 'name = "demo/review"\nversion = "0.1.0"\npreferred_target = "js"\n'
+        if wave:
+            manifest = manifest.replace("demo/review","demo/wave")
         (app / "moon.mod").write_text(manifest, encoding="utf-8")
         if local:
             lib = work / "library"
@@ -66,14 +68,23 @@ def exercise(local):
         else:
             run("add", MODULE + "@" + version)
         (app / "moon.pkg").write_text('import { "' + MODULE + '" @qos, }\n', encoding="utf-8")
-        body = (ROOT / "examples/consumer/review.mbt.in").read_text(encoding="utf-8")
-        data = dict(fixtures(), version=version)
+        example = "wave" if wave else "review"
+        body = (ROOT / "examples/consumer" / (example+".mbt.in")).read_text(encoding="utf-8")
+        if wave:
+            from wave_case import records
+            data = dict(records()[0],version=version)
+        else:
+            data = dict(fixtures(), version=version)
         for key, item in data.items():
             value = item if isinstance(item, str) else json.dumps(item, separators=(",", ":"))
             literal = value if key == "clock" else json.dumps(value, ensure_ascii=False)
             body = body.replace("{{" + key + "}}", literal)
         (app / "review.mbt").write_text(body, encoding="utf-8")
         run("test", "--target", "js", "--deny-warn")
+        if wave:
+            print("PASS demo/wave", MODULE+"@"+version, "workspace" if local else "registry",
+                  "publisher first loses S1, rx -> tx passes")
+            return
         print("PASS", MODULE + "@" + version, "workspace" if local else "registry",
               "rollout, duplicate publishers, stage drift, unknown and invalid input, sensor restarts, typed deadline, Nav2 recovery")
 
@@ -81,4 +92,8 @@ def exercise(local):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", action="store_true", help="use this source tree without the registry")
-    exercise(parser.parse_args().local)
+    parser.add_argument("--wave-only", action="store_true", help="only build the independent ros2cli consumer")
+    args=parser.parse_args()
+    if not args.wave_only:
+        exercise(args.local)
+    exercise(args.local, wave=True)

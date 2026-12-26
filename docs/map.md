@@ -1,6 +1,6 @@
 # 按请求确认地图更新
 
-原有 live-set 规则保持不变。需要检查新地图时，把 criteria 的 schema 改成 `ros2-qos-criteria-set/v2`，保留 batch 和所有 rules，增加一个 map 对象。例如：
+原有 live-set 规则保持不变。需要检查新地图时，把 criteria 的 schema 改成 `ros2-qos-criteria-set/v2`，保留 batch 和所有 rules，按以下格式增加一个 map 对象。
 
 ```json
 {"unit":"planner","endpoint":"map_in","expected":"map-B","deadline_ms":300}
