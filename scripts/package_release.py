@@ -73,6 +73,7 @@ def freeze(version, home, live_summary=None):
     command(moon, "test", "--target", "js", "--deny-warn", "--frozen", env=env)
     command(moon, "build", "--target", "js", "--release", "--deny-warn", "--frozen", env=env)
     artifact = ROOT / "_build/js/release/build/cmd/qos-preflight/qos-preflight.js"
+    verifier = ROOT / "_build/js/release/build/cmd/qos-verify/qos-verify.js"
     payload = artifact.read_bytes()
     cli_sha = sha256(payload)
     if command("node", artifact, "--version", capture=True) != f"{PROJECT} {version}":
@@ -146,7 +147,7 @@ def freeze(version, home, live_summary=None):
                               if name.startswith(("examples/", "evidence/")) and name.endswith(".json")},
             "local_checks": ["moon check --target js --deny-warn", "moon test --target js --deny-warn", "MoonBit JS release build",
                              "24 permutations / 360 subscription checks",
-                             "offline acceptance", "clean ZIP consumer", "separate MoonBit client",
+                             "MoonBit CLI contract checks", "offline acceptance", "clean ZIP consumer", "separate MoonBit client",
                              "offline three-scenario demo", "licenses and notices",
                              "temperature measurements and gate replay", "deadline and native discovery replay",
                              "freshness and delivery gate", "20-unit search and exhaustive small graph", "quick review",
@@ -165,6 +166,8 @@ def freeze(version, home, live_summary=None):
         if live_record is not None:
             record["live_validation"] = live_record
         files[CLI] = payload
+        files["dist/qos-verify.js"] = verifier.read_bytes()
+        record["verifier_sha256"] = sha256(verifier.read_bytes())
         files[CHECKSUM] = f"{cli_sha}  qos-preflight.js\n".encode("ascii")
         files["evidence/offline-current.json"] = offline.read_bytes()
         files["evidence/release.json"] = canonical_json(record)
@@ -179,6 +182,8 @@ def freeze(version, home, live_summary=None):
             if package.testzip() is not None or set(package.namelist()) != set(files):
                 raise ValueError("archive entries are invalid")
             package.extractall(clean)
+        if sha256((clean / "dist/qos-verify.js").read_bytes()) != record["verifier_sha256"]:
+            raise ValueError("verifier differs from checked build")
         if sha256((clean / CLI).read_bytes()) != cli_sha:
             raise ValueError("clean consumer artifact differs from checked CLI")
         command(sys.executable, "scripts/acceptance.py", "--cli", CLI, cwd=clean)
@@ -211,6 +216,7 @@ def freeze(version, home, live_summary=None):
         with archive.open("xb") as out:
             out.write(candidate.read_bytes())
     (ROOT / CLI).write_bytes(payload)
+    (dist / "qos-verify.js").write_bytes(files["dist/qos-verify.js"])
     (ROOT / CHECKSUM).write_bytes(files[CHECKSUM])
     archive.with_suffix(".zip.sha256").write_text(f"{archive_sha}  {archive.name}\n", encoding="ascii")
     record["archive"] = {"file": archive.name, "sha256": archive_sha, "entries": len(files)}

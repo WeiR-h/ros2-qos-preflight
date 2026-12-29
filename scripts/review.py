@@ -58,7 +58,7 @@ def review(cli):
     inputs = ["guarded-v0.0.23.json", "bridge-v0.0.24.json", "search-v0.0.25.json",
               "planner-v0.0.29.json", "matrix-v0.0.30.json", "comparison-v0.0.30.json",
               "wave-v0.0.31.json","transition-v0.0.35.json","host-v0.0.36.json",
-              "public-host-v0.0.36.json","matrix-v0.0.37.json"]
+              "public-host-v0.0.36.json",f"matrix-v{version}.json"]
     files = [ROOT / "evidence" / name for name in inputs]
     archive = json.loads(files[0].read_bytes())
     baseline, current = [row for row in json.loads(files[2].read_bytes())["rows"] if row["units"] == 10]

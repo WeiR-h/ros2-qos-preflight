@@ -21,7 +21,8 @@ from transition_case import enumerate_valid, spare
 from effect import inputs, TARGET
 
 SEED = 0x763747DC
-REPORT = ROOT/"evidence/matrix-v0.0.37.json"
+VERSION = json.loads((ROOT/"version.mbt").read_text().split(" = ")[-1])
+REPORT = ROOT/f"evidence/matrix-v{VERSION}.json"
 REF = ROOT/"evidence/matrix-v0.0.30.json"
 TARGETS = ["js","wasm-gc","native"]
 

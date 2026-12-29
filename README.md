@@ -4,7 +4,7 @@
 
 [下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md) · [评审复验](docs/review.md) · [十二月申报说明](docs/december-application.md)
 
-**[下载可交互离线报告](https://github.com/WeiR-h/ros2-qos-preflight/releases/download/v0.0.37/Ros2QosPreflight-v0.0.37-review.html)**　打开 HTML 即可切换并发上限和检修次序。要重新计算，解压发行包并运行 python scripts/review.py --html review.html。
+**[下载可交互离线报告](https://github.com/WeiR-h/ros2-qos-preflight/releases/download/v0.0.38/Ros2QosPreflight-v0.0.38-review.html)**　打开 HTML 即可切换并发上限和检修次序。要重新计算，解压发行包并运行 python scripts/review.py --html review.html。
 
 | 证据 | 结果 | 复核方法 |
 | --- | --- | --- |
@@ -13,6 +13,30 @@
 | 80 组含受控重放的 Nav2 输入 | 应暂停的 40 组，错误放行随收发、地图、路径检查依次降为 40、20、0 | [分层复算](docs/matrix.md) |
 
 以下验证由自动程序执行。真实软件实验、合成样本和历史回放分开统计。
+
+## 从源码复验 MoonBit 核心
+
+安装 [MoonBit 工具链](https://www.moonbitlang.com/download) 后，在仓库根目录执行第一条命令即可测试核心库。需要运行命令行示例时，安装 Node.js 22.13+ 后继续执行后两条。这个例子无需安装 Python 或 ROS 2。
+
+~~~sh
+moon test . --target wasm-gc --deny-warn --frozen
+moon build --target js --release --deny-warn --frozen
+node _build/js/release/build/cmd/qos-preflight/qos-preflight.js transition --old examples/cross/old.json --new examples/cross/new.json --plan examples/cross/plan.json --options examples/cross/options.json --json
+~~~
+
+先看结果中的 `original.status`。值为 `blocked` 表示先换任一端都会断供。再看最外层的 `status` 和 `steps`。值为 `optimal` 时，示例安排临时发布端接替，依次升级相机和订阅端，最后撤掉临时发布端。代价是额外两次操作，同时最多占用一个临时发布端。
+
+核心库直接提供 [MoonBit API](pkg.generated.mbti)。[回放](replay.mbt)和[顺序搜索](suggest.mbt)负责发现断供，[过渡方案搜索](transition.mbt)比较额外操作次数、峰值占用与累计驻留步数，[现场检查](live_set.mbt)和[恢复判定](recovery.mbt)决定能否继续。库可在 JS、Wasm-GC 和 Native 上测试。[命令行入口](cmd/qos-preflight/main.mbt)使用 Node.js 读文件，构建时选择 JS。Python 脚本用于 ROS 采集、独立对照、回放、会话存储和打包。
+
+### 独立验证 CLI
+
+在上面的源码构建目录运行下列命令。使用发行 ZIP 时，在解压目录直接运行 `node dist/qos-verify.js`。程序读取仓库自带的样例，生成不同的测试输入并启动真实 CLI 进程，成功时输出一份 JSON 报告。用 Node.js 重定向输出时，请确保输出文件名尚未使用。
+
+~~~sh
+node _build/js/release/build/cmd/qos-verify/qos-verify.js _build/js/release/build/cmd/qos-preflight/qos-preflight.js
+~~~
+
+[独立验收程序](cmd/qos-verify/main.mbt)不导入被测算法。它使用 MoonBit 枚举 16 种 QoS 组合，检查错误来源、停启、部署顺序和现场观测偏差，并逐次核实退出码与输入摘要。Node.js 负责文件和进程操作。完整 ROS 2 历史回放仍可用 Python 运行。[验收入口与适用范围](docs/acceptance.md)
 
 ## 两种任务共用同一个 MoonBit 库
 
@@ -241,7 +265,7 @@ python3 scripts/ros_capture.py --manifest examples/capture-manifest.json --confi
 
 归档的 Nav2 和温度源收发结果可以用留存输入离线复验，见 [两轮 Nav2 复测](docs/nav2-v0.0.12.md)、[温度源案例](docs/temperature.md) 和 [各版本验收记录](evidence/iterations.md)。
 
-2026-12-26 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc3+59b6157b9`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
+2026-12-29 对照官方 Windows 和 Linux `latest` 清单，使用 `moonc v1.0.0-rc3+59b6157b9`。发布检查按摘要锁定 SDK、核心库和编译器。仓库现行 CI 按平台验证编译器。另提供[带缓存的固定版本模板](docs/workflows/ci.yml)与[定期跟踪最新版的模板](docs/workflows/latest.yml)，需要工作流管理权限才能部署。若固定缓存缺失且上游已更新，脚本将停止并提示重新核验。版本与来源见 [toolchain.json](toolchain.json) 和 [MoonBit 官方说明](https://www.moonbitlang.com/blog/moonbit-1-0-rc)。
 
 ```text
 moonc -v
