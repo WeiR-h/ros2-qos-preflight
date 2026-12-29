@@ -1,9 +1,8 @@
 """Reconstruct a two-node rollout directly from the recorded ROS CLI endpoints."""
 import json
 from pathlib import Path
-import tempfile
 
-from acceptance import ROOT, run_cli
+from acceptance import ROOT, run_verifier
 
 
 def records():
@@ -29,24 +28,7 @@ def records():
 
 
 def check_wave(cli):
-    fixture, data = records()
-    old,new,plan = fixture.values()
-    counts=[]
-    with tempfile.TemporaryDirectory() as d:
-        work=Path(d)
-        for case in data["cases"]:
-            order = dict(plan,steps=case["order"])
-            report=run_cli(cli,work,old,new,order,1 if order==plan else 0)
-            assert report.get("first_required_loss") == (1 if order==plan else None)
-            tally=[]
-            for i,row in enumerate(case["states"]):
-                assert (row["received"]>0)==(report.get("first_required_loss")!=i)
-                tally.append([row["received"],row["sent"]])
-            counts.append(tally)
-        proposed=run_cli(cli,work,old,new,plan,0,operation="suggest")["recommended_plan"]
-        assert proposed["steps"] == data["cases"][1]["order"]
-    print("PASS ROS CLI rollout",counts)
-    return dict(counts=counts, order=proposed["steps"], package=data["ros2topic"])
+    return run_verifier(cli, "ros2cli")
 
 
 if __name__ == "__main__":

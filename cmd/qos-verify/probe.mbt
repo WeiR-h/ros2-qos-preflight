@@ -219,6 +219,7 @@ fn call(
     "recover" => "recovery-report"
     "transition" => "transition"
     "audit-stage" => "stage-audit"
+    "audit-history" => "history-audit"
     _ => abort("unknown command " + op)
   }
   expect(report, "exit_code", @json.to_json(code))

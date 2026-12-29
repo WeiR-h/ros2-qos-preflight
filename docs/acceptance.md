@@ -25,3 +25,18 @@
 [三后端实验](matrix.md) 保存 48 个合成迁移和 80 组配对输入的判定。复测时核对每项决策、代价和历史对照，不要求不同机器上的耗时相同。
 
 源码构建的验收入口会先运行根库 Wasm-GC 测试和整个模块的 JS 测试，再运行独立 CLI 验收。GitHub Actions 的两个系统均调用这一入口。发行 ZIP 使用预编译的 JS 文件，离线复验不要求安装 MoonBit。
+
+## v0.0.39 单独复验一组场景
+
+在发行包内执行 `node dist/qos-verify.js dist/qos-preflight.js . history`，末尾参数可以换成下表中的一项。点代表包含 examples 和 evidence 的项目目录。程序只读取选定样本并调用本地 CLI。每个测试都产生实际的子进程，请为全套复验预留几分钟。
+
+| 参数 | 检查内容 |
+| --- | --- |
+| history | [完整接替过程](history.md)、截断记录和错误来源 |
+| orders、restarts | 24 种升级顺序与历史 rclpy 结果，30 种合法停启顺序与来源下限 |
+| scaling | 20 个单元的分组、顺序约束、回放预算和 120 种共享主题顺序 |
+| live_gate、live_set、sources | 过期证据、孤立链路中断、99/100 仍断供 |
+| recovery、guarded_replay | 最多三次复测，连续两次达标，逐个恢复窗口复核 |
+| updates、temperature、deadline、ros2cli | 地图请求、温度源切换、时限和真实 ROS 命令行记录 |
+
+兼容入口仍保留在 scripts 目录。ROS 2 采集、SQLite 持久化、独立枚举基准与发行管理等工作继续使用 Python。被测库、实际 CLI 和独立校验命令均由 MoonBit 编译。

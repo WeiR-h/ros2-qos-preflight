@@ -94,3 +94,25 @@ test "replay a measured map outage and require two consecutive passes" {
   assert_true(fields["action"] is String("continue"))
   assert_true(fields["consecutive"] is Number(2.0, ..))
 }
+
+///|
+extern "js" fn snapshot_digest(text : String) -> String =
+  #| text => process.getBuiltinModule("node:crypto").createHash("sha256").update(text, "utf8").digest("hex")
+
+///|
+test "a consumer can audit the entire relay lifecycle and detect an incomplete withdrawal" {
+  let old = {{handoff_old}}
+  let next = {{handoff_new}}
+  let plan = {{handoff_plan}}
+  let options = {{handoff_options}}
+  let report = @qos.audit_history(old,next,plan,options,{{full_trace}},snapshot_digest)
+  assert_true(report.verdict()==@qos.Pass)
+  guard report.data is Object(ok) && ok["coverage"] is Object(span) else { fail("missing audit data") }
+  assert_eq(ok["audited_stages"].stringify(),"5")
+  assert_eq(span["between_windows_ms"].stringify(),"309")
+  let partial = @qos.audit_history(old,next,plan,options,{{partial_trace}},snapshot_digest)
+  assert_true(partial.verdict()==@qos.Unknown)
+  guard partial.data is Object(held) else { fail("missing partial audit") }
+  assert_eq(held["first_problem"].stringify(),"4")
+  assert_true(held["reason"] is String("missing_stage"))
+}

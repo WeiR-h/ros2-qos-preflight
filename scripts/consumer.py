@@ -35,7 +35,11 @@ def fixtures():
     snapshot = json.dumps(case["snapshot"], ensure_ascii=False, indent=2) + "\n"
     windows = case["history"]["windows"]
     assert hashlib.sha256(snapshot.encode()).hexdigest() == windows[0]["observed_sha256"]
-    return dict(snapshot=snapshot, criteria=case["criteria"], history=case["history"],
+    trace = load("history/history")
+    return dict(handoff_old=load("history/old"), handoff_new=load("history/new"),
+                handoff_plan=load("history/plan"), handoff_options=load("history/options"),
+                full_trace=trace, partial_trace=dict(trace, stages=trace["stages"][:-1]),
+                snapshot=snapshot, criteria=case["criteria"], history=case["history"],
                 pending=dict(case["history"], windows=windows[:2]), first=windows[0],
                 digest=windows[0]["observed_sha256"], clock=float(windows[-1]["end_ms"] + 1),
                 sensor_old=measured[0]["snapshot"], sensor_new=measured[-1]["snapshot"],
@@ -86,7 +90,7 @@ def exercise(local, wave=False):
                   "publisher first loses S1, rx -> tx passes")
             return
         print("PASS", MODULE + "@" + version, "workspace" if local else "registry",
-              "rollout, duplicate publishers, stage drift, unknown and invalid input, sensor restarts, typed deadline, Nav2 recovery")
+              "rollout, duplicate publishers, stage drift, unknown and invalid input, sensor restarts, typed deadline, Nav2 recovery, complete and truncated handoffs")
 
 
 if __name__ == "__main__":

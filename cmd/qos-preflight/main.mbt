@@ -57,13 +57,17 @@ extern "js" fn stderr(message : String) -> Unit =
   #| (message) => { process.stderr.write(message + "\n"); }
 
 ///|
+extern "js" fn hash_snapshot(snapshot : String) -> String =
+  #| value => process.getBuiltinModule('node:crypto').createHash('sha256').update(value, 'utf8').digest('hex')
+
+///|
 extern "js" fn now_ms() -> Double =
   #| () => Date.now()
 
 ///|
 let help : String = "ros2-qos-preflight " +
   @preflight.version +
-  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json] (check also accepts --zh)\nCommands: check, compare (--against ALTERNATIVE.json), suggest, transition (--options ALLOWED.json), verify (--observed STAGES.json), gate (--stage N --observed SNAPSHOT.json), live, live-set, audit-stage (offline only) or recover (gate flags plus --criteria RULES.json --window DELIVERY.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
+  "\nUsage: node qos-preflight.js COMMAND --old OLD.json --new NEW.json --plan PLAN.json [--json] (check and audit-history also accept --zh)\nCommands: check, compare (--against ALTERNATIVE.json), suggest, transition (--options ALLOWED.json), audit-history (--options ALLOWED.json --history STAGES.json, offline only), verify (--observed STAGES.json), gate (--stage N --observed SNAPSHOT.json), live, live-set, audit-stage (offline only) or recover (gate flags plus --criteria RULES.json --window DELIVERY.json).\nExit: 0 checked scope passes; 1 confirmed issue; 2 uncertain; 64 invalid input."
 
 ///|
 suberror CliError {
@@ -99,6 +103,7 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   let command = if args.is_empty() { "" } else { args[0] }
   let required = match command {
     "check" | "suggest" => ["--old", "--new", "--plan"]
+    "audit-history" => ["--old", "--new", "--plan", "--options", "--history"]
     "transition" => ["--old", "--new", "--plan", "--options"]
     "compare" => ["--old", "--new", "--plan", "--against"]
     "verify" => ["--old", "--new", "--plan", "--observed"]
@@ -109,7 +114,7 @@ fn run(args : ArrayView[String]) -> Int32 raise {
     "gate" => ["--old", "--new", "--plan", "--observed", "--stage"]
     _ =>
       raise CliError(
-        "expected check, compare, suggest, transition (--options ALLOWED.json), verify, gate, live, live-set, audit-stage (offline only) or recover (see --help)",
+        "expected check, compare, suggest, transition (--options ALLOWED.json), audit-history (--options ALLOWED.json --history STAGES.json, offline only), verify, gate, live, live-set, audit-stage (offline only) or recover (see --help)",
       )
   }
   let options : Map[String, String] = Map([])
@@ -118,7 +123,10 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   let mut i = 1
   while i < args.length() {
     let arg = args[i]
-    if arg == "--zh" && command == "check" && !json && !chinese {
+    if arg == "--zh" &&
+      (command == "check" || command == "audit-history") &&
+      !json &&
+      !chinese {
       chinese = true
       i += 1
     } else if arg == "--json" && !json && !chinese {
@@ -147,7 +155,12 @@ fn run(args : ArrayView[String]) -> Int32 raise {
     if flag == "--stage" {
       continue
     }
-    let limit = if command == "verify" && flag == "--observed" { 16 } else { 2 }
+    let limit = if (command == "verify" && flag == "--observed") ||
+      flag == "--history" {
+      16
+    } else {
+      2
+    }
     let file = input(options[flag], limit)
     files[flag] = file
     hashes[flag[2:].to_owned()] = Json::string(file.hash())
@@ -157,6 +170,15 @@ fn run(args : ArrayView[String]) -> Int32 raise {
   let plan = files["--plan"].text()
   let report = match command {
     "compare" => @preflight.compare(old, new, plan, files["--against"].text())
+    "audit-history" =>
+      @preflight.audit_history(
+        old,
+        new,
+        plan,
+        files["--options"].text(),
+        files["--history"].text(),
+        hash_snapshot,
+      )
     "transition" =>
       @preflight.transition(old, new, plan, files["--options"].text())
     "suggest" => @preflight.suggest(old, new, plan)

@@ -39,7 +39,7 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
         return result.stdout
     report = json.loads(result.stdout)
     assert report["exit_code"] == expected and not result.stderr, result
-    schemas = {"audit-stage": "ros2-qos-stage-audit/v1", "transition": "ros2-qos-transition/v1", "check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1",
+    schemas = {"audit-history": "ros2-qos-history-audit/v1", "audit-stage": "ros2-qos-stage-audit/v1", "transition": "ros2-qos-transition/v1", "check": "ros2-qos-report/v1", "compare": "ros2-qos-comparison/v1",
                "suggest": "ros2-qos-suggestion/v1", "verify": "ros2-qos-verification/v1",
                "gate": "ros2-qos-gate/v1", "live": "ros2-qos-live-gate/v1", "live-set": "ros2-qos-live-set/v1", "recover": "ros2-qos-recovery-report/v1"}
     assert report["schema"] == schemas[operation]
@@ -50,15 +50,27 @@ def run_cli(cli, directory, before, after, plan, expected, *, text=False, operat
 def endpoint(snapshot, unit):
     return snapshot["units"][unit]["endpoints"][0]
 
-def run_suite(cli):
+def run_verifier(cli, section="all", record=None):
     """Run the standalone MoonBit CLI verifier from a build or release."""
+    cli = Path(cli).resolve()
     sibling = cli.with_name("qos-verify.js")
     compiled = cli.parent.parent / "qos-verify" / "qos-verify.js"
     verifier = sibling if sibling.is_file() else compiled
     if not verifier.is_file():
         raise RuntimeError("Build both commands with moon build --target js --release")
-    result = json.loads(subprocess.check_output(
-        ["node", str(verifier), str(cli), str(ROOT)], timeout=300))
+    command = ["node", str(verifier), str(cli), str(ROOT), section]
+    if record is not None:
+        command.append(str(record))
+    return json.loads(subprocess.check_output(command, timeout=360))
+
+
+def run_suite(cli):
+    result = run_verifier(cli)
+    assert result["guarded_replay"]["windows"] == 27
+    assert result["history"]["verified"] == 1 and result["history"]["offline_only"]
+    assert result["order_matrix"]["subscription_checks_including_repeated_states"] == 360
+    assert result["restart_matrix"]["1"]["valid"] == 10
+    assert result["recovery"]["consecutive"] == 2
     assert result["status"] == "pass" and result["explicit_profile_pairs"] == 16
     assert result["publisher_redundancy"]["backup_restart_first_loss"] == 1
     return result
@@ -143,58 +155,35 @@ def main():
     args = parser.parse_args()
     if not __debug__:
         parser.error("run without -O to keep assertions enabled")
-    with TemporaryDirectory(prefix="qos-preflight-") as directory:
-        test_source(args.cli.resolve())
-        evidence = run_suite(args.cli.resolve())
-        if (ROOT / "examples/four-unit/old.json").is_file():
-            from search_replay import check_groups
-            evidence["scaling"] = check_groups(args.cli.resolve())
-            from live_replay import check_live
-            evidence["live_gate"] = check_live(args.cli.resolve())
-            from set_replay import check_set
-            evidence["live_set"] = check_set(args.cli.resolve())
-            from set_replay import check_recovery
-            evidence["recovery"] = check_recovery(args.cli.resolve())
-            from guarded_replay import replay as replay_guarded
-            evidence["guarded_replay"] = replay_guarded(args.cli.resolve())
-            from session_test import check_sessions
-            evidence["sessions"] = check_sessions(args.cli.resolve())
-            from update_test import check_updates
-            evidence["updates"] = check_updates(args.cli.resolve())
-            from nav_check import check_planner
-            evidence["planner"] = check_planner(args.cli.resolve())
-            from effect import check_comparison
-            evidence["paired_cases"] = check_comparison(args.cli.resolve())
-            from award_matrix import check_report
-            from host_client import validate_nav
-            evidence["matrix"] = check_report()
-            public=json.loads((ROOT/"evidence/public-host-v0.0.36.json").read_bytes())
-            assert public["tool"] == public["registry"]["version"] == "0.0.36"
-            assert public["rollout"]["decisions"] == [0]*5
-            validate_nav(public["nav"])
-            from host_client import check_host_data
-            evidence["host_tasks"] = check_host_data(args.cli.resolve())
-            from handoff_check import check_handoff
-            evidence["handoff"] = check_handoff(args.cli.resolve())
-            from transition_case import check_transition
-            evidence["transition"] = check_transition(args.cli.resolve())
-            from order_oracle import check_oracle
-            evidence['orders'] = check_oracle(args.cli.resolve())
-            from source_case import check_sources
-            evidence["sources"] = check_sources(args.cli.resolve())
-            from wave_case import check_wave
-            evidence["ros2cli"] = check_wave(args.cli.resolve())
-            from bridge_replay import check_bridge
-            evidence["bridge"] = check_bridge(args.cli.resolve())
-            from deadline_replay import replay_deadlines
-            evidence["deadline"] = replay_deadlines(args.cli.resolve())
-            from sensor_replay import check_temperature
-            evidence["temperature"] = check_temperature(args.cli.resolve(), Path(directory))
-            from restart_matrix import check_restarts
-            evidence["restart_matrix"] = check_restarts(args.cli.resolve(), Path(directory), run_cli, example)
-            from order_matrix import check_matrix
-            evidence["order_matrix"] = check_matrix(args.cli.resolve(), Path(directory), run_cli, example)
-            print("PASS: 24 orders, 360 subscription checks, first losses 18/4, valid 2")
+    test_source(args.cli.resolve())
+    evidence = run_suite(args.cli.resolve())
+    if (ROOT / "examples/four-unit/old.json").is_file():
+        from live_replay import check_capture_stamp
+        check_capture_stamp()
+        from session_test import check_sessions
+        evidence["sessions"] = check_sessions(args.cli.resolve())
+        from nav_check import check_planner
+        evidence["planner"] = check_planner(args.cli.resolve())
+        from effect import check_comparison
+        evidence["paired_cases"] = check_comparison(args.cli.resolve())
+        from award_matrix import check_report
+        from host_client import validate_nav
+        evidence["matrix"] = check_report()
+        public=json.loads((ROOT/"evidence/public-host-v0.0.36.json").read_bytes())
+        assert public["tool"] == public["registry"]["version"] == "0.0.36"
+        assert public["rollout"]["decisions"] == [0]*5
+        validate_nav(public["nav"])
+        from host_client import check_host_data
+        evidence["host_tasks"] = check_host_data(args.cli.resolve())
+        from handoff_check import check_handoff
+        evidence["handoff"] = check_handoff(args.cli.resolve())
+        from transition_case import check_transition
+        evidence["transition"] = check_transition(args.cli.resolve())
+        from order_oracle import check_oracle
+        evidence['orders'] = check_oracle(args.cli.resolve())
+        from bridge_replay import check_bridge
+        evidence["bridge"] = check_bridge(args.cli.resolve())
+        print("PASS: 24 orders, 360 subscription checks, first losses 18/4, valid 2")
     evidence["archived_ros_case"] = archived_ros_case(args.cli.resolve())
     if args.evidence:
         args.evidence.parent.mkdir(parents=True, exist_ok=True)

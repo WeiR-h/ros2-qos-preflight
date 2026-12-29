@@ -65,6 +65,19 @@ fn contracts() -> Json {
     "status": "pass",
     "oracle": "explicit independent expectations; no live ROS in this suite",
     "explicit_profile_pairs": 16,
+    "scaling": scaling_checks(),
+    "live_gate": live_delivery(),
+    "live_set": grouped_delivery(),
+    "recovery": recovery_checks(),
+    "sources": source_checks(),
+    "updates": update_checks(),
+    "temperature": temperature_checks(),
+    "deadline": deadline_checks(),
+    "guarded_replay": guarded_archive(),
+    "ros2cli": wave_archive(),
+    "history": history_checks(),
+    "order_matrix": order_matrix(),
+    "restart_matrix": restart_matrix(),
     "bad_order": outage,
     "good_order": safe,
     "explicit_restart": restart_checks(old, next),
@@ -79,6 +92,27 @@ fn contracts() -> Json {
 }
 
 ///|
+extern "js" fn selection() -> String =
+  #| () => process.argv[4] || "all"
+
+///|
 fn main {
-  println(contracts().stringify())
+  let result = match selection() {
+    "all" => contracts()
+    "orders" => order_matrix()
+    "restarts" => restart_matrix()
+    "scaling" => scaling_checks()
+    "live_gate" => live_delivery()
+    "live_set" => grouped_delivery()
+    "recovery" => recovery_checks()
+    "sources" => source_checks()
+    "updates" => update_checks()
+    "temperature" => temperature_checks()
+    "deadline" => deadline_checks()
+    "guarded_replay" => guarded_archive()
+    "ros2cli" => wave_archive()
+    "history" => history_checks()
+    _ => abort("unknown suite")
+  }
+  println(result.stringify())
 }

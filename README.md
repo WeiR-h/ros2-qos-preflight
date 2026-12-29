@@ -4,7 +4,7 @@
 
 [下载最新版](https://github.com/WeiR-h/ros2-qos-preflight/releases/latest) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/ros2-qos-preflight) · [版本记录](CHANGELOG.md) · [评审复验](docs/review.md) · [十二月申报说明](docs/december-application.md)
 
-**[下载可交互离线报告](https://github.com/WeiR-h/ros2-qos-preflight/releases/download/v0.0.38/Ros2QosPreflight-v0.0.38-review.html)**　打开 HTML 即可切换并发上限和检修次序。要重新计算，解压发行包并运行 python scripts/review.py --html review.html。
+**[下载可交互离线报告](https://github.com/WeiR-h/ros2-qos-preflight/releases/download/v0.0.39/Ros2QosPreflight-v0.0.39-review.html)**　打开 HTML 即可切换并发上限和检修次序。要重新计算，解压发行包并运行 python scripts/review.py --html review.html。
 
 | 证据 | 结果 | 复核方法 |
 | --- | --- | --- |
@@ -13,6 +13,16 @@
 | 80 组含受控重放的 Nav2 输入 | 应暂停的 40 组，错误放行随收发、地图、路径检查依次降为 40、20、0 | [分层复算](docs/matrix.md) |
 
 以下验证由自动程序执行。真实软件实验、合成样本和历史回放分开统计。
+
+## 撤掉临时发布端后，升级真的完成了吗？
+
+解压 [v0.0.39 发行包](https://github.com/WeiR-h/ros2-qos-preflight/releases/download/v0.0.39/qos-preflight-0.0.39.zip)，安装 Node.js 22.13+，在解压目录运行这一条命令。
+
+~~~sh
+node dist/qos-preflight.js audit-history --old examples/history/old.json --new examples/history/new.json --plan examples/history/plan.json --options examples/history/options.json --history examples/history/history.json --zh
+~~~
+
+MoonBit 重新算出许可的接替顺序，再逐步核对五个窗口内的真实发布来源、通信图和收发记录。样例五个阶段全部通过，另有 309 ms 窗口间隔未观测。去掉撤场记录后，程序会在 S4 报告证据不足。[查看数据格式与反例](docs/history.md)
 
 ## 从源码复验 MoonBit 核心
 
@@ -36,7 +46,7 @@ node _build/js/release/build/cmd/qos-preflight/qos-preflight.js transition --old
 node _build/js/release/build/cmd/qos-verify/qos-verify.js _build/js/release/build/cmd/qos-preflight/qos-preflight.js
 ~~~
 
-[独立验收程序](cmd/qos-verify/main.mbt)不导入被测算法。它使用 MoonBit 枚举 16 种 QoS 组合，检查错误来源、停启、部署顺序和现场观测偏差，并逐次核实退出码与输入摘要。Node.js 负责文件和进程操作。完整 ROS 2 历史回放仍可用 Python 运行。[验收入口与适用范围](docs/acceptance.md)
+[独立验收程序](cmd/qos-verify/main.mbt)不导入被测算法。它使用 MoonBit 枚举 16 种 QoS 组合，检查错误来源、停启、部署顺序和现场观测偏差，并逐次核实退出码与输入摘要。Node.js 负责文件和进程操作。升级顺序、重启、来源、时限、地图更新和 27 个恢复窗口均可直接复验。完整软件实验还保留 Python 采集与对照。[验收入口与适用范围](docs/acceptance.md)
 
 ## 两种任务共用同一个 MoonBit 库
 

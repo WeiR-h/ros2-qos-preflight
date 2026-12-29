@@ -32,10 +32,23 @@ def summary(cli, work):
         rows.append(sum(sources))
     assert rows==[0,0,60,60]
     assert host["rollout"]["decisions"]==[0]*5 and [r["decision"] for r in host["nav"]]==[0,0,1]*2
-    return dict(matrix=matrix,choices=options,critical=rows,cross=solve(crossover()))
+    from acceptance import example
+    old, new, plan, allowed, trace = [example("history/"+name) for name in ("old","new","plan","options","history")]
+    def history(stages, code):
+        return run_cli(cli, work, old, new, plan, code, operation="audit-history",
+                       extra={"--options":allowed,"--history":dict(trace, stages=stages)})
+    full = history(trace["stages"], 0)
+    partial = history(trace["stages"][:-1], 2)
+    assert full["audited_stages"] == 5 and full["offline_only"]
+    assert partial["first_problem"] == 4 and partial["reason"] == "missing_stage"
+    coverage = full["coverage"]
+    assert coverage["between_windows_ms"] == 309
+    return dict(matrix=matrix, choices=options, critical=rows, cross=solve(crossover()),
+                history=dict(coverage=coverage, verified=full["audited_stages"], missing=partial["first_problem"]))
 
 
 def render(data):
+    history_span = data["history"]["coverage"]
     choices=data["choices"]
     notes=["X 的备用源保持在线，Y 的检修期间同时启用第二个源。",
            "上限只有一个。先撤下 X 的备用源，等 Y 检修结束，再用另一个 X 源。",
@@ -96,6 +109,9 @@ article .temp{{background:#d7f2eb;color:#074e49}}article small{{margin:0;font-si
 <p>合成检修任务要求 X 两路、Y 一路持续供数。每次上线或撤场算一次额外操作。先满足硬约束，再依次降低额外操作、峰值与累计驻留。下方三个结果均由发行包离线计算。</p>
 <fieldset><legend>检修顺序与临时源并发上限</legend>{''.join(switches)}{''.join(panels)}</fieldset>
 <p>同一批 48 个合成任务中，只重排原动作可完成 {matrix["before"]} 个，允许临时接替后可完成 {matrix["solved"]} 个。所有结果均与小规模独立枚举相符。JS 进程内规划中位数 {latency["median_ms"]:.3f} ms，P95 为 {latency["p95_ms"]:.3f} ms，不含节点启动与部署。</p>
+<h2>临时发布端最后撤掉了吗？</h2>
+<p>从同一次 ROS 2 软件实验取两份记录。完整记录的五个阶段都通过了核对。去掉最后一个窗口，前四个阶段仍然正常，但缺少 S4 撤场证明，结果变为证据不足。</p>
+<p>五个观测窗口合计覆盖 {history_span["observed_ms"]} ms。窗口之间有 {history_span["between_windows_ms"]} ms 没有观测，最长间隔 {history_span["largest_gap_ms"]} ms。窗口内的结果无法证明切换瞬间没有丢包。</p>
 <h2>同一批 80 组输入，逐项增加验证</h2>
 <section><table><thead><tr><th>使用的检查</th><th>错误放行</th><th>确定误拦</th><th>未知</th></tr></thead><tbody>{''.join(rows)}</tbody></table></section>
 <p>80 组由 8 类情形各重复 10 次组成。JS、Native、Wasm-GC 对这批输入与上面的 48 个任务逐例一致。运行 <code>python scripts/award_matrix.py</code> 可用 MoonBit 工具链复核。</p>

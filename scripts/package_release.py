@@ -147,6 +147,7 @@ def freeze(version, home, live_summary=None):
                               if name.startswith(("examples/", "evidence/")) and name.endswith(".json")},
             "local_checks": ["moon check --target js --deny-warn", "moon test --target js --deny-warn", "MoonBit JS release build",
                              "24 permutations / 360 subscription checks",
+                             "complete five-stage history, missing withdrawal and rejected source",
                              "MoonBit CLI contract checks", "offline acceptance", "clean ZIP consumer", "separate MoonBit client",
                              "offline three-scenario demo", "licenses and notices",
                              "temperature measurements and gate replay", "deadline and native discovery replay",

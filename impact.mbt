@@ -167,6 +167,9 @@ pub fn Report::first_impact(self : Report) -> Impact? {
 ///|
 /// Concise Chinese analysis for operators. JSON and English output stay stable.
 pub fn Report::summary_zh(self : Report) -> String {
+  if label_of(self.data, "schema") == "ros2-qos-history-audit/v1" {
+    return history_summary_zh(self)
+  }
   if label_of(self.data, "schema") != "ros2-qos-report/v1" {
     return self.summary
   }

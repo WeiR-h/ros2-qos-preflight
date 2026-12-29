@@ -62,6 +62,35 @@ def project(run, i):
     return model,dict(plan,steps=list(expected)),obs,criteria,window
 
 
+def history_case(run):
+    """Use the original snapshot bytes and exact windows from a Jazzy trial."""
+    old, new, plan, options = crossover()
+    for doc in (old, new):
+        doc["environment"] = run["environment"]
+        for unit in doc["units"]:
+            unit["endpoints"][0]["type_hash"] = TYPE_HASH
+    options["sources"][0]["publisher"]["type_hash"] = TYPE_HASH
+    stages = []
+    for i, stage in enumerate(run["stages"]):
+        _, _, snapshot, rules, window = project(run, i)
+        stages.append(dict(action=stage["action"], snapshot=json.dumps(snapshot), window=window))
+    history = dict(schema="ros2-qos-history/v1", criteria=rules, stages=stages)
+    return old, new, plan, options, history
+
+
+def check_history(cli, work, run):
+    old, new, plan, options, history = history_case(run)
+    report = run_cli(cli, work, old, new, plan, int(run["case"] == "wrong"),
+                     operation="audit-history", extra={"--options": options, "--history": history})
+    assert report["offline_only"] and report["expected_stages"] == 5
+    if run["case"] == "bridge":
+        assert report["audited_stages"] == 5 and report["status"] == "verified"
+        assert report["first_problem"] is None
+    else:
+        assert report["first_problem"] == 1 and report["status"] == "failed"
+    return report["exit_code"]
+
+
 def verify(cli, data, times=10):
     assert data["seed"] == 260035
     jobs = ["writer","reader","bridge","wrong"]*times
@@ -79,6 +108,8 @@ def verify(cli, data, times=10):
         for run in data["attempts"]:
             assert "error" not in run
             label = run["case"]
+            if label in ("bridge", "wrong"):
+                check_history(cli, tmp, run)
             rows = run["stages"]
             assert [r["action"] for r in rows] == [None]+data["orders"][label]
             assert {e["node"] for e in rows[-1]["endpoints"]} == {"/camera","/consumer"}
